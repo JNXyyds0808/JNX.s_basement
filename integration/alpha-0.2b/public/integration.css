@@ -1,0 +1,62 @@
+.alpha-nav {
+  margin-top: max(22px, env(safe-area-inset-top));
+  background: #171926a8;
+  backdrop-filter: blur(20px);
+}
+.session-card {
+  width: min(100%, 470px);
+  margin: clamp(35px, 10vh, 112px) 0 32px;
+  padding: clamp(20px, 5vw, 40px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #151722d9;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 16px 50px #0a0a1657;
+}
+.version { margin: 0 0 12px; color: var(--accent); font-size: .83rem; }
+h1 { margin: 0; line-height: 1.25; font-size: clamp(1.6rem, 4vw, 2rem); }
+#status, .account-meta { color: #c4bfd4; font-size: .92rem; }
+#display-name { font-size: 1.3rem; margin: 18px 0 2px; }
+.account-meta, .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+#login { display: grid; align-items: start; gap: 9px; }
+#login label:not(:first-child) { margin-top: 4px; }
+input, button { min-height: 42px; border: 1px solid #d0bdff47; border-radius: 8px; }
+input { min-width: 0; padding: 8px 11px; color: inherit; background: #0c0d18a6; }
+button { padding: 8px 15px; background: #30263de6; }
+.primary { justify-self: start; margin-top: 8px; background: #d2bbf5; color: #20122d; }
+button:disabled { opacity: .55; }
+#notice { color: #ffc6d1; overflow-wrap: anywhere; }
+#notice:empty { margin: 0; }
+.actions:has(button:not([hidden])) { margin-top: 18px; }
+dl { margin: 18px 0; padding-top: 16px; border-top: 1px solid var(--border); }
+dt { color: var(--muted); }
+dd { margin: 4px 0 12px; overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+  .alpha-nav { flex-wrap: wrap; }
+  .alpha-links { flex-wrap: wrap; }
+}
+
+.auth-button { font-size: 13px; }
+body[data-page="profile"], body[data-page="settings"] { padding-bottom: 30px; }
+body[data-page="profile"] .environment, body[data-page="settings"] .environment { display: none; }
+#profile, #settings { padding-top: 18px; }
+#profile .cover-image { --cover: url('/assets/alpine-base.webp'); }
+.profile-avatar img, .settings-user .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.identity-bio { white-space: pre-wrap; overflow-wrap: anywhere; }
+#profile-title { overflow-wrap: anywhere; }
+#profile-forms { max-width: 560px; }
+.avatar-editor { margin-top: 27px; padding-top: 22px; border-top: 1px solid var(--line); }
+#avatar-file { max-width: 100%; }
+.settings-feedback { color: #d5c4eb; font-size: 13px; min-height: 20px; margin: 16px 0 0; }
+body[data-scenery="canyon"] .landscape.active { background-image: url('/assets/canyon-base.webp'); }
+body[data-scenery="city"] .landscape.active { background-image: url('/assets/city-base.webp'); }
+.integration-pins { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+.integration-pin { display: grid; gap: 3px; padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: rgb(var(--surface) / .78); }
+.integration-pin small { color: var(--muted); }
+a.integration-pin:hover { border-color: var(--accent); }
+@media (max-width: 430px) {
+  .alpha-nav { flex-wrap: wrap; }
+  .alpha-nav .auth-button { min-height: 34px; }
+  .pin-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .pin-actions .button { padding-inline: 6px; font-size: 11px; }
+}

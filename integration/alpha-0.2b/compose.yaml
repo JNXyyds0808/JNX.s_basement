@@ -1,4 +1,4 @@
-name: jnx-alpha-02a
+name: jnx-alpha-02b
 
 services:
   db:
@@ -17,8 +17,8 @@ services:
     environment:
       GOTRUE_API_HOST: 0.0.0.0
       GOTRUE_API_PORT: 9999
-      API_EXTERNAL_URL: http://127.0.0.1:55423/auth/v1
-      GOTRUE_SITE_URL: http://127.0.0.1:55423
+      API_EXTERNAL_URL: http://127.0.0.1:55433/auth/v1
+      GOTRUE_SITE_URL: http://127.0.0.1:55433
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_NAMESPACE: auth
       GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${JNX_ALPHA_AUTH_DB_PASSWORD:?}@db:5432/postgres?sslmode=disable
@@ -32,7 +32,7 @@ services:
       GOTRUE_MAILER_AUTOCONFIRM: "true"
       GOTRUE_RATE_LIMIT_EMAIL_SENT: 30
     ports:
-      - "127.0.0.1:55424:9999"
+      - "127.0.0.1:55434:9999"
   rest:
     image: postgrest/postgrest:v13.0.7@sha256:0a46780309a604cdc8b56c776c6e5e15788ce58174d709e40459ab5a2d44d228
     environment:
@@ -41,7 +41,7 @@ services:
       PGRST_DB_SCHEMAS: public
       PGRST_JWT_SECRET: ${JNX_ALPHA_JWT_SECRET:?}
     ports:
-      - "127.0.0.1:55425:3000"
+      - "127.0.0.1:55435:3000"
 
 volumes:
   data:

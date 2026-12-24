@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
+import { serveAvatar } from './avatar-storage.mjs';
 import { appURL, credentials, project } from './local.mjs';
 
 const { anonKey } = credentials();
@@ -16,10 +17,16 @@ function add(path, contentType, content) {
 }
 
 const page = readFileSync(resolve(project, 'public/index.html'));
-for (const path of ['/', '/chat/', '/profile/', '/settings/']) add(path, 'text/html; charset=utf-8', page);
+for (const path of ['/', '/chat/', '/profile/', '/settings/']) {
+  const content = ['/profile/', '/settings/'].includes(path)
+    ? page.toString().replace('href="/styles.css"', 'href="/profile/styles.css"') : page;
+  add(path, 'text/html; charset=utf-8', content);
+}
 
 for (const [path, type] of [
   ['styles.css', 'text/css; charset=utf-8'], ['shared/nav.css', 'text/css; charset=utf-8'],
+  ['profile/styles.css', 'text/css; charset=utf-8'], ['assets/canyon-base.webp', 'image/webp'],
+  ['assets/city-base.webp', 'image/webp'],
   ['assets/alpine-base.webp', 'image/webp'], ['assets/manrope.woff2', 'font/woff2'],
   ['assets/space-grotesk.woff2', 'font/woff2'], ['assets/icons.woff2', 'font/woff2'],
 ]) {
@@ -87,7 +94,15 @@ const server = createServer((incoming, outgoing) => {
   outgoing.setHeader('X-Content-Type-Options', 'nosniff');
   outgoing.setHeader('Referrer-Policy', 'no-referrer');
   outgoing.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
-  for (const [prefix, port] of [['/auth/v1', 55424], ['/rest/v1', 55425]]) {
+  if (url.pathname.startsWith('/storage/v1/object/')) {
+    serveAvatar(incoming, outgoing, url.pathname).catch(() => {
+      if (outgoing.headersSent) { outgoing.destroy(); return; }
+      outgoing.writeHead(503, { 'Content-Type': 'application/json' });
+      outgoing.end(JSON.stringify({ message: '本机头像服务暂不可用' }));
+    });
+    return;
+  }
+  for (const [prefix, port] of [['/auth/v1', 55434], ['/rest/v1', 55435]]) {
     if (url.pathname.startsWith(prefix + '/') || url.pathname === prefix) {
       forward(incoming, outgoing, url, prefix, port);
       return;
@@ -101,4 +116,4 @@ const server = createServer((incoming, outgoing) => {
   outgoing.writeHead(200, { 'Content-Type': file.contentType });
   outgoing.end(incoming.method === 'HEAD' ? undefined : file.content);
 });
-server.listen(Number(origin.port), origin.hostname, () => console.log(`Local Alpha 0.2a: ${appURL}`));
+server.listen(Number(origin.port), origin.hostname, () => console.log(`Local Alpha 0.2b: ${appURL}`));

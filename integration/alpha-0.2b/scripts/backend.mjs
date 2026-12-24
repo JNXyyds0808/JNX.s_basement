@@ -12,7 +12,7 @@ mkdirSync(local, { recursive: true, mode: 0o700 });
 if (!existsSync(file)) {
   const secret = () => randomBytes(32).toString('hex');
   const jwtSecret = secret();
-  const key = (role) => new SignJWT({ role, iss: 'supabase', ref: 'jnx-alpha-02a' })
+  const key = (role) => new SignJWT({ role, iss: 'supabase', ref: 'jnx-alpha-02b' })
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
     .setIssuedAt()
     .setExpirationTime('30 days')
@@ -71,7 +71,7 @@ if (!initialized.split('\n').some((line) => line.trim() === 't')) {
 }
 runSQL('alter role supabase_auth_admin set search_path to auth, public;');
 compose('up', '-d', 'auth');
-await waitFor('http://127.0.0.1:55424/health');
+await waitFor('http://127.0.0.1:55434/health');
 // Match the Supabase project's Auth helper contract for PostgREST's JWT settings.
 runSQL(`
   create or replace function auth.uid() returns uuid language sql stable set search_path = ''
@@ -87,6 +87,11 @@ const hasFix = runSQL("select to_regprocedure('public.can_manage_site_updates()'
 if (!hasFix.split('\n').some((line) => line.trim() === 't')) {
   runSQL(readFileSync(new URL('../supabase/migrations/20261224173829_secure_site_updates.sql', import.meta.url), 'utf8'));
 }
+const hasProfile = runSQL("select to_regclass('public.jnx_fixture_avatars') is not null;");
+if (!hasProfile.split('\n').some((line) => line.trim() === 't')) {
+  runSQL(readFileSync(new URL('../supabase/migrations/20261224180500_fixture_profiles_and_avatars.sql', import.meta.url), 'utf8'));
+}
 compose('up', '-d', 'rest');
-await waitFor('http://127.0.0.1:55425/site_updates?limit=0', { Authorization: `Bearer ${config.anonKey}` });
+runSQL("notify pgrst, 'reload schema';");
+await waitFor('http://127.0.0.1:55435/site_updates?limit=0', { Authorization: `Bearer ${config.anonKey}` });
 console.log('Isolated Postgres, Supabase Auth and PostgREST are ready.');

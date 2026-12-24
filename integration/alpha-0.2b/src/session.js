@@ -1,3 +1,5 @@
+import { readProfile } from './profile.js';
+
 const normalizeLogin = (username) => {
   const value = username.trim().toLowerCase();
   return /^[a-z0-9_.-]{3,20}$/.test(value) ? `${value}@jnx.local` : null;
@@ -26,7 +28,7 @@ export function createSessionStore(client, render) {
     }
     const id = data.user.id;
     const [profile, permission] = await Promise.all([
-      client.from('profiles').select('id, username, display_name').eq('id', id).maybeSingle(),
+      readProfile(client, id),
       client.rpc('can_manage_site_updates'),
     ]);
     if (request !== revision) return;
@@ -63,7 +65,10 @@ export function createSessionStore(client, render) {
     }, 0);
   }
 
-  const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => receive(session));
+  const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
+    if (action === 'logout' && !session) return;
+    receive(session);
+  });
 
   async function retry() {
     const request = ++revision;
@@ -116,6 +121,9 @@ export function createSessionStore(client, render) {
       }
     },
     retry,
+    acceptProfile(profile) {
+      if (state.status === 'ready' && state.userId === profile.id) publish({ ...state, profile, profileUnavailable: false });
+    },
     dispose() {
       ++revision;
       subscription.unsubscribe();

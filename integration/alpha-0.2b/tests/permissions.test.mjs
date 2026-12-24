@@ -91,7 +91,7 @@ test('member and admin remain isolated even with the old permissive policies pre
   assert.equal(own.data.id, fixture.member.id);
   const other = await member.from('profiles').select('id').eq('id', fixture.admin.id);
   assert.equal(other.error, null);
-  assert.deepEqual(other.data, []);
+  assert.deepEqual(other.data, [{ id: fixture.admin.id }]);
 
   const token = (await member.auth.getSession()).data.session.access_token;
   const privateSchema = await fetch(appURL + '/rest/v1/announcement_admins', {

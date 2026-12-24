@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 
 export const project = fileURLToPath(new URL('../', import.meta.url));
-export const appURL = 'http://127.0.0.1:55423';
+export const appURL = 'http://127.0.0.1:55433';
 
 export function credentials() {
   const { anonKey, serviceKey } = JSON.parse(

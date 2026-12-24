@@ -48,7 +48,7 @@ test('session persists across pages and tabs, clears on logout, and supports acc
 
   await page.getByRole('link', { name: '资料', exact: true }).click();
   await status(page, 'ready');
-  assert.equal(await page.locator('#account-id').textContent(), fixture.member.id);
+  assert.equal(await page.locator('#profile-handle').textContent(), '@' + fixture.member.username);
   await page.reload();
   await status(page, 'ready');
 
@@ -70,7 +70,7 @@ test('session persists across pages and tabs, clears on logout, and supports acc
   assert.equal(await page.locator('#display-name').textContent(), fixture.admin.displayName);
   await page.goto(appURL + '/profile/');
   await status(page, 'ready');
-  assert.equal(await page.locator('#account-id').textContent(), fixture.admin.id);
+  assert.equal(await page.locator('#profile-handle').textContent(), '@' + fixture.admin.username);
   assert.deepEqual(scriptErrors, []);
 });
 
@@ -108,7 +108,7 @@ test('account pages fit desktop, iPad portrait and landscape, and narrow mobile 
   const viewports = [[1440, 900], [1180, 820], [820, 1180], [390, 844], [320, 568]];
   for (const [width, height] of viewports) {
     await page.setViewportSize({ width, height });
-    await page.goto(appURL + '/settings/');
+    await page.goto(appURL + '/');
     await status(page, 'guest');
     assert.ok(await page.getByRole('link', { name: '设置', exact: true }).isVisible());
     assert.ok(await page.getByRole('button', { name: '登录', exact: true }).isVisible());
