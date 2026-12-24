@@ -8,7 +8,8 @@ const fixtures = JSON.parse(readFileSync(new URL('../.local/managed-fixtures.jso
 assert.equal(fixtures.ref, host.ref);
 const fixture = fixtures.principals.a;
 assert.match(fixture.username, /^jfx-a-[0-9a-f]{8}$/);
-const origin = 'http://127.0.0.1:55453';
+const origin = process.env.JNX_SMOKE_PAGES === '1' ? 'http://127.0.0.1:55463' : 'http://127.0.0.1:55453';
+const mount = process.env.JNX_SMOKE_PAGES === '1' ? '/JNX.s_basement' : '';
 const proxyValue = process.env.HTTPS_PROXY ?? process.env.https_proxy;
 const browser = await chromium.launch({
   executablePath: process.env.JNX_CHROMIUM ?? '/usr/bin/chromium',
@@ -26,7 +27,13 @@ try {
     const requested = new URL(route.request().url()).origin;
     return [origin, host.url].includes(requested) ? route.continue() : route.abort();
   });
-  await page.goto(origin + '/chat/');
+  if (mount) {
+    await page.goto(origin + mount + '/');
+    await page.getByRole('heading', { name: '特别企划' }).waitFor();
+    assert.equal(await page.getByRole('link', { name: '旧版基地' }).getAttribute('href'), mount + '/legacy.html');
+    assert.equal(await page.locator('.feature-card').getAttribute('href'), mount + '/christmas/');
+  }
+  await page.goto(origin + mount + '/chat/');
   await page.getByLabel('用户名').fill(fixture.username);
   await page.getByLabel('密码').fill(fixture.password);
   await page.getByRole('button', { name: '登录', exact: true }).click();

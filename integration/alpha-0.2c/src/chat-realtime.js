@@ -3,8 +3,8 @@ const groupRoom = '00000000-0000-0000-0000-000000000001';
 export function subscribeManagedChat(client, { viewer, room, wake, status }) {
   let closed = false;
   const channels = [];
-  const groupTopic = 'jnx.chat.room.' + groupRoom;
-  const topics = new Set([groupTopic, 'jnx.chat.room.' + room, 'jnx.chat.inbox.' + viewer]);
+  const prefix = JNX_LEGACY_CONTRACT ? 'jnx.release.' : 'jnx.chat.';
+  const topics = new Set([prefix + 'room.' + groupRoom, prefix + 'room.' + room, prefix + 'inbox.' + viewer]);
 
   const start = (async () => {
     try {

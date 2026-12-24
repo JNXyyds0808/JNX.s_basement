@@ -4,14 +4,15 @@ import { avatarSource, readProfile, updateAvatar, updateText } from './profile.j
 import { getAppearance, getPins, modules, scenes, setAppearance, setPins } from './preferences.js';
 
 const element = (id) => document.getElementById(id);
-const current = location.pathname;
+const route = (path) => JNX_MOUNT + path;
+const current = location.pathname.slice(JNX_MOUNT.length);
 const page = { '/': 'home', '/chat/': 'chat', '/profile/': 'profile', '/settings/': 'settings' }[current];
 const statusText = {
   loading: '正在确认会话…', guest: '当前为访客', expired: '会话已失效，请重新登录。',
   unavailable: '暂时无法验证会话，请重试。', ready: '已登录',
 };
 const client = createClient(JNX_LOCAL_API, JNX_LOCAL_PUBLISHABLE_KEY, {
-  auth: { storageKey: 'jnx-alpha-02c-local-auth', detectSessionInUrl: false },
+  auth: { ...(JNX_LEGACY_CONTRACT ? {} : { storageKey: 'jnx-alpha-02c-local-auth' }), detectSessionInUrl: false },
 });
 const login = element('login');
 const logout = element('logout');
@@ -24,7 +25,7 @@ let profileRevision = 0;
 let editAction;
 
 document.body.dataset.page = page;
-document.querySelector(`nav a[href="${current}"]`).setAttribute('aria-current', 'page');
+document.querySelector(`nav a[href="${route(current)}"]`).setAttribute('aria-current', 'page');
 if (page === 'chat') element('page-title').textContent = '聊天账号检查';
 
 function paintAvatar(profile, imageId, initialId) {
@@ -76,6 +77,10 @@ function renderProfile(state) {
 function render(state) {
   session = state;
   const ready = state.status === 'ready';
+  const showHome = page === 'home' && (ready || JNX_RELEASED);
+  if (JNX_RELEASED && page === 'home') {
+    element('welcome').textContent = ready && state.profile ? '欢迎回来，' + state.profile.display_name : '欢迎来到基地';
+  }
   document.body.dataset.session = state.status;
   element('gate').hidden = ready && page !== 'chat';
   element('status').textContent = statusText[state.status];
@@ -86,7 +91,9 @@ function render(state) {
   element('display-name').textContent = state.profile?.display_name || '资料暂不可用';
   element('username-view').textContent = state.profile?.username || '';
   element('permission').textContent = { admin: '公告管理员', member: '普通成员', unavailable: '权限检查暂不可用' }[state.permission] || '';
-  for (const view of ['home', 'profile', 'settings']) element(view).hidden = !ready || page !== view;
+  element('home').hidden = !showHome;
+  for (const view of ['profile', 'settings']) element(view).hidden = !ready || page !== view;
+  if (showHome) renderPins();
   if (!ready) {
     ++profileRevision;
     if (state.status !== 'loading') {
@@ -97,9 +104,8 @@ function render(state) {
     }
     return;
   }
-  if (page === 'home') {
+  if (page === 'home' && !JNX_RELEASED) {
     element('welcome').textContent = state.profile ? '欢迎回来，' + state.profile.display_name : '欢迎回到基地';
-    renderPins();
   }
   if (page === 'profile') renderProfile(state);
   if (page === 'settings') {
@@ -143,7 +149,7 @@ for (const [id, scene] of Object.entries(scenes)) {
   button.dataset.scene = id;
   const image = document.createElement('img');
   image.alt = '';
-  image.src = '/assets/' + scene.file;
+  image.src = route('/assets/' + scene.file);
   const caption = document.createElement('span');
   caption.className = 'env-caption';
   caption.textContent = scene.title;
@@ -174,9 +180,11 @@ function renderPins(focusIndex) {
     feedback.textContent = saved ? '置顶已保存' : '置顶已更新，当前浏览器无法保存。';
   };
   const tiles = pins.map((id) => {
-    const url = { profile: '/profile/', settings: '/settings/' }[id];
+    const oldModules = JNX_RELEASED ? { code: '/legacy.html', archive: '/archive.html', journal: '/legacy.html',
+      community: '/chat/', members: '/chat/', activity: '/legacy.html', games: '/legacy.html', points: '/legacy.html' } : {};
+    const url = { ...oldModules, profile: '/profile/', settings: '/settings/' }[id];
     const tile = document.createElement(url ? 'a' : 'div');
-    if (url) tile.href = url;
+    if (url) tile.href = route(url);
     tile.className = 'integration-pin';
     tile.dataset.pinId = id;
     tile.textContent = modules[id];

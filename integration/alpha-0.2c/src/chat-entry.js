@@ -4,7 +4,7 @@ import { mountChat } from './chat.js';
 
 const get = (id) => document.getElementById(id);
 const client = createClient(JNX_LOCAL_API, JNX_LOCAL_PUBLISHABLE_KEY, {
-  auth: { storageKey: 'jnx-alpha-02c-local-auth', detectSessionInUrl: false },
+  auth: { ...(JNX_LEGACY_CONTRACT ? {} : { storageKey: 'jnx-alpha-02c-local-auth' }), detectSessionInUrl: false },
 });
 let screen;
 let screenUser;

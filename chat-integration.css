@@ -1,0 +1,14 @@
+.chat-status { min-height: 1.4em; margin: 4px 2px; font-size: 12px; color: #c6bade; }
+.chat-status:empty { display: none; }
+#gate { width: min(100%, 410px); margin: 24px auto; padding: 22px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+#gate form { display: grid; gap: 8px; }
+#gate input { width: 100%; background: #171620; color: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 7px; }
+#gate button, #logout, .chat-action { background: #2b263a; color: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
+#gate [hidden], .chat-layout[hidden] { display: none !important; }
+#chat-history { align-self: center; margin: 4px auto 1px; }
+.chat-member { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px; border-bottom: 1px solid var(--line); }
+.chat-member a { color: #d9c8f1; }
+.share-card { max-width: min(100%, 65ch); }
+.share-card summary { cursor: pointer; }
+.share-card pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; }
+.message-bubble { white-space: pre-wrap; overflow-wrap: anywhere; }

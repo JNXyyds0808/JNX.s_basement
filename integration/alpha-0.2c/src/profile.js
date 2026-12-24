@@ -13,7 +13,12 @@ export function updateText(client, id, name, bio) {
 export function avatarSource(profile) {
   const prefix = JNX_AVATAR_ORIGIN + '/storage/v1/object/public/avatars/' + profile.id + '/';
   const value = profile.avatar_url;
-  return value?.startsWith(prefix) && /^[0-9a-f-]{36}\.(jpg|png|webp|gif)$/.test(value.slice(prefix.length))
+  if (!value?.startsWith(prefix)) return '';
+  const filename = value.slice(prefix.length);
+  const allowed = JNX_LEGACY_CONTRACT
+    ? /^(?:[0-9a-f-]{36}|avatar)\.(?:jpe?g|png|webp|gif)(?:\?v=\d+)?$/i
+    : /^[0-9a-f-]{36}\.(jpg|png|webp|gif)$/;
+  return allowed.test(filename)
     ? (JNX_MANAGED_SUPABASE ? value : location.origin + value.slice(JNX_AVATAR_ORIGIN.length)) : '';
 }
 

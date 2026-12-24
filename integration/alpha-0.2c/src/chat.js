@@ -22,7 +22,7 @@ function action(text, click, classname = 'chat-action') {
 }
 function profileLink(person, content) {
   const link = node('a', '', content);
-  link.href = '/profile/?member=' + encodeURIComponent(person.id);
+  link.href = JNX_MOUNT + '/profile/?member=' + encodeURIComponent(person.id);
   return link;
 }
 
@@ -53,7 +53,7 @@ export function mountChat(client, session) {
   const unsubscribe = [];
 
   async function rpc(name, args) {
-    const { data, error } = await client.rpc('jnx_chat_' + name, args);
+    const { data, error } = await client.rpc((JNX_LEGACY_CONTRACT ? 'jnx2_chat_' : 'jnx_chat_') + name, args);
     if (error) throw error;
     return data;
   }
@@ -180,13 +180,13 @@ export function mountChat(client, session) {
   }
   function markRead() {
     const view = roomView;
-    if (!view?.loaded || !isReading() || view.marking || orderId(view.cursor, view.read) <= 0) return;
-    const id = view.cursor;
+    if (!view?.loaded || !isReading() || view.marking || orderId(view.readTail, view.read) <= 0) return;
+    const id = view.readTail;
     view.marking = true;
     rpc('mark_read', { p_room: view.id, p_id: id }).then(() => { view.read = id; }, () => {})
       .finally(() => {
         view.marking = false;
-        if (view === roomView && orderId(view.cursor, id) > 0) markRead();
+        if (view === roomView && orderId(view.readTail, id) > 0) markRead();
       });
   }
   function drawMessages({ history = false, bottom = false } = {}) {
@@ -251,8 +251,11 @@ export function mountChat(client, session) {
           if (stopped || view !== roomView) break;
           if (rows.length) {
             const bottom = atEnd();
-            for (const row of rows) view.rows.set(row.id, row);
-            view.cursor = rows.at(-1).id;
+            for (const row of rows) {
+              view.rows.set(row.id, row);
+              if (orderId(row.id, view.readTail) > 0) view.readTail = row.id;
+            }
+            view.cursor = rows.at(-1).cursor ?? rows.at(-1).id;
             drawMessages({ bottom });
             pending ||= rows.length === 41;
           }
@@ -310,7 +313,7 @@ export function mountChat(client, session) {
         const { data } = await client.auth.getSession();
         if (!data.session || signal.aborted) return;
         const query = new URLSearchParams({ room: view.id, after: view.cursor });
-        const response = await fetch('/chat/events?' + query, {
+        const response = await fetch(JNX_MOUNT + '/chat/events?' + query, {
           headers: { Authorization: 'Bearer ' + data.session.access_token }, signal,
         });
         if (response.status === 403) {
@@ -345,6 +348,7 @@ export function mountChat(client, session) {
                 for (const row of event.value) {
                   view.rows.set(row.id, row);
                   if (orderId(row.id, view.cursor) > 0) view.cursor = row.id;
+                  if (orderId(row.id, view.readTail) > 0) view.readTail = row.id;
                 }
                 drawMessages({ bottom });
               }
@@ -386,7 +390,7 @@ export function mountChat(client, session) {
     get('thread-subtitle').textContent = id === group ? '群聊' : '私人会话';
     get('thread-avatar').replaceChildren(node('span', 'room-avatar', id === group ? '#' : '私'));
     get('composer-context').textContent = id === group ? '群聊' : '私聊';
-    const view = { id, loaded: false, rows: new Map(), expanded: new Set(), cursor: '0', read: '0' };
+    const view = { id, loaded: false, rows: new Map(), expanded: new Set(), cursor: '0', readTail: '0', read: '0' };
     roomView = view;
     renderRooms();
     renderDetails();
@@ -399,6 +403,7 @@ export function mountChat(client, session) {
       view.oldest = latest.items[0];
       view.more = latest.more;
       view.cursor = latest.cursor;
+      view.readTail = latest.read_id ?? latest.cursor;
       view.loaded = true;
       updateSend();
       drawMessages({ bottom: true });
