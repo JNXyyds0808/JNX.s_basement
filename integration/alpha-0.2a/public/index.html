@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101320">
+  <title>JNX · Alpha 0.2a</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/shared/nav.css">
+  <link rel="stylesheet" href="/integration.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body data-motion="still">
+  <div class="environment" aria-hidden="true">
+    <div class="landscape active" data-landscape="lake"></div><div class="mist"></div>
+    <div class="lake-glow"></div><div class="veil"></div>
+  </div>
+  <header class="alpha-nav frame">
+    <a href="/" class="alpha-brand"><span class="alpha-mark" aria-hidden="true"><i></i><i></i><i></i></span>JNX<span class="alpha-period">.</span></a>
+    <nav class="alpha-links" aria-label="测试入口">
+      <a href="/">首页</a><a href="/chat/">聊天</a><a href="/profile/">资料</a><a href="/settings/">设置</a>
+    </nav>
+  </header>
+  <main class="frame">
+    <section class="session-card" aria-labelledby="page-title">
+      <p class="version">Alpha 0.2a · 合成账号测试</p>
+      <h1 id="page-title">账号与会话</h1>
+      <p id="status" role="status">正在确认会话…</p>
+      <form id="login" hidden>
+        <label for="username">用户名</label>
+        <input id="username" autocomplete="username" required maxlength="64">
+        <label for="password">密码</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button id="login-submit" class="primary" type="submit">登录</button>
+      </form>
+      <div id="session" hidden>
+        <p id="display-name"></p>
+        <div class="account-meta"><span id="username-view"></span><span id="permission"></span></div>
+      </div>
+      <div id="details" hidden>
+        <dl><dt>展示名</dt><dd id="profile-name"></dd><dt>账号 ID</dt><dd id="account-id"></dd></dl>
+      </div>
+      <p id="notice" role="alert"></p>
+      <div class="actions">
+        <button id="retry" type="button" hidden>重试</button>
+        <button id="logout" type="button" hidden>退出登录</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "jnx-alpha-02a-local",
+  "version": "0.2.0-alpha.a",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "seed": "node scripts/seed.mjs",
+    "backend:start": "node scripts/backend.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "esbuild": "0.28.2",
+    "jose": "6.2.2"
+  },
+  "devDependencies": {
+    "playwright-core": "1.61.1"
+  },
+  "private": true
+}

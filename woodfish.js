@@ -306,24 +306,34 @@
         .order("count", { ascending: false })
         .limit(10);
       const ids = (rank.data || []).map((x) => x.user_id);
-      let names = {};
+      const names = new Map();
       if (ids.length) {
         const p = await db
           .from("profiles")
           .select("id,username,display_name")
           .in("id", ids);
         (p.data || []).forEach(
-          (x) => (names[x.id] = x.display_name || x.username),
+          (x) => names.set(x.id, x.display_name || x.username),
         );
       }
-      document.getElementById("wfRank").innerHTML =
-        (rank.data || [])
-          .map(
-            (r, i) =>
-              `<div class="wf-row"><span>${i + 1}. ${names[r.user_id] || "用户"}</span><b>${r.count}</b></div>`,
-          )
-          .join("") ||
-        '<div style="opacity:.7;color:#c9c9df">今天还没有人敲木鱼</div>';
+      const rows = (rank.data || []).map((entry, index) => {
+        const row = document.createElement("div");
+        row.className = "wf-row";
+        const name = document.createElement("span");
+        name.textContent = `${index + 1}. ${names.get(entry.user_id) || "用户"}`;
+        const count = document.createElement("b");
+        count.textContent = entry.count;
+        row.append(name, count);
+        return row;
+      });
+      if (rows.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.opacity = ".7";
+        empty.style.color = "#c9c9df";
+        empty.textContent = "今天还没有人敲木鱼";
+        rows.push(empty);
+      }
+      document.getElementById("wfRank").replaceChildren(...rows);
     }
     launcher.addEventListener("click", async () => {
       overlay.classList.add("active");
