@@ -17,7 +17,7 @@
       @media(max-width:600px){.jnxSeasonalLinks {gap:4px 6px;margin-top:9px;flex-wrap:nowrap}.jnxSeasonalLinks > .jnxFoliaLink {font-size:11px;padding:5px;line-height:1.3;white-space:normal}#jnxChristmasEntry {padding:7px 9px;font-size:12px}}
     `;
     const wrapper=document.createElement("div");wrapper.className="jnxSeasonalLinks";
-    const entry=document.createElement("a");entry.id="jnxChristmasEntry";entry.href="./christmas/?v=1";entry.textContent="🎄 圣诞夜庭院";entry.title="节日限定 · 雪夜庭院";entry.setAttribute("aria-label","打开圣诞夜庭院");
+    const entry=document.createElement("a");entry.id="jnxChristmasEntry";entry.href="./christmas/?v=1.1";entry.textContent="🎄 圣诞夜庭院";entry.title="节日限定 · 雪夜庭院";entry.setAttribute("aria-label","打开圣诞夜庭院");
     document.head.appendChild(style);
     folia.parentNode.insertBefore(wrapper,folia);wrapper.append(entry,folia);
     // Revert the original footer layout after the holiday without touching the site.

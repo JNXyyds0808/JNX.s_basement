@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {buildCourtyard,seatedPose,seatedDirection,seatedFov,seatedDrag} from './courtyard.js?v=1.0';
+import {buildCourtyard,seatedPose,seatedDirection,seatedFov,seatedDrag} from './courtyard.js?v=1.1';
 import {RoundedBoxGeometry} from './vendor/RoundedBoxGeometry.js';
-import {setupWall} from './wall.js?v=1.0';
+import {setupWall} from './wall.js?v=1.1';
 const el=document.getElementById('scene'), status=document.getElementById('status');
 const defaults={brightness:100,snow:60,ornaments:80,cloud:58,magic:40,speed:30,palette:'warm',orbit:true,paused:false};
 const state={...defaults};
@@ -176,7 +176,7 @@ for(let i=0;i<giftPositions.length;i++){
 // The winter courtyard is independent of the hero tree model.
 const courtyard=buildCourtyard({scene,glowTex,shadow});
 const benchDialog=document.getElementById('benchDialog'),wallDialog=document.getElementById('wallDialog');
-const wallUI=setupWall(wallDialog);
+const wallUI=setupWall(wallDialog,n=>courtyard.setMessageCount(n));
 let seated=false,yaw=0,pitch=0,storedView=null,drag=null,modalOrbit=null;
 function openSceneDialog(d){if(d.open)return;modalOrbit=state.orbit;state.orbit=false;apply();if(d===wallDialog)wallUI.refresh();d.showModal()}
 for(const d of [benchDialog,wallDialog]){d.addEventListener('close',()=>{if(!seated&&modalOrbit!==null){state.orbit=modalOrbit;apply()}modalOrbit=null});d.addEventListener('click',e=>{if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})}

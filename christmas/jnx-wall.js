@@ -16,6 +16,15 @@ async function client(){
  })().catch(e=>{clientPromise=null;throw e});
  return clientPromise;
 }
+// The public endpoint exposes only the aggregate integer, never message data.
+export async function jnxMessageCount(){
+ if(!isJnxOrigin())return 0;
+ const response=await fetch(URL+'/rest/v1/christmas_wall_stats?select=total&singleton=eq.true',{headers:{apikey:KEY},cache:'no-store'});
+ if(!response.ok)throw Error('留言数量暂不可用。');
+ const rows=await response.json(),n=Number(rows?.[0]?.total);
+ if(!Number.isSafeInteger(n)||n<0)throw Error('留言数量无效。');
+ return n;
+}
 export async function jnxUser(){
  const db=await client();const {data:{user},error}=await db.auth.getUser();
  if(error||!user||user.is_anonymous)return null;

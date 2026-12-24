@@ -67,6 +67,44 @@ export function buildCourtyard({scene,glowTex,shadow}){
   box(wall,0,2.14,.25,.085,.105,.085,lanternMat);
   const lan=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffc581,transparent:true,opacity:.32,depthWrite:false,blending:THREE.AdditiveBlending}));lan.position.set(0,2.14,.26);lan.scale.set(.70,.70,1);wall.add(lan);
   contact(wallPosition.x,wallPosition.z,3.1,1.8,.5);
+  // One unprinted sheet per message. Seeded by the ordinal so existing cards
+  // stay in the same position when new messages arrive. Never receives message text.
+  const noteLayer=new THREE.Group();noteLayer.name='Blank message papers';wall.add(noteLayer);
+  const paperGeo=new THREE.PlaneGeometry(1,1);
+  const paperMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94,metalness:0,side:THREE.DoubleSide});
+  const shadowMat=new THREE.MeshBasicMaterial({color:0x302316,transparent:true,opacity:.20,depthWrite:false,side:THREE.DoubleSide});
+  const pinGeo=new THREE.SphereGeometry(.009,7,5);
+  const pinMat=new THREE.MeshStandardMaterial({color:0xb99150,roughness:.42,metalness:.5});
+  let paperMesh=null,paperShadow=null,pins=null,visibleNotes=-1,noteCapacity=0;
+  const noteDummy=new THREE.Object3D();
+  function noteRandom(i,j){let n=Math.imul(i+51,0x9e3779b1)^Math.imul(j+19,0x85ebca6b);n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);return ((n^(n>>>16))>>>0)/4294967296}
+  function setMessageCount(total){
+    let exact=Math.max(0,Math.floor(Number(total)||0));if(!Number.isFinite(exact))return;
+    // Physical display saturates rather than allocating unbounded geometry.
+    let n=Math.min(exact,4096);noteLayer.userData.messageCount=exact;
+    if(n===visibleNotes)return;visibleNotes=n;
+    if(n>noteCapacity){
+      const cap=Math.max(16,2**Math.ceil(Math.log2(n)));if(paperMesh){noteLayer.remove(paperMesh,paperShadow,pins);paperMesh.dispose();paperShadow.dispose();pins.dispose()}
+      paperMesh=new THREE.InstancedMesh(paperGeo,paperMat,cap);
+      paperShadow=new THREE.InstancedMesh(paperGeo,shadowMat,cap);
+      pins=new THREE.InstancedMesh(pinGeo,pinMat,cap);
+      for(const m of [paperMesh,paperShadow,pins])m.frustumCulled=false;
+      noteLayer.add(paperShadow,paperMesh,pins);noteCapacity=cap;
+    }
+    if(!paperMesh)return;
+    for(let i=0;i<n;i++){
+      let x=(noteRandom(i,0)-.5)*1.43,y=1.15+noteRandom(i,1)*.86;
+      let w=.16+noteRandom(i,2)*.12,h=.21+noteRandom(i,3)*.16;
+      let a=(noteRandom(i,4)-.5)*.51,z=.078+.060*i/Math.max(n,100);
+      noteDummy.position.set(x+.008,y-.007,z-.0011);noteDummy.rotation.set(0,0,a);noteDummy.scale.set(w+.008,h+.008,1);noteDummy.updateMatrix();paperShadow.setMatrixAt(i,noteDummy.matrix);
+      noteDummy.position.set(x,y,z);noteDummy.scale.set(w,h,1);noteDummy.updateMatrix();paperMesh.setMatrixAt(i,noteDummy.matrix);
+      const tint=new THREE.Color().setRGB(1,.975+noteRandom(i,5)*.025,.936+noteRandom(i,6)*.055);paperMesh.setColorAt(i,tint);
+      noteDummy.position.set(x-Math.sin(a)*(h*.40),y+Math.cos(a)*(h*.40),z+.007);noteDummy.rotation.set(0,0,0);noteDummy.scale.setScalar(1);noteDummy.updateMatrix();pins.setMatrixAt(i,noteDummy.matrix);
+    }
+    for(const m of [paperMesh,paperShadow,pins]){m.count=n;m.instanceMatrix.needsUpdate=true}
+    if(paperMesh.instanceColor)paperMesh.instanceColor.needsUpdate=true;
+  }
+  setMessageCount(0);
   // Low stone hearth, split logs and a restrained animated procedural flame.
   const fire=new THREE.Group();fire.position.set(fireplacePosition.x,.04,fireplacePosition.z);group.add(fire);
   const stones=[0x6c6970,0x77767b,0x565a63].map(c=>mat(c,.95));
@@ -108,5 +146,5 @@ export function buildCourtyard({scene,glowTex,shadow}){
     firelight.intensity=on?10.4*flicker:0;glow.material.opacity=on?.3*flicker:0;pool.material.opacity=on?.34*flicker:0;
     for(let i=0;i<emberN;i++){ep[i*3+1]+=speeds[i]*dt;ep[i*3]+=.07*Math.sin(t+phases[i])*dt;if(ep[i*3+1]>1.9){ep[i*3+1]=.2;ep[i*3]=rr(-.18,.18);ep[i*3+2]=rr(-.18,.18)}}eg.attributes.position.needsUpdate=true;
   }
-  return {bench,wall,fire,targets,animate,anchors:{bench:vec(benchPosition.x,1.37,benchPosition.z),wall:vec(wallPosition.x,2.73,wallPosition.z)}};
+  return {bench,wall,fire,targets,animate,setMessageCount,noteLayer,anchors:{bench:vec(benchPosition.x,1.37,benchPosition.z),wall:vec(wallPosition.x,2.73,wallPosition.z)}};
 }
