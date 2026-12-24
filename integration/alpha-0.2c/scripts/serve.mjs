@@ -3,12 +3,19 @@ import { readFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
+import { createClient } from '@supabase/supabase-js';
+import { stagePublicConfig, verifyStage } from '../managed/target.mjs';
 import { serveAvatar } from './avatar-storage.mjs';
 import { serveChatEvents } from './chat-events.mjs';
 import { appURL, avatarOrigin, credentials, project } from './local.mjs';
 
-const { anonKey } = credentials();
-const origin = new URL(appURL);
+const staging = process.argv.includes('--managed-staging') ? stagePublicConfig() : null;
+const origin = new URL(staging ? 'http://127.0.0.1:55453' : appURL);
+const anonKey = staging ? staging.key : credentials().anonKey;
+if (staging) {
+  const client = createClient(staging.url, staging.key, { auth: { persistSession: false, autoRefreshToken: false } });
+  await verifyStage(client);
+}
 const preview = resolve(project, process.env.JNX_ALPHA_BASELINE ?? '../../../sites/jnx-preview-public');
 const baseline = JSON.parse(readFileSync(resolve(preview, 'frozen-versions.json'), 'utf8'))['alpha/v0.1/'];
 const files = new Map();
@@ -63,8 +70,9 @@ async function bundle(entry, path) {
   format: 'esm',
   logLevel: 'warning',
   define: {
-    JNX_LOCAL_API: JSON.stringify(appURL),
-    JNX_AVATAR_ORIGIN: JSON.stringify(avatarOrigin),
+    JNX_LOCAL_API: JSON.stringify(staging?.url ?? appURL),
+    JNX_MANAGED_SUPABASE: String(Boolean(staging)),
+    JNX_AVATAR_ORIGIN: JSON.stringify(staging?.url ?? avatarOrigin),
     JNX_LOCAL_PUBLISHABLE_KEY: JSON.stringify(anonKey),
   },
   });
@@ -115,7 +123,14 @@ const server = createServer((incoming, outgoing) => {
   outgoing.setHeader('Cache-Control', 'no-store');
   outgoing.setHeader('X-Content-Type-Options', 'nosniff');
   outgoing.setHeader('Referrer-Policy', 'no-referrer');
-  outgoing.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
+  const sources = staging ? ' ' + staging.url : '';
+  const socket = staging ? ' wss://' + staging.ref + '.supabase.co' : '';
+  outgoing.setHeader('Content-Security-Policy',
+    `default-src 'self'; connect-src 'self'${sources}${socket}; img-src 'self' data:${sources}; object-src 'none'; frame-ancestors 'none'; form-action 'self'`);
+  if (staging && /^\/(chat\/events|auth\/v1|rest\/v1|storage\/v1)(\/|$)/.test(url.pathname)) {
+    outgoing.writeHead(404).end();
+    return;
+  }
   if (url.pathname === '/chat/events') {
     serveChatEvents(incoming, outgoing, url).catch((error) => {
       if (outgoing.headersSent) outgoing.end();
@@ -145,4 +160,4 @@ const server = createServer((incoming, outgoing) => {
   outgoing.writeHead(200, { 'Content-Type': file.contentType });
   outgoing.end(incoming.method === 'HEAD' ? undefined : file.content);
 });
-server.listen(Number(origin.port), origin.hostname, () => console.log(`Local Alpha 0.2c: ${appURL}`));
+server.listen(Number(origin.port), origin.hostname, () => console.log(`Private JNX integration UI: ${origin.origin}`));

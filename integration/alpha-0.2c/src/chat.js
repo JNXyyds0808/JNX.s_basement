@@ -1,3 +1,4 @@
+import { subscribeManagedChat } from './chat-realtime.js';
 import { avatarSource } from './profile.js';
 
 const group = '00000000-0000-0000-0000-000000000001';
@@ -48,6 +49,7 @@ export function mountChat(client, session) {
   let attempted;
   let sending = false;
   let eventNumber = 0;
+  let managedTransition = Promise.resolve();
   const unsubscribe = [];
 
   async function rpc(name, args) {
@@ -233,6 +235,62 @@ export function mountChat(client, session) {
     }
   }
 
+  function followManaged(view) {
+    let stopped = false;
+    let close;
+    let pending = false;
+    let running = false;
+    async function catchUp() {
+      pending = true;
+      if (stopped || running) return;
+      running = true;
+      try {
+        while (pending && !stopped && view === roomView) {
+          pending = false;
+          const rows = await rpc('delta', { p_room: view.id, p_after: view.cursor });
+          if (stopped || view !== roomView) break;
+          if (rows.length) {
+            const bottom = atEnd();
+            for (const row of rows) view.rows.set(row.id, row);
+            view.cursor = rows.at(-1).id;
+            drawMessages({ bottom });
+            pending ||= rows.length === 41;
+          }
+          const updatedRooms = await rpc('rooms', {});
+          if (stopped || view !== roomView) break;
+          rooms = updatedRooms;
+          eventNumber += 1;
+          renderRooms();
+          renderDetails();
+          setStatus('');
+        }
+      } catch (error) {
+        if (stopped || view !== roomView) return;
+        if (error.code === '42501') {
+          view.rows.clear();
+          view.more = false;
+          view.loaded = false;
+          drawMessages();
+          updateSend();
+          setStatus('该会话已不可访问');
+        } else {
+          setStatus('连接暂时中断，正在补齐消息');
+        }
+      } finally {
+        running = false;
+      }
+    }
+    managedTransition = managedTransition.then(() => {
+      if (!stopped) close = subscribeManagedChat(client, {
+        room: view.id, viewer: session.userId, wake: catchUp, status: setStatus,
+      });
+    }).catch(() => setStatus('无法建立实时连接，请刷新后重试'));
+    return () => {
+      stopped = true;
+      managedTransition = managedTransition.then(() => close?.()).catch(() => {});
+    };
+  }
+
   function follow(view) {
     const lifetime = new AbortController();
     let connection;
@@ -344,7 +402,7 @@ export function mountChat(client, session) {
       view.loaded = true;
       updateSend();
       drawMessages({ bottom: true });
-      disconnect = follow(view);
+      disconnect = JNX_MANAGED_SUPABASE ? followManaged(view) : follow(view);
     } catch {
       if (request !== selection) return;
       log.replaceChildren(action('重试加载会话', () => openRoom(id)));

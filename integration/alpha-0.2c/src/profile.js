@@ -14,7 +14,7 @@ export function avatarSource(profile) {
   const prefix = JNX_AVATAR_ORIGIN + '/storage/v1/object/public/avatars/' + profile.id + '/';
   const value = profile.avatar_url;
   return value?.startsWith(prefix) && /^[0-9a-f-]{36}\.(jpg|png|webp|gif)$/.test(value.slice(prefix.length))
-    ? location.origin + value.slice(JNX_AVATAR_ORIGIN.length) : '';
+    ? (JNX_MANAGED_SUPABASE ? value : location.origin + value.slice(JNX_AVATAR_ORIGIN.length)) : '';
 }
 
 export async function updateAvatar(client, profile, file) {
