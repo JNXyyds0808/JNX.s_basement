@@ -129,6 +129,7 @@ function applyAppearance() {
   document.body.dataset.scene = prefs.night ? 'night' : 'dusk';
   document.body.dataset.motion = prefs.still ? 'still' : 'live';
   element('home-scene').textContent = scenes[prefs.environment].title;
+  element('home-motion').textContent = prefs.still ? '播放动效' : '暂停动效';
   element('night-switch').setAttribute('aria-checked', String(prefs.night));
   element('motion-switch').setAttribute('aria-checked', String(prefs.still));
   for (const choice of element('scene-choices').children) {
@@ -158,7 +159,7 @@ for (const [id, scene] of Object.entries(scenes)) {
   element('scene-choices').append(button);
 }
 element('night-switch').onclick = () => updateAppearance({ night: !getAppearance().night });
-element('motion-switch').onclick = () => updateAppearance({ still: !getAppearance().still });
+element('motion-switch').onclick = element('home-motion').onclick = () => updateAppearance({ still: !getAppearance().still });
 
 function button(label, action, disabled = false) {
   const item = document.createElement('button');

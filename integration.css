@@ -1,7 +1,5 @@
 .alpha-nav {
-  margin-top: max(22px, env(safe-area-inset-top));
-  background: #171926a8;
-  backdrop-filter: blur(20px);
+  margin-top: max(12px, env(safe-area-inset-top));
 }
 .session-card {
   width: min(100%, 470px);
@@ -31,10 +29,6 @@ button:disabled { opacity: .55; }
 dl { margin: 18px 0; padding-top: 16px; border-top: 1px solid var(--border); }
 dt { color: var(--muted); }
 dd { margin: 4px 0 12px; overflow-wrap: anywhere; }
-@media (max-width: 360px) {
-  .alpha-nav { flex-wrap: wrap; }
-  .alpha-links { flex-wrap: wrap; }
-}
 
 .auth-button { font-size: 13px; }
 body[data-page="profile"], body[data-page="settings"] { padding-bottom: 30px; }
@@ -55,8 +49,20 @@ body[data-scenery="city"] .landscape.active { background-image: url('/JNX.s_base
 .integration-pin small { color: var(--muted); }
 a.integration-pin:hover { border-color: var(--accent); }
 @media (max-width: 430px) {
-  .alpha-nav { flex-wrap: wrap; }
   .alpha-nav .auth-button { min-height: 34px; }
   .pin-actions { flex-wrap: wrap; justify-content: flex-end; }
   .pin-actions .button { padding-inline: 6px; font-size: 11px; }
+}
+
+.home-scene-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body[data-page="home"] .environment .landscape.active {
+  animation: home-scene-drift 18s ease-in-out infinite alternate both;
+  animation-play-state: paused;
+}
+body[data-page="home"][data-motion="live"] .environment .landscape.active {
+  animation-play-state: running;
+}
+@keyframes home-scene-drift {
+  from { transform: translate3d(-9px, 2px, 0) scale(1.035); }
+  to { transform: translate3d(9px, -4px, 0) scale(1.065); }
 }

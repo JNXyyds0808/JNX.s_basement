@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { build } from 'esbuild';
 import { project } from './local.mjs';
 
@@ -28,6 +29,14 @@ export async function buildUi({ api, imageOrigin, anonKey, managed = false,
   const preview = resolve(project, process.env.JNX_ALPHA_BASELINE ?? '../../../sites/jnx-preview-public');
   const baseline = JSON.parse(readFileSync(resolve(preview, 'frozen-versions.json'), 'utf8'))['alpha/v0.1/'];
   const files = new Map();
+
+  function frozenAsset(path) {
+    const content = readFileSync(resolve(preview, 'dist/alpha/v0.1', path));
+    if (createHash('sha256').update(content).digest('hex') !== baseline[path]) {
+      throw new Error(`Alpha 0.1 baseline mismatch: ${path}`);
+    }
+    return content;
+  }
 
   function add(path, contentType, content) {
     if (released && /^(text\/html|text\/css|text\/plain)/.test(contentType)) {
@@ -62,23 +71,28 @@ export async function buildUi({ api, imageOrigin, anonKey, managed = false,
     ['assets/space-grotesk-LICENSE.txt', 'text/plain; charset=utf-8'],
     ['assets/icons-LICENSE.txt', 'text/plain; charset=utf-8'],
   ]) {
-    const content = readFileSync(resolve(preview, 'dist/alpha/v0.1', path));
-    if (createHash('sha256').update(content).digest('hex') !== baseline[path]) {
-      throw new Error(`Alpha 0.1 baseline mismatch: ${path}`);
-    }
-    add('/' + path, type, content);
+    const content = frozenAsset(path);
+    const output = path === 'shared/nav.css'
+      ? content.toString() + '\n' + readFileSync(resolve(project, 'public/navigation.css'), 'utf8')
+      : content;
+    add('/' + path, type, output);
   }
   add('/integration.css', 'text/css; charset=utf-8', readFileSync(resolve(project, 'public/integration.css')));
 
-  const chatSource = readFileSync(resolve(preview, 'dist/alpha/v0.1/chat/index.html'));
-  if (createHash('sha256').update(chatSource).digest('hex') !== baseline['chat/index.html']) throw new Error('Alpha 0.1 chat markup mismatch');
+  const chatSource = frozenAsset('chat/index.html').toString();
+  const icons = runInNewContext(frozenAsset('shared/icons.js').toString() + '\nlineIcon;', {}, {
+    filename: 'alpha-0.1-icons.js', timeout: 100,
+  });
   const gate = page.match(/<section id="gate"[\s\S]*?<\/section>/)[0];
   const nav = page.match(/<header class="alpha-nav[\s\S]*?<\/header>/)[0].replace('alpha-nav frame','alpha-nav')
     .replace('<a href="/chat/">','<a href="/chat/" aria-current="page">');
-  const chat = chatSource.toString().replace(/<script\b[\s\S]*?<\/script>/g, '')
+  const chat = chatSource.replace(/<script\b[\s\S]*?<\/script>/g, '')
     .replace('<header class="alpha-nav" data-alpha-nav="chat"></header>', nav)
     .replace('<main class="chat-layout">', gate + '<main class="chat-layout" hidden>')
-    .replace('<p id="feedback" class="visually-hidden"', '<p id="feedback" class="chat-status"')
+    .replace(/<span class="icon" aria-hidden="true">([a-z_]+)<\/span>/g,
+      (_element, icon) => `<span class="icon" aria-hidden="true">${icons(icon)}</span>`)
+    .replace('<p id="feedback" class="visually-hidden" role="status"></p>', '')
+    .replace('<footer class="release-footer">', '<footer class="release-footer"><span id="feedback" class="chat-status" role="status"></span>')
     .replace('href="../profile/#profile/self"', 'href="/profile/"')
     .replace('Alpha 0.1</span>', released ? 'JNX 2.0</span>' : 'Alpha 0.2c</span>')
     .replace('聊天界面原型', released ? 'JNX 社区' : '聊天隔离测试')
@@ -108,5 +122,16 @@ export async function buildUi({ api, imageOrigin, anonKey, managed = false,
   }
   await bundle('src/main.js', '/app.js');
   await bundle('src/chat-entry.js', '/chat-app.js');
+  for (const [path, entry] of files) {
+    if (!entry.contentType.startsWith('text/html')) continue;
+    const content = entry.content.toString().replace(/(?:href|src)="([^"]+\.(?:css|js))(?:\?[^"]*)?"/g, (tag, url) => {
+      const assetPath = new URL(url, 'https://jnx.invalid' + mount + path).pathname;
+      const asset = files.get(assetPath.slice(mount.length));
+      if (!asset) return tag;
+      const version = createHash('sha256').update(asset.content).digest('hex').slice(0, 10);
+      return tag.replace(/"[^"]+"$/, `"${url}?v=${version}"`);
+    });
+    files.set(path, { ...entry, content });
+  }
   return files;
 }

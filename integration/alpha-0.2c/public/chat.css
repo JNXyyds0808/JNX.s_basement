@@ -12,3 +12,22 @@
 .share-card summary { cursor: pointer; }
 .share-card pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; }
 .message-bubble { white-space: pre-wrap; overflow-wrap: anywhere; }
+.release-footer .chat-status {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #c6bade;
+  font-size: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.release-footer:has(.chat-status:not(:empty)) > span:not(.chat-status) { display: none; }
+.chat-layout .icon-button .icon { width: 1em; height: 1em; }
+.chat-layout .icon-button .icon > svg { width: 100%; height: 100%; }
+@media (max-width: 650px) {
+  .thread-header .icon-button, .composer-area .icon-button, .composer-area .send-button {
+    width: 42px;
+    min-height: 42px;
+  }
+}

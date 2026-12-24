@@ -33,3 +33,27 @@
   .alpha-links a { min-height: 36px; padding: 0 8px; font-size: 12px; }
   .alpha-identity { flex-basis: 30px; height: 30px; }
 }
+
+.alpha-nav {
+  position: sticky;
+  top: max(12px, env(safe-area-inset-top));
+  z-index: 24;
+  background: rgb(23 23 35 / 81%);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.app > .alpha-nav { top: 0; }
+.alpha-brand, .alpha-links, .alpha-nav #logout { flex-shrink: 0; }
+.alpha-nav #logout { white-space: nowrap; }
+
+@media (max-width: 360px) {
+  .alpha-nav { gap: 4px; }
+  .alpha-nav .alpha-brand { font-size: 18px; }
+  .alpha-nav .alpha-links { gap: 1px; }
+  .alpha-nav .alpha-links a { padding-inline: 5px; }
+  .alpha-nav #logout { font-size: 12px; padding-inline: 7px; }
+}
+
+@media (max-width: 300px) {
+  .alpha-nav { flex-wrap: wrap; }
+}
