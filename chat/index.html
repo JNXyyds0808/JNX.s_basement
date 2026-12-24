@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://qdehfgjifhtczkrpuadl.supabase.co wss://qdehfgjifhtczkrpuadl.supabase.co; img-src 'self' data: https://qdehfgjifhtczkrpuadl.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12131b">
+  <meta name="description" content="JNX 2.0 · UI EXP02 基础JNX 社区">
+  <title>JNX 社区 · UI EXP02</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/nav.css">
+
+
+
+
+  <link rel="stylesheet" href="styles.css?v=0.1.1">
+
+
+<link rel="stylesheet" href="/JNX.s_basement/chat-integration.css"><script type="module" src="/JNX.s_basement/chat-app.js"></script></head>
+<body>
+  <div class="app" id="app" data-mobile-view="list">
+    <header class="alpha-nav">
+    <a href="/JNX.s_basement/" class="alpha-brand" aria-label="JNX 首页"><span class="alpha-mark" aria-hidden="true"><i></i><i></i><i></i></span>JNX<span class="alpha-period">.</span></a>
+    <nav class="alpha-links" aria-label="基地导航">
+      <a href="/JNX.s_basement/">首页</a><a href="/JNX.s_basement/chat/" aria-current="page">聊天</a><a href="/JNX.s_basement/profile/">资料</a><a href="/JNX.s_basement/settings/">设置</a>
+    </nav>
+    <button id="logout" class="auth-button" type="button" hidden>退出登录</button>
+  </header>
+
+    <section id="gate" class="session-card" aria-labelledby="page-title">
+      <p class="version">JNX 2.0</p>
+      <h1 id="page-title">账号与会话</h1>
+      <p id="status" role="status">正在确认会话…</p>
+      <form id="login" hidden>
+        <label for="username">用户名</label>
+        <input id="username" autocomplete="username" required maxlength="64">
+        <label for="password">密码</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button id="login-submit" class="primary auth-button" type="submit">登录</button>
+      </form>
+      <div id="session" hidden>
+        <p id="display-name"></p>
+        <div class="account-meta"><span id="username-view"></span><span id="permission"></span></div>
+      </div>
+      <p id="notice" role="alert"></p>
+      <div class="actions"><button id="retry" class="auth-button" type="button" hidden>重试</button></div>
+    </section><main class="chat-layout" hidden>
+      <aside class="sidebar" aria-labelledby="conversation-title">
+        <div class="sidebar-heading">
+          <div>
+            <h1 id="conversation-title" tabindex="-1">会话</h1>
+            <span class="side-count" id="unread-summary"></span>
+          </div>
+          <button class="icon-button new-chat" id="new-chat" type="button" aria-label="发起私聊" title="发起私聊" aria-haspopup="dialog">
+            <span class="icon" aria-hidden="true">add</span>
+          </button>
+        </div>
+        <label class="search-box">
+          <span class="icon" aria-hidden="true">search</span>
+          <input id="conversation-search" type="search" placeholder="搜索会话" autocomplete="off" aria-label="搜索会话">
+        </label>
+        <div class="filters" role="group" aria-label="筛选会话">
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="unread" aria-pressed="false">未读<span id="unread-filter-count"></span></button>
+          <button type="button" data-filter="mentions" aria-pressed="false">提及</button>
+        </div>
+        <div id="conversation-list" class="conversation-list"></div>
+        <footer class="sidebar-footer">
+          <span class="avatar own-avatar" aria-hidden="true">J</span>
+          <div><strong id="own-name">JNX</strong><a href="/JNX.s_basement/profile/">我的主页</a></div>
+        </footer>
+      </aside>
+
+      <section class="thread" aria-labelledby="thread-title">
+        <header class="thread-header">
+          <div class="thread-heading">
+            <button class="icon-button back-button" id="back-to-list" type="button" aria-label="返回会话" title="返回会话">
+              <span class="icon" aria-hidden="true">arrow_back</span>
+            </button>
+            <div id="thread-avatar" class="thread-avatar"></div>
+            <div class="thread-title-wrap">
+              <h2 id="thread-title" tabindex="-1"></h2>
+              <p id="thread-subtitle"></p>
+            </div>
+          </div>
+          <div class="thread-actions">
+            <button class="icon-button" id="thread-search-toggle" type="button" aria-expanded="false" aria-controls="thread-search-bar" aria-label="搜索消息" title="搜索消息">
+              <span class="icon" aria-hidden="true">search</span>
+            </button>
+            <button class="icon-button" id="details-toggle" type="button" aria-label="查看会话成员" title="查看会话成员" aria-expanded="true">
+              <span class="icon" aria-hidden="true">group</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="thread-search-bar" id="thread-search-bar" hidden>
+          <label class="search-box">
+            <span class="icon" aria-hidden="true">search</span>
+            <input id="thread-search" type="search" placeholder="搜索当前会话" aria-label="搜索当前会话" autocomplete="off">
+          </label>
+          <span class="search-count" id="search-count" role="status"></span>
+          <button class="icon-button" id="thread-search-close" type="button" aria-label="关闭消息搜索" title="关闭消息搜索"><span class="icon" aria-hidden="true">close</span></button>
+        </div>
+
+        <div class="message-scroll" id="message-scroll" tabindex="0" aria-label="消息记录">
+          <div class="message-log" id="message-log"></div>
+        </div>
+
+        <form class="composer" id="composer">
+          <div class="composer-area">
+            <button class="icon-button mention-button" id="mention-toggle" type="button" aria-label="提及成员" aria-controls="mention-options" aria-expanded="false" title="提及成员">
+              <span class="icon" aria-hidden="true">alternate_email</span>
+            </button>
+            <label class="visually-hidden" for="message-input">消息</label>
+            <textarea id="message-input" rows="1" maxlength="2000" placeholder="发送消息…" enterkeyhint="enter"></textarea>
+            <button class="send-button" id="send-button" type="submit" disabled aria-label="发送消息">
+              <span>发送</span><span class="icon" aria-hidden="true">arrow_upward</span>
+            </button>
+            <div class="mention-options" id="mention-options" role="group" aria-label="选择要提及的成员" hidden></div>
+          </div>
+          <div class="composer-footer">
+            <span id="composer-context"><span class="icon" aria-hidden="true">forum</span> 群聊</span>
+            <span id="keyboard-hint">Enter 发送 · Shift + Enter 换行</span>
+          </div>
+        </form>
+      </section>
+
+      <aside class="details" id="details" aria-labelledby="details-title"></aside>
+    </main>
+
+    <p id="feedback" class="chat-status" role="status"></p>
+    <footer class="release-footer"><span>JNX 2.0</span><span>JNX Community</span></footer>
+  </div>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <header class="dialog-header">
+      <h2 id="dialog-title"></h2>
+      <button class="icon-button" id="dialog-close" type="button" aria-label="关闭面板" title="关闭面板"><span class="icon" aria-hidden="true">close</span></button>
+    </header>
+    <div id="dialog-body" class="dialog-body"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,35 @@
+.alpha-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 6px 13px;
+  border: 1px solid #ddd0ef37;
+  border-radius: 12px;
+  background: #171723e6;
+  color: #f2eaf8;
+  font: 700 14px/1.15 Manrope, system-ui, sans-serif;
+}
+.alpha-brand { display: inline-flex; align-items: center; gap: 0; white-space: nowrap; font: 700 24px/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: -.055em; }
+.alpha-mark { margin-right: 8px; display: flex; gap: 2px; align-items: flex-end; transform: skew(-20deg); }
+.alpha-mark i { width: 4px; height: 9px; border-radius: 1px; background: #ba9de6; }
+.alpha-mark i:nth-child(2) { height: 13px; background: #d0b8f2; }
+.alpha-mark i:nth-child(3) { height: 17px; background: #f1e4ff; }
+.alpha-period { color: #c7acec; }
+.alpha-links { display: flex; align-items: center; gap: 4px; }
+.alpha-nav a { color: inherit; text-decoration: none; }
+.alpha-links a { display: grid; place-items: center; min-height: 38px; padding: 0 13px; border: 1px solid transparent; border-radius: 7px; color: #cbbfd6; white-space: nowrap; }
+.alpha-links a[aria-current="page"], .alpha-links a:hover { color: #f5eafa; background: #bb9ce524; border-color: #d7c0ef32; }
+.alpha-identity { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 8px; background: #493958; border: 1px solid #c0a2dd61; }
+.alpha-nav a:focus-visible { outline: 2px solid #e7d2ff; outline-offset: 2px; }
+@media (max-width: 570px) {
+  .alpha-nav { min-height: 49px; padding: 4px 8px; gap: 5px; }
+  .alpha-brand { font-size: 20px; }
+  .alpha-mark { margin-right: 5px; }
+  .alpha-mark i { width: 3px; }
+  .alpha-links { gap: 2px; }
+  .alpha-links a { min-height: 36px; padding: 0 8px; font-size: 12px; }
+  .alpha-identity { flex-basis: 30px; height: 30px; }
+}

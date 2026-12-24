@@ -278,14 +278,11 @@ document.addEventListener("DOMContentLoaded", async function () {
      ADMIN
   ===================================================== */
 
+  let canManageSiteUpdates = false;
+  let accountRequest = 0;
+
   function isAdmin() {
-    if (!currentUser) {
-      return false;
-    }
-
-    const username = currentUser.user_metadata?.username?.toLowerCase()?.trim();
-
-    return username === "jnxyyds";
+    return Boolean(currentUser && canManageSiteUpdates);
   }
 
   /* =====================================================
@@ -409,12 +406,6 @@ document.addEventListener("DOMContentLoaded", async function () {
   ===================================================== */
 
   async function loadProfile(user) {
-    if (!user) {
-      currentProfile = null;
-
-      return null;
-    }
-
     const result = await db
       .from("profiles")
       .select("id, username, display_name")
@@ -424,14 +415,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (result.error) {
       console.error("Profile loading error:", result.error);
 
-      currentProfile = null;
-
       return null;
     }
 
-    currentProfile = result.data || null;
-
-    return currentProfile;
+    return result.data || null;
   }
 
   /* =====================================================
@@ -501,15 +488,13 @@ document.addEventListener("DOMContentLoaded", async function () {
   ===================================================== */
 
   async function updateAccountUI() {
+    const request = ++accountRequest;
+    canManageSiteUpdates = false;
+    updateAdminUI();
     const result = await db.auth.getUser();
+    if (request !== accountRequest) return;
 
-    if (result.error) {
-      console.error("Auth error:", result.error);
-
-      return;
-    }
-
-    currentUser = result.data.user || null;
+    currentUser = result.data?.user || null;
 
     if (!currentUser) {
       currentProfile = null;
@@ -529,7 +514,13 @@ document.addEventListener("DOMContentLoaded", async function () {
       return;
     }
 
-    await loadProfile(currentUser);
+    const [profile, capability] = await Promise.all([
+      loadProfile(currentUser),
+      db.rpc("can_manage_site_updates"),
+    ]);
+    if (request !== accountRequest) return;
+    currentProfile = profile;
+    canManageSiteUpdates = !capability.error && capability.data === true;
 
     updateProfileUI();
 
@@ -1400,7 +1391,10 @@ document.addEventListener("DOMContentLoaded", async function () {
       return;
     }
 
+    ++accountRequest;
+    canManageSiteUpdates = false;
     currentUser = null;
+    updateAdminUI();
 
     currentProfile = null;
 
@@ -1431,18 +1425,16 @@ document.addEventListener("DOMContentLoaded", async function () {
      AUTH STATE
   ===================================================== */
 
-  db.auth.onAuthStateChange(async function (event, session) {
-    console.log("Auth event:", event);
-
-    currentUser = session ? session.user : null;
-
-    if (session) {
-      await loadProfile(session.user);
-    } else {
+  db.auth.onAuthStateChange(function (event, session) {
+    if (event === "SIGNED_OUT" || (session?.user.id && session.user.id !== currentUser?.id)) {
+      ++accountRequest;
+      canManageSiteUpdates = false;
+      currentUser = null;
       currentProfile = null;
+      updateAdminUI();
+      closeAdminActivity();
     }
-
-    await updateAccountUI();
+    setTimeout(updateAccountUI, 0);
   });
 
   /* =====================================================
