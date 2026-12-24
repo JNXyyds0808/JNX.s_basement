@@ -239,7 +239,7 @@ html.jnxLight #allUpdatesModal .all-updates-close {
   function init() {
     forceTabletTitle();
     promote();
-    loadScriptOnce("site-changelog.js?v=2", "data-jnx-changelog-loader");
+    loadScriptOnce("site-changelog.js?v=3", "data-jnx-changelog-loader");
     loadScriptOnce(
       "profile-enhancement.js?v=2",
       "data-jnx-profile-enhancement-loader",
