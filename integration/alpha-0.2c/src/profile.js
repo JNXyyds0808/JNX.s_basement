@@ -11,10 +11,10 @@ export function updateText(client, id, name, bio) {
 }
 
 export function avatarSource(profile) {
-  const prefix = location.origin + '/storage/v1/object/public/avatars/' + profile.id + '/';
+  const prefix = JNX_AVATAR_ORIGIN + '/storage/v1/object/public/avatars/' + profile.id + '/';
   const value = profile.avatar_url;
   return value?.startsWith(prefix) && /^[0-9a-f-]{36}\.(jpg|png|webp|gif)$/.test(value.slice(prefix.length))
-    ? value : '';
+    ? location.origin + value.slice(JNX_AVATAR_ORIGIN.length) : '';
 }
 
 export async function updateAvatar(client, profile, file) {
@@ -26,7 +26,8 @@ export async function updateAvatar(client, profile, file) {
   const bucket = client.storage.from('avatars');
   const { error } = await bucket.upload(path, await file.arrayBuffer(), { contentType: file.type, upsert: false });
   if (error) return { message: '头像上传失败，请确认图片格式后重试。' };
-  const { data: { publicUrl } } = bucket.getPublicUrl(path);
+  const { data: { publicUrl: localUrl } } = bucket.getPublicUrl(path);
+  const publicUrl = JNX_AVATAR_ORIGIN + new URL(localUrl).pathname;
   let request = client.from('profiles').update({ avatar_url: publicUrl }).eq('id', profile.id);
   request = profile.avatar_url === null ? request.is('avatar_url', null) : request.eq('avatar_url', profile.avatar_url);
   const result = await request.select(profileColumns).maybeSingle();

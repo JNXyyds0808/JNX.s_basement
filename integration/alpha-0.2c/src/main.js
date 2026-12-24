@@ -11,7 +11,7 @@ const statusText = {
   unavailable: '暂时无法验证会话，请重试。', ready: '已登录',
 };
 const client = createClient(JNX_LOCAL_API, JNX_LOCAL_PUBLISHABLE_KEY, {
-  auth: { storageKey: 'jnx-alpha-02b-local-auth', detectSessionInUrl: false },
+  auth: { storageKey: 'jnx-alpha-02c-local-auth', detectSessionInUrl: false },
 });
 const login = element('login');
 const logout = element('logout');
@@ -237,8 +237,8 @@ function showCategory() {
 }
 window.addEventListener('hashchange', () => { feedback.textContent = ''; showCategory(); });
 window.addEventListener('storage', (event) => {
-  if (event.key === 'jnx-alpha-02b:appearance') applyAppearance();
-  if (event.key === 'jnx-alpha-02b:pins:' + session.userId) renderPins();
+  if (event.key === 'jnx-alpha-02c:appearance') applyAppearance();
+  if (event.key === 'jnx-alpha-02c:pins:' + session.userId) renderPins();
 });
 
 const store = createSessionStore(client, render);
