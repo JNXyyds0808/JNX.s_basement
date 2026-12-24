@@ -8,9 +8,9 @@
     "backend:start": "node scripts/backend.mjs",
     "start:managed": "node scripts/serve.mjs --managed-staging",
     "managed:sql": "node managed/assemble.mjs",
-    "managed:seed": "node managed/fixtures.mjs",
     "test:managed": "node --test managed/integration.test.mjs",
-    "test:target": "node --test managed/target.test.mjs"
+    "test:target": "node --test managed/target.test.mjs",
+    "managed:seed-sql": "node managed/fixture-sql.mjs"
   },
   "type": "module",
   "dependencies": {

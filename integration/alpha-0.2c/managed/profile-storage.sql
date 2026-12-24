@@ -23,13 +23,21 @@ alter table public.profiles add constraint stage_profile_text
   check (char_length(btrim(display_name)) between 1 and 30 and char_length(bio)<=160);
 
 -- Create the profile under the new Auth UUID, without taking authority from user metadata.
+create table jnx_security.stage_fixture_invites (
+  user_id uuid primary key,
+  login text not null unique check (login ~ '^jfx-[abc]-[0-9a-f]{8}@jnx[.]local$')
+);
+alter table jnx_security.stage_fixture_invites enable row level security;
+revoke all on jnx_security.stage_fixture_invites from public,anon,authenticated;
+
 create function jnx_security.stage_create_profile()
 returns trigger language plpgsql security definer set search_path='' as $$
 declare handle text:=split_part(lower(btrim(new.email)),'@',1);
 begin
-  if new.email is null or lower(btrim(new.email)) not like '%@jnx.local'
-     or handle !~ '^[a-z0-9_.-]{3,20}$' then
-    raise exception 'Only reserved synthetic login identifiers are accepted';
+  delete from jnx_security.stage_fixture_invites
+    where user_id=new.id and login=lower(btrim(new.email));
+  if not found then
+    raise insufficient_privilege using message='Only preapproved synthetic test identities are allowed';
   end if;
   insert into public.profiles(id,username,display_name) values(new.id,handle,handle);
   return new;

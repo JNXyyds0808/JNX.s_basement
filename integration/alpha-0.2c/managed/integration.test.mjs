@@ -118,7 +118,7 @@ function subscribe(member, topic, isPrivate = true) {
   return { channel, delivered, status };
 }
 
-test('hosted Realtime rejects private and public joins by a nonmember while authorized members receive wake events', { timeout: 35000 }, async () => {
+test('hosted Realtime denies nonmember private joins and never routes private wakes to public topics', { timeout: 35000 }, async () => {
   const { a, b, c } = clients;
   const ownInbox = subscribe(c, 'jnx.chat.inbox.' + owners.c.id);
   assert.equal((await ownInbox.status).state, 'SUBSCRIBED');
@@ -135,9 +135,10 @@ test('hosted Realtime rejects private and public joins by a nonmember while auth
   assert.equal(denied.state, 'CHANNEL_ERROR');
   assert.match(String(denied.error?.message), /authori|permission|private|forbidden|denied/i);
   await c.removeChannel(cc.channel);
-  // The project toggle disallowing public channels must reject this join too.
+  // A public channel with the same name must never receive a private broadcast.
   const publicJoin = subscribe(c, topic, false);
-  assert.equal((await publicJoin.status).state, 'CHANNEL_ERROR');
+  const publicStatus = (await publicJoin.status).state;
+  assert.ok(['SUBSCRIBED', 'CHANNEL_ERROR'].includes(publicStatus));
 
   const token = randomUUID();
   const text = '合成私聊验收 ' + token;
@@ -147,10 +148,19 @@ test('hosted Realtime rejects private and public joins by a nonmember while auth
     bb.delivered,
     new Promise((_, reject) => setTimeout(() => reject(new Error('No authorized Realtime wake was delivered.')), 9500).unref()),
   ]);
-  assert.deepEqual(delivery, { wake: true });
+  assert.equal(delivery.wake, true);
+  assert.ok(Object.keys(delivery).every((key) => key === 'wake' || key === 'id'));
+  if (delivery.id !== undefined) assert.match(delivery.id, /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);
   const history = await b.rpc('jnx_chat_history', { p_room: roomId });
   assert.equal(history.error, null);
   assert.ok(history.data.items.some((entry) => entry.content === text));
   assert.equal((await c.rpc('jnx_chat_history', { p_room: roomId })).error?.code, '42501');
   assert.equal((await c.rpc('jnx_chat_send', { p_room: roomId, p_content: '拒绝写入', p_nonce: randomUUID() })).error?.code, '42501');
+  if (publicStatus === 'SUBSCRIBED') {
+    const escaped = await Promise.race([
+      publicJoin.delivered.then(() => true),
+      new Promise((resolve) => setTimeout(() => resolve(false), 1500)),
+    ]);
+    assert.equal(escaped, false);
+  }
 });

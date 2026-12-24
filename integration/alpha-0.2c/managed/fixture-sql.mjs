@@ -33,7 +33,8 @@ end $$;`];
 for (const [i, record] of Object.values(principals).entries()) {
   const { id, username } = record;
   const email = username + '@jnx.local';
-  sql.push(`insert into auth.users (instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,
+  sql.push(`insert into jnx_security.stage_fixture_invites(user_id,login) values ('${id}','${email}');
+insert into auth.users (instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,
   raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change_token_new,email_change)
 values ('00000000-0000-0000-0000-000000000000','${id}','authenticated','authenticated','${email}','${hashes[i]}',now(),
   '{"provider":"email","providers":["email"]}','{}',now(),now(),'','','','');
