@@ -45,9 +45,20 @@ async function main(){
  insert into public.points_bonus values('${a}',6);
  insert into public.points_shop_redemptions values('${a}',2);`);
  await bad(cx.query(script('install')),/owner_id/);await cx.query('rollback');
- await cx.query("select set_config('jnx05.owner_id',$1,false)",[o]);
  await cx.query(script('preflight'));
- await cx.query(script('install'));
+ // Start from an empty synthetic policy set. The unmodified release must fail closed.
+ const plan=require('./production-plan.cjs');
+ await bad(cx.query(plan),/Storage policies changed/);await cx.query('rollback');
+ await cx.query(`alter table auth.users add column deleted_at timestamptz, add column is_anonymous boolean, add column banned_until timestamptz;
+   create schema jnx_security;
+   create table jnx_security.announcement_admins(user_id uuid);
+   insert into jnx_security.announcement_admins values('${o}')`);
+ const fixturePolicies=plan.replace(/is distinct from '[0-9a-f]{32}'/,'is distinct from NULL::text');
+ await bad(cx.query(fixturePolicies),/Owner identity mismatch/);await cx.query('rollback');
+ const synthetic=fixturePolicies.replace(/<> '[0-9a-f]{32}'/,`<> md5('jnx05-author:${o}')`);
+ await cx.query(synthetic);
+ assert.equal((await cx.query("select nullif(current_setting('jnx05.owner_id',true),'') is null as clear")).rows[0].clear,true);
+ console.log('PASS release guards: changed Storage policies, wrong owner, transaction-local binding');
  await cx.query(script('storage-audit'));
  }finally{cx.release()}
  await bad(api(null,'state'),/permission denied/);
@@ -61,7 +72,7 @@ async function main(){
  const image=id(),draft=id(),missing=id();
  await bad(upload(a,image+'/full'),/row-level security/);
  await bad(upload(o,'not-valid'),/row-level security/);
- for(const file of [image,draft])for(const type of ['full','thumb'])await upload(o,file+'/'+type);
+ for(const file of [image,draft])for(const type of ['full','read','thumb'])await upload(o,file+'/'+type);
  const book={id:id(),rev:0,title:'TEST',chapters:[image,draft].map((x,i)=>({id:id(),title:'T'+i,pages:[x],included:!i}))};
  const save=(action,patch={})=>api(o,'save',{book:{...book,...patch},action});
  await bad(save('publish',{cover:missing}),/未上传/);
@@ -74,17 +85,21 @@ async function main(){
  assert(!row.released.chapters[0].pages);
  const focus=(await api(a,'library',{focus:book.id})).rows[0].released;
  assert.deepEqual(focus.chapters[0].pages,[image]);
- assert.deepEqual((await images()).map(r=>r.name).sort(),[image+'/full',image+'/thumb']);
+ assert.equal((await images()).length,0);
+ for(const key of ['read','thumb'])assert(await api(a,'media',{key:image+'/'+key}));
+ for(const key of [image+'/full',draft+'/thumb'])assert.equal(await api(a,'media',{key}),false);
  await save('save',{cover:draft});book.rev++;
- assert.equal((await images()).length,2);
- await save('hide');assert.equal((await images()).length,0);
+ assert.equal(await api(a,'media',{key:image+'/read'}),true);
+ await save('hide');assert.equal((await images()).length,0);assert.equal(await api(a,'media',{key:image+'/thumb'}),false);
  const essay={id:id(),rev:0,kind:'essay',title:'TEST',body:'본문',chapters:[]};
  await api(o,'save',{book:essay,action:'publish'});
  assert.equal((await api(a,'library')).rows[0].released.kind,'essay');
  await api(a,'note',{item:{title:'private'}});
  assert.equal((await api(b,'state')).notes.length,0);
  console.log('PASS owner binding, ACL, storage policies, draft isolation, stale write, publish/withdraw, private notes');
- await api(o,'configure',{config:cfg});
+ await bad(api(o,'configure',{config:{...cfg,tasks:{test:'a'.repeat(241)}}}),/任务/);
+ await api(o,'configure',{config:{...cfg,tasks:{test:'提交兼容性测试结果'}}});
+ assert.equal((await api(a,'state')).config.tasks.test,'提交兼容性测试结果');
  for(const member of [b,c])await api(o,'reviewer',{member,enable:true});
  const submit=async(user,kind='bug',request=id())=>{
    await api(user,'submit',{kind,request,partner:kind==='relay'?c:null,evidence:'test case rigorous evidence '+request,subject:'test '+kind,target:essay.id});return request;

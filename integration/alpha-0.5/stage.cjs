@@ -4,7 +4,7 @@ const path = require('node:path');
 const { chromium } = require('../alpha-0.2c/node_modules/playwright-core');
 const dist = path.resolve(process.env.JNX_TEST_DIST);
 const origin = 'https://jnx-alpha.test';
-const route = '/candidate-final/';
+const route = '/JNX.s_basement/';
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png',
@@ -22,7 +22,8 @@ async function make(browser,width=1440,height=900,reduce=false,touch=width<1300)
   const u=new URL(r.request().url());
   links.push(u.pathname);
   if (u.origin!==origin) {failed.push('external:'+u.hostname);return r.abort()}
-  const file=path.join(dist,u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname);
+  if(!u.pathname.startsWith(route))return r.fulfill({status:404,body:'missing'});
+  const file=path.join(dist,'candidate-final',u.pathname.substring(route.length),u.pathname.endsWith('/')?'index.html':'');
   try {return await r.fulfill({body:await fs.readFile(file),contentType:mime[path.extname(file)]})}
   catch {return r.fulfill({status:404,body:"Not found"})}
  });

@@ -22,32 +22,38 @@ const platform=read(src+'/platform.js')+`
 const privateBucket=client.storage.from('jnx-library-v1');
 Jnx.hub=Object.freeze({
   rpc:(op,body)=>client.rpc('jnx05_api',{op,body}),
-  download:key=>privateBucket.download(key),
+  download:async key=>{
+    if(key.endsWith('/full'))return privateBucket.download(key,{cacheNonce:crypto.randomUUID()},{cache:'no-store'});
+    const result=await client.functions.invoke('jnx-private-media',{body:{key}});
+    if(result.error)return result;
+    const type=result.response?.headers.get('x-jnx-type')||'image/webp';
+    return {data:result.data.slice(0,result.data.size,type)};
+  },
   upload:(key,blob)=>privateBucket.upload(key,blob,{upsert:false,cacheControl:'0',contentType:blob.type})
 });`;
-const bundle=esbuild.buildSync({stdin:{contents:platform,resolveDir:path.resolve(root,src)},bundle:true,write:false,minify:true,format:'iife',target:'es2021',define:{
+const definitions={
  JNX_LOCAL_API:JSON.stringify(api),JNX_LOCAL_PUBLISHABLE_KEY:JSON.stringify(publicKey),
  JNX_RELEASED:'true',JNX_LEGACY_CONTRACT:'true',JNX_MANAGED_SUPABASE:'true',
- JNX_AVATAR_ORIGIN:JSON.stringify(api),JNX_MOUNT:'"/JNX.s_basement"'}});
-write('shared/platform.js',bundle.outputFiles[0].contents);
+ JNX_AVATAR_ORIGIN:JSON.stringify(api),JNX_MOUNT:'"/JNX.s_basement"'};
+for(const [name,entry,format] of [['shared/platform.js',{stdin:{contents:platform,resolveDir:path.resolve(root,src)}},'iife'],['app.js',{entryPoints:[path.join(root,src,'main.js')]},'esm']]){
+ const built=esbuild.buildSync({...entry,bundle:true,write:false,minifyWhitespace:true,format,define:definitions});
+ write(name,built.outputFiles[0].contents);
+}
 const ui=f=>fs.readFileSync(path.join(__dirname,'ui',f),'utf8');
 const csp=`default-src 'self'; connect-src 'self' ${api}; img-src 'self' data: blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'`;
-const html=ui('index.html').replace('<script defer src="local.js"></script><script defer src="store.js"></script>',
- '<script defer src="../shared/platform.js"></script><script defer src="cloud.js"></script>').replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="'+csp+'">');
+const html=ui('index.html').replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="'+csp+'">');
 if(/local\.js|store\.js/.test(html)||!html.includes('cloud.js'))throw Error('Wrong adapter');
 write('hub/index.html',html);
 write('hub/cloud.js',fs.readFileSync(__dirname+'/cloud.js'));
-for(const f of ['app.js','style.css','space.css','rules.js','studio/reader.js','studio/editor.js','trace.js','lab.js','community.js']){
+for(const f of ['app.js','style.css','space.css','rules.js','studio/reader.js','studio/editor.js','studio/images.js','trace.js','lab.js','community.js']){
  const data=ui(f).replaceAll('../v0.3.1/assets/','../assets/');
- if(/jnx05-model|jnx05-role|indexedDB|labService|jnx05-private-browser/.test(data))throw Error('Simulation in candidate');
+ if(/jnx05-model|jnx05-role|indexedDB|labService|jnx05-private-browser|Backend\.preview|模拟身份|模拟发布|模拟额度|persona/.test(data))throw Error('Simulation in candidate');
  write('hub/'+f,data);
 }
-function patch(file,needle,insert){
- const f=read(file);if(!f.includes(needle))throw Error('Missing baseline hook in '+file);
- write(file,f.replace(needle,insert));
-}
-patch('index.html','<a href="legacy.html">','<a href="hub/">创作空间</a> <a href="hub/#updates">最近更新</a> <a href="legacy.html">');
-patch('ai/index.html','<div class="ai-tools">','<a class="return" href="../hub/#lab">Java 单步执行与练习 ↗</a><div class="ai-tools">');
-patch('shelves.js',"link.href = 'archive.html?shelf='+item.id+sourceSuffix;","link.href = item.id==='comics'?'hub/#comics':'archive.html?shelf='+item.id+sourceSuffix; if(item.owner==='jnx' && item.id==='notes'){const studio=document.createElement('a');studio.href='hub/#archive';studio.className='shelf-link';studio.textContent='新作品与发布中心 ↗';panel.append(studio)}");
-patch('modules.js',"{ id: 'journal',","{id:'studio',title:'创作空间',description:'创作、贡献与练习',icon:'journal',tone:'journal',route:'hub/'}, { id: 'journal',");
-console.log('Offline candidate created from',base,'at',out);
+const overlay=['index.html','members.html','members.css','directory.js','modules.js','module-themes.css','workbench.js','shelves.js','ai/index.html','site-changelog.js','CHANGELOG.md'];
+for(const name of overlay)write(name,fs.readFileSync(path.join(root,name)));
+const crypto=require('node:crypto');
+const files=fs.readdirSync(out,{recursive:true}).filter(f=>fs.statSync(path.join(out,f)).isFile()).sort();
+const list=Object.fromEntries(files.map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(path.join(out,f))).digest('hex')]));
+fs.writeFileSync(out+'.manifest.json',JSON.stringify({base,files:list},null,2));
+console.log('Built Pages release candidate',files.length,'files from',base);

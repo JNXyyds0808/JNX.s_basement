@@ -10,13 +10,13 @@ function lab(noteId){
  const note=state.notes.find(n=>n.id===noteId);
  main.innerHTML=heading('CODE LAB　 /　 JAVA','执行工作台')+`<div class="row">
  <div class="bar">${lessons.map((x,i)=>`<button data-sample="${i}">${x[0]}</button>`).join('')}</div>
- <a class="link" href="${Backend.ai}">${Backend.preview?'模拟 AI 对话':'原版 Code Lab'} ↗</a></div>
+ <a class="link" href="${Backend.ai}">原版 Code Lab ↗</a></div>
  <details class="help"><summary>Java 子集演算 · 支持范围和执行限制</summary>
  <p>支持 int、boolean、String、一维数组、if / else、for、while、方法与有限递归。字符串支持 length、equals、substring、indexOf。可以输入片段或含 main 的类。</p>
- <p>不支持导包、对象、浮点数、字符、泛型、文件和网络、增强 for、break、重载、未初始化变量等。此工具按实际路径演算，不做完整编译检查。每次独立运行，最多 900 步轨迹、20 层方法、24,000 次演算、2 秒。${Backend.preview?'AI 回复为模拟。':'调用 AI 仍需在原页手动确认。'}</p></details>
+ <p>不支持导包、对象、浮点数、字符、泛型、文件和网络、增强 for、break、重载、未初始化变量等。此工具按实际路径演算，不做完整编译检查。每次独立运行，最多 900 步轨迹、20 层方法、24,000 次演算、2 秒。调用 AI 仍需在原页手动确认。</p></details>
  <div class="grid console"><section class="panel"><div class="row"><small>JAVA　 /　编辑器</small><span id="count"></span></div>
  <textarea aria-label="Java 代码" id="source" spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="9000"></textarea>
- <div class="bar"><button class="cta" id="run">运行</button><button id="start">单步</button><button id="carry">${Backend.preview?'带入模拟分析':'复制并打开分析'}</button></div></section>
+ <div class="bar"><button class="cta" id="run">运行</button><button id="start">单步</button><button id="carry">复制并打开分析</button></div></section>
  <section class="panel" id="watch"></section></div>
  <section class="panel section"><div class="row"><h2>边界练习</h2><button id="tests">检查 4 组输入</button></div>
  <p>修复数组越界，输出数组 a 的元素和。练习保留 int[] a = {…}; 声明，用不同的输入检查同一段代码。</p>
@@ -67,8 +67,7 @@ function lab(noteId){
  bind('#run',()=>run());bind('#start',()=>run(0));
  bind('[data-sample]',el=>{src.value=lessons[+el.dataset.sample][1];$('#results').innerHTML='';return run()});
  bind('#carry',async()=>{
-   if(Backend.preview)sessionStorage.setItem('jnx05-code',src.value);
-   else await navigator.clipboard.writeText(src.value);
+   await navigator.clipboard.writeText(src.value);
    location.href=Backend.ai;
  });
  bind('#tests,#compare',async el=>{

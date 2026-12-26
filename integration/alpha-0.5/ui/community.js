@@ -8,10 +8,11 @@ async function apply(op,body,notice){
   try{await send(op,body);toast(notice);await route()}finally{apply.pending=false}
 }
 function contribute(target){
+ const task=key=>state.config.tasks?.[key]||guidance[key];
  const drafts=Object.fromEntries(library.rows.filter(r=>r.released).map(r=>[r.released.id,r.released.title]));
  const note=state.notes.find(x=>x.id===target);
  const selected=note?'study':drafts[target]?'feedback':'suggest';
- const identify=x=>Backend.preview?Backend.profiles[x]:x===state.actor?'本人':'成员 '+x.slice(0,6);
+ const identify=x=>x===state.actor?'本人':'成员 '+x.slice(0,6);
  main.innerHTML=heading('COMMUNITY　 /　 REVIEW','贡献中心')+`<div class="bar"><a class="sub" href="#points">查看积分</a><a class="link" href="#desk">个人手记 ↗</a></div>
  <div class="split community section"><section class="panel"><h2>提交贡献</h2>
  <select id="category" aria-label="贡献类型">${selectOptions(categories,selected)}</select>
@@ -38,11 +39,11 @@ function contribute(target){
    $('#pair').hidden=key!=='relay';
    if(key==='relay'&&$('#partner').options.length===1){
      const el=$('#partner');
-     Promise.resolve(Backend.preview?Backend.profiles:Jnx.roster().then(rows=>Object.fromEntries(rows.map(r=>[r.id,r.name]))))
+     Promise.resolve(Jnx.roster().then(rows=>Object.fromEntries(rows.map(r=>[r.id,r.name]))))
        .then(list=>{for(const [id,title] of Object.entries(list))if(id!==state.actor)el.add(new Option(title,id))}).catch(failure);
    }
-   $('#works').hidden=key!=='feedback';$('#evidence').placeholder=guidance[key];
-   $('#rubric').textContent=guidance[key]+'。验收可得 '+state.config.values[key]+' 分。';
+   $('#works').hidden=key!=='feedback';$('#evidence').placeholder=task(key);
+   $('#rubric').textContent=task(key)+'　验收可得 '+state.config.values[key]+' 分。';
  };
  describe();bind('#category',describe,'change');
  bind('#submit',async()=>{
@@ -69,7 +70,7 @@ function points(){
  const product=c.product&&c.price&&c.budget;
  main.innerHTML=heading('CREDIT　 /　 2.0','积分中心')+
  `<div class="bar"><a class="cta" href="#contribute">提交贡献</a>${owner?'<a class="sub" href="#admin">站主管理</a>':''}<a class="link" href="#lab">练习工作台 ↗</a></div>
- <div class="grid section"><section class="panel"><small>${Backend.preview?'模拟余额':'可用余额'}</small>
+ <div class="grid section"><section class="panel"><small>可用余额</small>
  <div class="big">${balance} <small>PTS</small></div><div class="row"><b>今日获得</b>${earned} / ${c.cap}</div>
  <progress value="${earned}" max="${c.cap}"></progress>
  <p>每日按 UTC 重置。每类第一项有效贡献计分，额度不足时只补到上限。</p>
@@ -96,21 +97,34 @@ function points(){
 }
 function admin(){
  const c=state.config;
- const field=(key,title,n,min,max)=>`<label>${title}<input type="number" required min="${min}" max="${max}" value="${n}" id="v-${key}"></label>`;
+ const field=(key,title,n,min,max)=>`<label>${title}<input type="number" required min="${min}" max="${max}" value="${esc(n)}" id="v-${key}"></label>`;
  main.innerHTML=heading('OWNER　 /　 CREDIT','积分规则','points','积分中心')+
  `<form class="grid"><section class="panel"><h2>每日额度</h2>${field('cap','总上限',c.cap,1,100)}
  <div class="grid">${Object.entries(categories).map(([k,t])=>field(k,t,c.values[k],0,100)).join('')}</div>
- <p>设置为 0 可暂停该类奖励。规则只影响后续验收，既有流水保留。</p></section>
+ <p>设置为 0 可暂停该类奖励。规则只影响后续验收，既有流水保留。</p>
+ <details class="item"><summary>编辑任务与验收要求</summary>
+ ${Object.entries(categories).map(([k,t])=>`<label>${t}<textarea id="task-${k}" rows="2" maxlength="240" placeholder="${esc(guidance[k])}">${esc(c.tasks?.[k]||'')}</textarea></label>`).join('')}
+ <p>留空时沿用该类别的默认要求。作品反馈仍须关联作品，接力仍须另一位成员确认。</p></details></section>
  <section class="panel"><h2>兑换设置</h2>${field('hint','每条练习提示',c.hint,1,500)}
  <label>现实奖励名称<input maxlength="70" value="${esc(c.product)}" id="product" placeholder="留空关闭"></label>
  ${field('price','积分价格',c.price,0,100000)}${field('budget','每月可冻结总积分',c.budget,0,1000000)}
  <p>预算随 UTC 自然月重置，不会自动付款。</p><button class="cta" type="submit">保存规则</button></section></form>
  <section class="panel section"><h2>指定复核成员</h2><p>复核人可以查看提交的证据。仅应授权可信成员。</p>
- <div class="bar">${Backend.preview?'<select id="member">'+selectOptions({kai:'凯',lin:'林',yan:'严'})+'</select>':'<input id="member" class="grow" placeholder="成员 UUID">'}<button id="addJudge">授权复核</button></div>
- ${state.reviewers.map(m=>`<div class="item row"><span>${esc(Backend.preview?Backend.profiles[m]:m)}</span><button data-revoke="${m}">撤销</button></div>`).join('')}</section>`;
+ <div class="bar"><select id="member" class="grow" aria-label="指定成员"><option value="">请选择成员</option></select><button id="addJudge">授权复核</button></div>
+ ${state.reviewers.map(m=>`<div class="item row"><span>${esc(m)}</span><button data-revoke="${m}">撤销</button></div>`).join('')}</section>`;
+ const picker=$('#member');
+ Jnx.roster().then(rows=>{
+   if(!picker.isConnected)return;
+   for(const m of rows){
+     if(m.id!==state.actor&&!state.reviewers.includes(m.id))picker.add(new Option(m.name+' · '+m.id.slice(0,6),m.id));
+     const row=$('[data-revoke="'+m.id+'"]');
+     if(row)row.parentNode.querySelector('span').textContent=m.name+' · '+m.id.slice(0,6);
+   }
+ }).catch(failure);
  $('form').onsubmit=e=>{
    e.preventDefault();const num=k=>Number($('#v-'+k).value);
    const config={cap:num('cap'),hint:num('hint'),price:num('price'),budget:num('budget'),product:$('#product').value.trim(),values:Object.fromEntries(Object.keys(categories).map(k=>[k,num(k)]))};
+   config.tasks=Object.fromEntries(Object.keys(categories).map(k=>[k,$('#task-'+k).value.trim()]));
    if(config.product&&!config.price)return toast('请填写商品价格');
    apply('configure',{config},'规则已保存').catch(failure);
  };
@@ -120,7 +134,7 @@ async function saveNote(title,text,href,data={}){
  await send('note',{item:{title,text,href,data}});toast('已存入个人手记');
 }
 function desk(){
- main.innerHTML=heading('PRIVATE　 /　 NOTES','个人手记')+`<p>${Backend.preview?"本机按模拟身份分组。":"手记仅对本人可见。"}提交复核前可修改内容，不会自动发送源代码。</p>
+ main.innerHTML=heading('PRIVATE　 /　 NOTES','个人手记')+`<p>手记仅对本人可见。提交复核前可修改内容，不会自动发送源代码。</p>
  <div class="bar"><a href="#lab" class="cta">继续练习</a><a class="sub" href="#contribute">查看接力与反馈</a></div>
  ${state.notes.map(n=>`<section class="panel section"><h2>${esc(n.title)}</h2><div class="prose">${esc(n.text)}</div>
  <div class="bar section"><button data-return="${n.id}">回到现场 ↗</button><a class="link" href="#contribute/${n.id}">转为贡献草稿 →</a></div></section>`).join('')||empty('还没有记录。可在漫画页或代码执行步骤中添加手记。')}`;

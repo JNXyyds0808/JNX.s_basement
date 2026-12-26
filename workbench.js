@@ -24,15 +24,6 @@ function setPanelTemplate(template) {
   dialogContent.innerHTML = template;
 }
 
-function setupActivity() {
-  setPanelTemplate(`
-    <article class="entry-read">
-      <h3>Alpha 0.3.1 · 档案与成员</h3>
-      <p>写作档案新增分区入口。成员目录支持按显示名称查找资料。</p>
-    </article>
-  `);
-}
-
 function readPins() { return [...new Set(Jnx.read('pins'))].filter(id => modules.has(id)); }
 let pins = readPins();
 const pinnedModules = document.querySelector('#pinned-modules');
@@ -163,7 +154,7 @@ function moduleRow(module) {
   copy.append(element('span', 'directory-name', module.title), element('span', 'directory-description', module.description));
   const glyph = element('span', 'directory-glyph');
   const symbols = { community: 'forum', archive: 'book', profile: 'user', members: 'people', activity: 'clock' };
-  setIcon(glyph, symbols[module.id] ?? module.id);
+  setIcon(glyph, symbols[module.id] ?? module.icon);
   open.append(glyph, copy);
   const pin = element('button', 'icon-button pin-button');
   pin.type = 'button';
@@ -184,6 +175,33 @@ function moduleRow(module) {
   });
   item.append(open, pin);
   return item;
+}
+
+// Keep native horizontal scroll and normal vertical page gestures.
+function horizontalList(list,heading,label) {
+  list.classList.add('swipe-list');
+  list.tabIndex=0;
+  list.setAttribute('aria-label',label+'，可左右滑动浏览');
+  const controls=element('div','browse-group');
+  const arrows=[-1,1].map(direction=>{
+    const button=element('button','browse-arrow');
+    button.type='button';
+    button.setAttribute('aria-label',label+(direction<0?'，向左浏览':'，向右浏览'));
+    button.innerHTML=lineIcon('next');
+    button.onclick=()=>list.scrollBy({left:direction*(list.children[1].offsetLeft-list.children[0].offsetLeft),
+      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    return button;
+  });
+  controls.append(...arrows,heading.querySelector('.expand-group'));
+  heading.append(controls);
+  function refresh(){
+    const max=list.scrollWidth-list.clientWidth;
+    arrows[0].disabled=list.scrollLeft<2;
+    arrows[1].disabled=max-list.scrollLeft<2;
+    arrows.forEach(btn=>btn.hidden=max<=2);
+  }
+  list.addEventListener('scroll',refresh,{passive:true});
+  new ResizeObserver(refresh).observe(list);
 }
 
 function renderCatalog(announce = false) {
@@ -218,8 +236,8 @@ function renderCatalog(announce = false) {
       section.setAttribute('aria-labelledby', 'category-name');
     }
     const list = element('ul', 'directory-grid');
-    const visible = onCategoryPage || query.length ? matches : matches.slice(0, 2);
-    list.append(...visible.map(moduleRow));
+    list.append(...matches.map(moduleRow));
+    if (!onCategoryPage && !query.length && matches.length>2) horizontalList(list, heading, group.label);
     section.append(list);
     catalogContent.append(section);
   }
@@ -296,8 +314,6 @@ function setupPins() {
 }
 
 const panels = {
-
-  activity: setupActivity,
   scenes: () => setupScenes(),
   pins: setupPins,
 };

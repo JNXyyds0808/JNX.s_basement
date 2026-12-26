@@ -9,7 +9,6 @@ select current_setting('server_version') as version,
 select table_name,string_agg(column_name,', ' order by ordinal_position) as columns
  from information_schema.columns where table_schema='public' and table_name in
  ('profiles','points_claims','points_bonus','points_shop_redemptions') group by table_name;
--- Returns false until the confirmed owner UUID is supplied in this session.
-select exists(select from auth.users u join public.profiles p on u.id=p.id
- where u.id=nullif(current_setting('jnx05.owner_id',true),'')::uuid) as confirmed_owner_has_profile;
+-- Review cross-bucket policies in the target console, never publish their definitions.
+select policyname,cmd,roles from pg_policies where schemaname='storage' and tablename='objects';
 rollback;

@@ -7,7 +7,7 @@ with objects as (
  select jsonb_array_elements_text(ch->'pages') from jnx05.works cross join lateral (values (draft),(released)) s(v)
  cross join lateral jsonb_array_elements(v->'chapters') ch
 ), expected as (
- select id||suffix name from references_in_use cross join (values ('/full'),('/thumb')) suffixes(suffix) where id is not null
+ select id||suffix name from references_in_use cross join (values ('/full'),('/read'),('/thumb')) suffixes(suffix) where id is not null
 )
 select (select count(*) from objects) as stored_objects,
  (select sum(bytes) from objects) as stored_bytes,

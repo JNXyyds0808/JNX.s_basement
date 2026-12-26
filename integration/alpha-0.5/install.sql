@@ -11,7 +11,7 @@ create table jnx05.control(
 );
 insert into jnx05.control(owner_id,rules)
 select id,'{"cap":34,"values":{"suggest":4,"bug":6,"test":6,"feedback":4,"study":8,"relay":6},"hint":12,"product":"","price":0,"budget":0}'::jsonb
-from auth.users where id=current_setting('jnx05.owner_id')::uuid;
+from auth.users u where u.id=current_setting('jnx05.owner_id')::uuid and exists(select from public.profiles p where p.id=u.id);
 do $$begin if not exists(select from jnx05.control) then raise exception 'Missing confirmed owner';end if;end$$;
 create table jnx05.reviewers(member uuid primary key references auth.users(id));
 create table jnx05.works(id uuid primary key,draft jsonb not null,released jsonb,modified timestamptz not null default now());
@@ -49,15 +49,15 @@ create function jnx05.is_owner() returns boolean language sql stable security de
 $$;
 create function jnx05.allowed(object_name text) returns boolean language sql stable security definer set search_path='' as $$
  select exists(select from public.profiles where id=auth.uid()) and (jnx05.is_owner() or exists(
-   select from jnx05.media m where object_name=m.asset::text||'/full' or object_name=m.asset::text||'/thumb'))
+   select from jnx05.media m where object_name=m.asset::text||'/read' or object_name=m.asset::text||'/thumb'))
 $$;
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values ('jnx-library-v1','jnx-library-v1',false,16777216,array['image/jpeg','image/png','image/webp']);
 create policy jnx05_read on storage.objects for select to authenticated
- using (bucket_id='jnx-library-v1' and jnx05.allowed(name));
+ using (bucket_id='jnx-library-v1' and (select jnx05.is_owner()));
 create policy jnx05_add on storage.objects for insert to authenticated
  with check (bucket_id='jnx-library-v1' and (select jnx05.is_owner()) and
- name ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/(full|thumb)$');
+ name ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/(full|read|thumb)$');
 -- One-way asset writes. No client overwrite or delete. A withdrawn asset may
 -- remain readable only if another released work still references it.
 create function jnx05.save_work(b jsonb, act text) returns void language plpgsql security definer set search_path='' as $$
@@ -97,7 +97,8 @@ begin
  end loop;
  if exists(select from unnest(assets) a where a is null or
    not exists(select from storage.objects where bucket_id='jnx-library-v1' and name=a::text||'/full') or
-   not exists(select from storage.objects where bucket_id='jnx-library-v1' and name=a::text||'/thumb')) then raise exception '图片或缩略图未上传完整';end if;
+   not exists(select from storage.objects where bucket_id='jnx-library-v1' and name=a::text||'/read') or
+   not exists(select from storage.objects where bucket_id='jnx-library-v1' and name=a::text||'/thumb')) then raise exception '原图、阅读图或缩略图未上传完整';end if;
  pub:=prev.released;
  if act='hide' then pub:=null;
  elsif act='publish' then
@@ -146,6 +147,9 @@ begin
  if u is null or not exists(select from public.profiles where id=u) then raise exception '需要登录' using errcode='42501';end if;
  if op is null or body is null or pg_column_size(body)>3200000 then raise exception '无效请求';end if;
  judge:=own or exists(select from jnx05.reviewers where member=u);
+ if op='media' then
+   return to_jsonb(coalesce((body->>'key') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/(read|thumb)$' and jnx05.allowed(body->>'key'),false));
+ end if;
  if op='library' then
    return jsonb_build_object('owner',own,'rows',coalesce((select jsonb_agg(
      case when own then jsonb_build_object('draft',jnx05.card(draft,body->>'focus'),'released',jnx05.card(released,body->>'focus')) else jsonb_build_object('released',jnx05.card(released,body->>'focus')) end
@@ -196,6 +200,9 @@ begin
       or coalesce((cfg->>'hint')::int,0) not between 1 and 500 or coalesce((cfg->>'price')::int,-1) not between 0 and 100000
       or coalesce((cfg->>'budget')::int,-1) not between 0 and 1000000 or length(cfg->>'product')>70 or
       (coalesce(cfg->>'product','')<>'' and (cfg->>'price')::int=0) then raise exception '积分参数超出范围';end if;
+   if cfg?'tasks' and jsonb_typeof(cfg->'tasks') is distinct from 'object' then raise exception '任务格式不正确';end if;
+   if exists(select from jsonb_each(cfg->'tasks') as q(k,v) where k not in ('suggest','bug','test','feedback','study','relay')
+      or jsonb_typeof(v)<>'string' or length(v#>>'{}')>240) then raise exception '任务内容不正确';end if;
    foreach key_name in array array['suggest','bug','test','feedback','study','relay'] loop
      if coalesce((cfg->'values'->>key_name)::int,-1) not between 0 and 100 then raise exception '请检查各项分值';end if;
    end loop;
@@ -273,7 +280,7 @@ begin
 end$$;
 revoke all on all functions in schema jnx05 from public,anon,authenticated;
 grant usage on schema jnx05 to authenticated;
-grant execute on function jnx05.is_owner(),jnx05.allowed(text) to authenticated;
+grant execute on function jnx05.is_owner() to authenticated;
 revoke all on function public.jnx05_api(text,jsonb) from public,anon;
 grant execute on function public.jnx05_api(text,jsonb) to authenticated;
 notify pgrst,'reload schema';

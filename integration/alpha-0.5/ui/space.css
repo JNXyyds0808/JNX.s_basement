@@ -68,3 +68,19 @@ select{max-width:100%}
  #pages{grid-template-columns:1fr}
 }
 @media(max-width:345px){nav a[href="#desk"]{display:none}}
+
+.hub-top.alpha-nav{width:100%;max-width:none;top:0;border:0;border-radius:0;padding:8px max(4.5%,calc((100% - 1060px)/2));background:#10182cbb;backdrop-filter:blur(22px)}
+.hub-top .alpha-links{height:auto;width:auto;gap:8px}
+.hub-top .alpha-login,.hub-top .alpha-links a{min-height:36px}
+.hub-nav{display:flex;align-items:center;gap:clamp(14px,2.5vw,36px);width:min(1060px,91%);margin:20px auto 0;font-size:14px;color:#d6deed}
+.hub-nav a{padding:6px 0}
+.hub-nav .here{color:#dbfffc;box-shadow:0 2px #a9dadd}
+.reading .hub-top,.reading .hub-nav{display:none}
+#member{max-width:100%}
+@media(max-width:580px){
+ .hub-top.alpha-nav{padding:7px 8px;gap:5px}
+ .hub-top .alpha-links{gap:2px;font-size:13px}
+ .hub-top .alpha-links a,.hub-top .alpha-login{padding:7px 5px;min-width:auto}
+ .hub-nav{margin-top:12px;justify-content:space-between;font-size:13px}
+ .reading .readerbar button{padding:5px 6px;min-height:36px}
+}
