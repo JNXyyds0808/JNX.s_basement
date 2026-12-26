@@ -26,7 +26,7 @@ const Backend=(()=>{
     if(error)throw Error(error.code==='P0001'?error.message:'请求未完成。请检查登录、权限和服务状态。');
     return data;
   }
-  return {state:page=>request('state',{page}),send:request,archive:'../archive.html',home:'../',chat:'../chat/#chat=group',ai:'../legacy.html?tool=code',};
+  return {state:page=>request('state',{page}),send:request,archive:'../archive.html',home:'../',chat:'../chat/#chat=group',ai:'../code-lab.html',};
 })();
 const Store=(()=>{
   const partial=new WeakMap();

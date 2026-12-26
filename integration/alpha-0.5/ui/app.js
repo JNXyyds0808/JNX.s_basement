@@ -14,7 +14,7 @@ function failure(error){toast(error.message||'操作未完成')}
 function bind(selector,fn,event='click'){
   $$(selector).forEach(el=>el.addEventListener(event,e=>Promise.resolve().then(()=>fn(el,e)).catch(failure)));
 }
-const heading=(label,title,back='home',backLabel='工作台')=>`<div class="row"><a class="return" href="#${back}">← ${backLabel}</a><small>${label}</small></div><h1>${esc(title)}</h1>`;
+const heading=(label,title,back='home',backLabel='工作台')=>`<div class="row"><a class="return" href="#${back}">← ${state.owner&&back==='home'?'管理主页':backLabel}</a><small>${label}</small></div><h1>${esc(title)}</h1>`;
 const tile=(url,theme,no,name,caption)=>`<a class="tile ${theme}" href="${url}"><small>${no}</small><h2>${name}</h2><span>${caption}</span><b>↗</b></a>`;
 let state,library;
 const types={essay:'日常随笔',work:'完成作品',photo:'摄影与图片',video:'视频作品',project:'项目与研发',activity:'社区活动',release:'网站更新',tool:'新工具'};
@@ -132,11 +132,15 @@ async function route(){
  $$('.hub-nav a').forEach(el=>el.classList.toggle('here',el.hash==='#'+(path||'home')));
  document.body.className='';main.innerHTML='<p>正在载入…</p>';scrollTo(0,0);
  try{
-   const needBooks=['home','','archive','comics','compose','edit','read','book','post','contribute','updates'].includes(path);
+   const needBooks=['home','','archive','comics','manage','compose','edit','read','book','post','contribute','updates'].includes(path);
    const focus=['book','edit','read','post','compose'].includes(path)&&Rules.uuid(id)?id:null;
    const data=await Promise.all([Backend.state(path),needBooks?Store.list(focus):{rows:[]}]);
    if(n!==pageID)return;
-   [state,library]=data;
+   [state,library]=selectView(...data);
+   if(state.owner&&['manage','home',''].includes(path)){manageHome();return}
+   if(!state.owner&&['admin','edit','compose','manage'].includes(path)){
+     history.replaceState(null,'',location.pathname+'#home');return route();
+   }
    const r=findRow(id),b=r&&current(r);
    if(path==='comics')shelf(state.owner,library.rows.filter(x=>current(x).kind==='comic'));
    else if(path==='edit'&&state.owner&&(id==='new'||b?.kind==='comic'))editor(r);

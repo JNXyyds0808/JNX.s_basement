@@ -2,9 +2,45 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://qdehfgjifhtczkrpuadl.supabase.co wss://qdehfgjifhtczkrpuadl.supabase.co; img-src 'self' data: https://qdehfgjifhtczkrpuadl.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Code Lab · JNX</title>
-  <meta http-equiv="refresh" content="0;url=legacy.html?tool=code">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="hub/style.css">
+  <link rel="stylesheet" href="shared/nav.css">
+  <link rel="stylesheet" href="hub/space.css">
+  <link rel="stylesheet" href="ai/lab.css">
+  <script defer src="shared/platform.js?v=05-lab"></script>
+  <script defer src="shared/navigation.js"></script>
+  <script defer src="ai/lab.js"></script>
 </head>
-<body><a href="ai/#code-lab">打开 Code Lab</a></body>
-</html>
+<body>
+  <header class="alpha-nav hub-top" data-alpha-nav="ai"></header>
+  <main>
+    <div class="lab-path"><a href="./#workbench" data-text="back">← 返回首页</a>
+      <a href="ai/" data-text="center">AI 互动</a><a href="hub/#lab" data-text="debug">Java 单步练习 ↗</a></div>
+    <div class="lab-hero"><h1>Code Lab<span>.</span></h1><button id="lang" type="button">EN</button></div>
+    <div class="workspace">
+      <section class="panel entry">
+        <fieldset id="request">
+          <div class="choices"><button data-mode="problem"></button><button data-mode="code"></button><button data-mode="quick"></button></div>
+          <label for="source" data-text="label">输入内容</label>
+          <textarea id="source" maxlength="12000" rows="9" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+          <div id="depth" class="choices"><button data-depth="hint"></button><button data-depth="steps"></button><button data-depth="solution"></button></div>
+          <div class="bar"><button class="cta" id="analyze"></button><small id="quota"></small></div>
+        </fieldset>
+        <p id="cost" data-text="warning"></p>
+      </section>
+      <section class="panel responses">
+        <div class="row"><h2 data-text="output">分析结果</h2><small>JAVA</small></div>
+        <div id="empty"><span aria-hidden="true">{ }</span><p data-text="emptyView"></p></div>
+        <div id="answers"></div>
+        <p role="status" id="status"></p>
+        <form id="follow" hidden><textarea id="question" maxlength="2000" rows="2"></textarea><button type="submit" data-text="follow"></button></form>
+      </section>
+    </div>
+  </main>
+  <dialog id="preview"><h2 data-text="preview"></h2><p data-text="privacy"></p>
+    <pre></pre><textarea id="note" maxlength="500" rows="2"></textarea>
+    <p role="status"></p><div class="bar"><button id="cancel" data-text="cancel"></button><button class="cta" id="send" data-text="send"></button></div>
+  </dialog>
+</body></html>

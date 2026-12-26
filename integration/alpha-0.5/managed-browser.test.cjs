@@ -47,9 +47,17 @@ async function test(){
    await p.click('.account-panel [type=submit]');await p.waitForSelector('#manage-pins:not([hidden])');
    await open('hub/#comics');await p.getByRole('heading',{name:'AI 漫画馆'}).waitFor();
    assert(state.actor===acct.id&&state.owner===(role==='a')&&library.owner===state.owner);
-   assert.equal(await p.locator('[href="#edit/new"]').count(),role==='a'?1:0);
+   assert.equal(await p.locator('[href="#edit/new"]').count(),0);
    await p.click('.hub-nav [href="#points"]');await p.waitForSelector('#buyHint');
-   assert.equal(await p.locator('[href="#admin"]').count(),role==='a'?1:0);
+   assert.equal(await p.locator('[href="#admin"]').count(),0);
+   if(role==='a'){
+     await open();await p.click('#enter-management');
+     await p.waitForSelector('.manage-grid');
+     await p.click('.manage-grid [href="#comics"]');await p.waitForSelector('[href="#edit/new"]');
+     await p.click('#manage-bar a');await p.click('.manage-grid [href="#admin"]');
+     await p.waitForSelector('#v-cap');await p.click('#leave-management');
+     await p.waitForSelector('#enter-management');
+   }
    assert.equal(await p.locator('#claim').count(),0);
    assert.equal(state.config.cap,34);assert(!blocked);
    await close();console.log('PASS actual stage login, cross-page auth, comic & points controls:',role==='a'?'owner':'member');

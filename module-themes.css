@@ -342,3 +342,10 @@ body[data-scene="night"] .art-module { --art-brightness: .85; }
  .browse-group .expand-group{margin-left:0}
  .directory-heading h3{font-size:14px}
 }
+
+.welcome-line{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin-top:24px}
+.welcome-line .greeting{margin:0;overflow-wrap:anywhere}
+#enter-management{border:1px solid var(--scene-line);border-radius:9px;padding:8px 12px;background:#16182882;color:#eeeaff;font:inherit;font-size:13px;font-weight:600;backdrop-filter:blur(12px);cursor:pointer}
+#enter-management span{margin-left:5px;color:#c9c2e6}
+#enter-management:hover{background:#413a57aa}
+@media(max-width:620px){.welcome-line{margin-top:17px;gap:8px 10px}}

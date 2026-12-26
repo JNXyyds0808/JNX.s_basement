@@ -10,10 +10,10 @@ function lab(noteId){
  const note=state.notes.find(n=>n.id===noteId);
  main.innerHTML=heading('CODE LAB　 /　 JAVA','执行工作台')+`<div class="row">
  <div class="bar">${lessons.map((x,i)=>`<button data-sample="${i}">${x[0]}</button>`).join('')}</div>
- <a class="link" href="${Backend.ai}">原版 Code Lab ↗</a></div>
+ <a class="link" href="${Backend.ai}">Code Lab ↗</a></div>
  <details class="help"><summary>Java 子集演算 · 支持范围和执行限制</summary>
  <p>支持 int、boolean、String、一维数组、if / else、for、while、方法与有限递归。字符串支持 length、equals、substring、indexOf。可以输入片段或含 main 的类。</p>
- <p>不支持导包、对象、浮点数、字符、泛型、文件和网络、增强 for、break、重载、未初始化变量等。此工具按实际路径演算，不做完整编译检查。每次独立运行，最多 900 步轨迹、20 层方法、24,000 次演算、2 秒。调用 AI 仍需在原页手动确认。</p></details>
+ <p>不支持导包、对象、浮点数、字符、泛型、文件和网络、增强 for、break、重载、未初始化变量等。此工具按实际路径演算，不做完整编译检查。每次独立运行，最多 900 步轨迹、20 层方法、24,000 次演算、2 秒。调用 AI 仍需在 Code Lab 手动确认。</p></details>
  <div class="grid console"><section class="panel"><div class="row"><small>JAVA　 /　编辑器</small><span id="count"></span></div>
  <textarea aria-label="Java 代码" id="source" spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="9000"></textarea>
  <div class="bar"><button class="cta" id="run">运行</button><button id="start">单步</button><button id="carry">复制并打开分析</button></div></section>

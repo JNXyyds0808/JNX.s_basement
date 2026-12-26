@@ -19,6 +19,10 @@ const publicKey=legacy.match(/const SUPABASE_KEY = "(sb_publishable_[A-Za-z0-9_-
 if(!api||!publicKey)throw Error('Missing public client config in baseline');
 const src='integration/alpha-0.2c/src';
 const platform=read(src+'/platform.js')+`
+Jnx.codeLab=Object.freeze({
+  analyze:body=>client.functions.invoke('java-analyze',{body}),
+  share:args=>client.rpc('java_ai_share_to_chat',args)
+});
 const privateBucket=client.storage.from('jnx-library-v1');
 Jnx.hub=Object.freeze({
   rpc:(op,body)=>client.rpc('jnx05_api',{op,body}),
@@ -45,12 +49,12 @@ const html=ui('index.html').replace('<head>','<head><meta http-equiv="Content-Se
 if(/local\.js|store\.js/.test(html)||!html.includes('cloud.js'))throw Error('Wrong adapter');
 write('hub/index.html',html);
 write('hub/cloud.js',fs.readFileSync(__dirname+'/cloud.js'));
-for(const f of ['app.js','style.css','space.css','rules.js','studio/reader.js','studio/editor.js','studio/images.js','trace.js','lab.js','community.js']){
+for(const f of ['app.js','manage.js','style.css','space.css','rules.js','studio/reader.js','studio/editor.js','studio/images.js','trace.js','lab.js','community.js']){
  const data=ui(f).replaceAll('../v0.3.1/assets/','../assets/');
  if(/jnx05-model|jnx05-role|indexedDB|labService|jnx05-private-browser|Backend\.preview|模拟身份|模拟发布|模拟额度|persona/.test(data))throw Error('Simulation in candidate');
  write('hub/'+f,data);
 }
-const overlay=['index.html','members.html','members.css','directory.js','modules.js','module-themes.css','workbench.js','shelves.js','ai/index.html','site-changelog.js','CHANGELOG.md'];
+const overlay=['shared/management.js','legacy.html','lab-entry.js','routes.js','ai/route.js','code-lab.html','ai/lab.js','ai/lab.css','index.html','members.html','members.css','directory.js','modules.js','module-themes.css','workbench.js','shelves.js','ai/index.html','site-changelog.js','CHANGELOG.md'];
 for(const name of overlay)write(name,fs.readFileSync(path.join(root,name)));
 const crypto=require('node:crypto');
 const files=fs.readdirSync(out,{recursive:true}).filter(f=>fs.statSync(path.join(out,f)).isFile()).sort();

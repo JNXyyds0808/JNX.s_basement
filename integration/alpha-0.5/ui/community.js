@@ -80,7 +80,7 @@ function points(){
  <section class="panel"><h2>积分用途</h2><div class="row item"><strong>Code Lab · 练习提示</strong><button id="buyHint" ${balance<c.hint||state.hints>=3?'disabled':''}>${state.hints>=3?'全部解锁':'解锁 −'+c.hint}</button></div>
  <p>已解锁 ${state.hints}/3 条数组练习提示，不涉及 AI 计费。</p>
  <h3>现实奖励</h3>
- ${product?`<div class="row item"><b>${esc(c.product)}</b><button id="claim" ${owner||balance<c.price?'disabled':''}>申请 −${c.price}</button></div>`:empty('站主暂未开放奖励申请。')}
+ ${product?`<div class="row item"><b>${esc(c.product)}</b><button id="claim" ${owner||state.siteOwner||balance<c.price?'disabled':''}>申请 −${c.price}</button></div>`:empty('站主暂未开放奖励申请。')}
  <p>500 分约作 1 美元的预算参考，不承诺兑付现金。每 30 天限申请一次，先冻结积分，拒绝后原路退还。</p>
  <h3>${owner?'申请审核':'我的申请'}</h3>
  ${state.orders.map(o=>`<div class="item"><b>${esc(o.product)}　·　${o.price} 分</b><p>${dateText(o.created)} · ${o.status==='pending'?'待审核':statusLabel[o.status]}${owner?' · '+esc(o.member):''}</p>
@@ -121,7 +121,7 @@ function admin(){
      if(row)row.parentNode.querySelector('span').textContent=m.name+' · '+m.id.slice(0,6);
    }
  }).catch(failure);
- $('form').onsubmit=e=>{
+ $('main form').onsubmit=e=>{
    e.preventDefault();const num=k=>Number($('#v-'+k).value);
    const config={cap:num('cap'),hint:num('hint'),price:num('price'),budget:num('budget'),product:$('#product').value.trim(),values:Object.fromEntries(Object.keys(categories).map(k=>[k,num(k)]))};
    config.tasks=Object.fromEntries(Object.keys(categories).map(k=>[k,$('#task-'+k).value.trim()]));
