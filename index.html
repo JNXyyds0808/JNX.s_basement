@@ -2,114 +2,140 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://qdehfgjifhtczkrpuadl.supabase.co wss://qdehfgjifhtczkrpuadl.supabase.co; img-src 'self' data: https://qdehfgjifhtczkrpuadl.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101320">
-  <title>JNX 2.0 · 个人数字基地</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="JNX 2.0 · Alpha 0.3.1 · 个人数字基地">
+  <title>JNX · Alpha 0.3.1</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/JNX.s_basement/styles.css?v=2eedaf7486">
-  <link rel="stylesheet" href="/JNX.s_basement/shared/nav.css?v=c0e1f2b57d">
-  <link rel="stylesheet" href="/JNX.s_basement/integration.css?v=679088ff0e">
-  <script src="/JNX.s_basement/app.js?v=e61c4a8805" type="module"></script>
+  <link rel="stylesheet" href="shared/nav.css">
+  <script src="routes.js"></script>
+  <script defer src="shared/platform.js"></script>
+  <script defer src="shared/navigation.js"></script>
+  <link rel="stylesheet" href="styles.css?v=0.3">
+  <link rel="stylesheet" href="module-themes.css">
+  <script defer src="modules.js?v=0.3"></script>
+  <script defer src="shared/icons.js"></script>
+  <script defer src="weather.js"></script>
+  <script defer src="environment.js"></script>
+  <script defer src="workbench.js"></script>
 </head>
-<body data-motion="still">
-  <div class="environment" aria-hidden="true">
-    <div class="landscape active" data-landscape="lake"></div><div class="night-grade"></div>
-    <div class="mist"></div><div class="lake-glow"></div><div class="veil"></div>
+<body>
+  <a class="skip-link" href="#workbench">跳到工作台</a>
+  <div class="environment" id="environment" aria-hidden="true">
+    <div class="landscape active" data-landscape="lake"></div>
+    <div class="landscape" data-landscape-slot></div>
+    <canvas id="weather"></canvas>
+    <div class="night-grade"></div>
+    <div class="veil"></div>
   </div>
-  <header class="alpha-nav frame">
-    <a href="/JNX.s_basement/" class="alpha-brand" aria-label="JNX 首页"><span class="alpha-mark" aria-hidden="true"><i></i><i></i><i></i></span>JNX<span class="alpha-period">.</span></a>
-    <nav class="alpha-links" aria-label="基地导航">
-      <a href="/JNX.s_basement/">首页</a><a href="/JNX.s_basement/chat/">聊天</a><a href="/JNX.s_basement/profile/">资料</a><a href="/JNX.s_basement/settings/">设置</a>
-    </nav>
-    <button id="logout" class="auth-button" type="button" hidden>退出登录</button>
-  </header>
-  <main class="frame" id="main">
-    <section id="gate" class="session-card" aria-labelledby="page-title">
-      <p class="version">JNX 2.0</p>
-      <h1 id="page-title">账号与会话</h1>
-      <p id="status" role="status">正在确认会话…</p>
-      <form id="login" hidden>
-        <label for="username">用户名</label>
-        <input id="username" autocomplete="username" required maxlength="64">
-        <label for="password">密码</label>
-        <input id="password" type="password" autocomplete="current-password" required>
-        <button id="login-submit" class="primary auth-button" type="submit">登录</button>
-      </form>
-      <div id="session" hidden>
-        <p id="display-name"></p>
-        <div class="account-meta"><span id="username-view"></span><span id="permission"></span></div>
+
+  <header class="alpha-nav alpha-home-nav frame" data-alpha-nav="home"></header>
+
+  <main class="frame" id="overview">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="hero-label"><span class="live-dot"></span> PERSONAL DIGITAL BASE</div>
+        <h1 id="hero-title">JNX<span>.</span></h1>
+        <p class="greeting">欢迎回到基地</p>
+        <p class="intro">安放日常、灵感和正在做的事。</p>
+        <a class="primary-link" href="#workbench" data-nav="workbench">
+          进入工作台 <span class="icon" aria-hidden="true">arrow_downward</span>
+        </a>
+        <a class="catalog-shortcut" href="#catalog" data-nav="catalog">模块目录</a>
       </div>
-      <p id="notice" role="alert"></p>
-      <div class="actions"><button id="retry" class="auth-button" type="button" hidden>重试</button></div>
-    </section>
-    <section id="home" hidden>
-      <div class="hero"><div class="hero-copy"><div class="hero-label"><span class="live-dot"></span> PERSONAL DIGITAL BASE</div><h1>JNX<span>.</span></h1><p id="welcome" class="greeting"></p><a class="primary-link" href="#workbench">进入工作台</a></div>
-        <div class="home-scene-actions">
-          <a class="button subtle" href="/JNX.s_basement/settings/#appearance" id="home-scene">湖畔观测站</a>
-          <button id="home-motion" class="button subtle" type="button">播放动效</button>
-        </div></div>
-      <section class="feature-section" aria-labelledby="feature-title">
-      <div class="section-head"><h2 id="feature-title">特别企划</h2></div>
-      <a class="feature-card" href="/JNX.s_basement/christmas/"><span class="feature-copy"><span class="feature-season">季节活动</span><strong>圣诞庭院</strong><span class="feature-description">在树灯下坐一会儿，给雪夜留一句话。</span><span class="feature-link">进入庭院 ↗</span></span><img src="/JNX.s_basement/assets/christmas-cover.webp" alt="" width="960" height="454"></a>
-      </section><section id="workbench" class="workbench" aria-labelledby="pins-heading">
-        <div class="section-head"><div class="section-title"><h2 id="pins-heading">置顶模块</h2></div><a class="button subtle" href="/JNX.s_basement/settings/#pins">编辑置顶</a></div>
-        <div id="home-pins" class="integration-pins"></div>
-      </section>
-    <section id="catalog" class="catalog" aria-labelledby="catalog-title">
-      <div class="section-head"><h2 id="catalog-title">模块目录</h2><a class="button subtle" href="/JNX.s_basement/legacy.html">旧版基地</a></div>
-      <div class="integration-pins"><a class="integration-pin" href="/JNX.s_basement/chat/">JNX 社区</a><a class="integration-pin" href="/JNX.s_basement/archive.html">写作档案</a><a class="integration-pin" href="/JNX.s_basement/profile/">个人主页</a><a class="integration-pin" href="/JNX.s_basement/settings/">基地设置</a><a class="integration-pin" href="/JNX.s_basement/legacy.html">Code Lab · 积分 · 小游戏</a><a class="integration-pin" href="/JNX.s_basement/CHANGELOG.md">更新日志</a></div></section></section>
-      <section id="profile" hidden>
-      <div class="page-tools"><div class="breadcrumb"><a href="/JNX.s_basement/">首页</a><span>/</span><span>个人主页</span></div></div>
-      <div class="cover"><div class="cover-image"></div><span class="cover-label">湖畔观测站</span></div>
-      <p id="profile-status" class="empty" role="status" hidden></p>
-      <section id="profile-identity" class="profile-identity" aria-labelledby="profile-title">
-        <div class="avatar profile-avatar"><img id="profile-avatar" alt="" hidden><span id="profile-initial"></span></div>
-        <div class="identity-copy">
-          <div class="identity-title"><h1 id="profile-title"></h1><span id="profile-handle" class="handle"></span></div>
-          <p id="profile-bio" class="identity-bio"></p>
+      <section class="scene-control" aria-label="背景环境">
+        <button class="scene-meta" id="scene-picker" type="button" data-module="scenes" aria-haspopup="dialog">
+          <span class="scene-symbol icon" aria-hidden="true">graphic_eq</span>
+          <span class="scene-copy">
+            <span class="scene-kicker">切换环境</span>
+            <span class="scene-name" id="scene-name">山间暮色</span>
+          </span>
+        </button>
+        <div class="scene-actions">
+          <button type="button" class="icon-button" id="scene-mode" aria-label="切换夜色" aria-pressed="false" title="切换夜色">
+            <span class="icon" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" class="icon-button" id="scene-motion" aria-label="暂停动效" aria-pressed="false" title="暂停动效">
+            <span class="icon" aria-hidden="true">pause</span>
+          </button>
         </div>
-        <div class="identity-actions" id="profile-actions"><a class="button primary" href="/JNX.s_basement/settings/">编辑资料</a></div>
       </section>
     </section>
-    <section id="settings" hidden>
-      <header class="settings-head"><div><h1>设置中心</h1><p>资料与基地偏好</p></div>
-        <a class="settings-user" href="/JNX.s_basement/profile/"><span class="avatar"><img id="settings-avatar" alt="" hidden><span id="settings-initial"></span></span><span id="settings-name"></span></a>
-      </header>
-      <div class="settings-layout">
-        <nav class="settings-nav" aria-label="设置分类">
-          <a href="#account">资料管理</a><a href="#appearance">外观环境</a><a href="#pins">置顶偏好</a>
-        </nav>
-        <div class="settings-content">
-          <section id="account-panel" aria-labelledby="account-heading">
-            <header class="content-heading"><h2 id="account-heading">资料管理</h2></header>
-            <p id="missing-profile" class="empty" hidden>该账号暂无可编辑的资料。</p>
-            <div id="profile-forms" class="settings-section" hidden>
-              <form id="edit-profile">
-                <label class="form-field"><span>显示名称</span><input id="edit-name" maxlength="24" required></label>
-                <label class="form-field"><span>个性签名</span><textarea id="edit-bio" maxlength="160" rows="3"></textarea></label>
-                <button id="save-profile" class="button primary" type="submit">保存资料</button>
-              </form>
-              <form id="edit-avatar" class="avatar-editor">
-                <label class="form-field"><span>头像图片</span><input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label>
-                <p class="form-info">PNG、JPG、WebP 或 GIF，最大 5 MB。头像可公开访问。</p>
-                <button id="save-avatar" class="button" type="submit">上传头像</button>
-              </form>
-            </div>
-          </section>
-          <section id="appearance-panel" aria-labelledby="appearance-heading" hidden>
-            <header class="content-heading"><h2 id="appearance-heading">外观环境</h2><p>首页场景保存在当前浏览器。</p></header>
-            <section class="settings-section"><h3>首页场景</h3><div class="env-choices" id="scene-choices"></div></section>
-            <div class="setting-row"><p class="row-title">深夜模式</p><button id="night-switch" class="switch" type="button" role="switch" aria-label="深夜模式" aria-checked="false"></button></div>
-            <div class="setting-row"><p class="row-title">暂停环境动效</p><button id="motion-switch" class="switch" type="button" role="switch" aria-label="暂停环境动效" aria-checked="false"></button></div>
-          </section>
-          <section id="pins-panel" aria-labelledby="pin-heading" hidden>
-            <header class="content-heading"><h2 id="pin-heading">置顶偏好</h2><p>首页展示四个以内的置顶。顺序按账号保存在当前浏览器。</p></header>
-            <ol id="pin-list" class="pin-list"></ol><div id="pin-options" class="pin-options"></div>
-          </section>
-          <p id="settings-feedback" class="settings-feedback" role="status" aria-live="polite"></p>
+
+    <section class="feature-section" aria-labelledby="feature-title">
+      <div class="section-head"><div class="section-title"><h2 id="feature-title">特别企划</h2></div></div>
+      <a class="feature-card" href="christmas/">
+        <span class="feature-copy">
+          <span class="feature-season">季节活动</span>
+          <strong>圣诞庭院</strong>
+          <span class="feature-description">在树灯下坐一会儿，给雪夜留一句话。</span>
+          <span class="feature-link">进入庭院 <span aria-hidden="true">↗</span></span>
+        </span>
+        <img src="assets/christmas-cover.webp" alt="" width="960" height="454">
+      </a>
+    </section>
+
+    <section class="workbench" id="workbench" aria-labelledby="workbench-title">
+      <div class="section-head">
+        <div class="section-title">
+          <span class="icon section-icon" aria-hidden="true">space_dashboard</span>
+          <h2 id="workbench-title" tabindex="-1">置顶模块</h2>
         </div>
+        <button class="quiet-button" id="manage-pins" type="button" data-module="pins" aria-haspopup="dialog">
+          <span class="icon" aria-hidden="true">more_horiz</span> 编辑置顶
+        </button>
       </div>
+      <div class="module-grid" id="pinned-modules"></div>
+      <div class="empty-pins" id="empty-pins" hidden>
+        <p>还没有置顶模块</p>
+        <a class="quiet-button" href="#catalog" data-nav="catalog">前往模块目录 <span class="icon" aria-hidden="true">arrow_downward</span></a>
+      </div>
+    </section>
+
+    <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-head catalog-head">
+        <div class="section-title">
+          <span class="icon section-icon" aria-hidden="true">notes</span>
+          <h2 id="catalog-title" tabindex="-1">模块目录</h2>
+        </div>
+        <label class="catalog-search">
+          <span class="icon" aria-hidden="true">search</span>
+          <input type="search" id="catalog-search" autocomplete="off" placeholder="搜索模块" aria-label="搜索模块">
+        </label>
+      </div>
+      <div id="catalog-content"></div>
+      <p class="catalog-empty" id="catalog-empty" hidden>没有找到匹配的模块。</p>
+      <p class="visually-hidden" id="catalog-status" role="status"></p>
+      <p id="pin-status" role="status"></p>
+
+      <button class="activity" type="button" data-module="activity">
+        <span class="activity-label"><span class="activity-dot"></span> 最近动态</span>
+        <span class="activity-divider" aria-hidden="true"></span>
+        <span class="activity-text">写作档案与成员目录已更新</span>
+        <span class="activity-version">Alpha 0.3.1</span>
+        <span class="icon activity-arrow" aria-hidden="true">arrow_forward</span>
+      </button>
     </section>
   </main>
+
+  <footer class="footer frame">
+    <span><strong>JNX.</strong> <span class="footer-divider"></span> Alpha 0.3.1</span>
+    <a href="legacy.html">旧版基地</a> <a href="CHANGELOG.md">更新日志</a>
+  </footer>
+
+  <dialog class="module-dialog" id="module-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header">
+      <span class="module-icon icon" id="dialog-icon" aria-hidden="true"></span>
+      <div>
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-subtitle"></p>
+      </div>
+      <button class="icon-button dialog-close" id="dialog-close" type="button" aria-label="关闭面板">
+        <span class="icon" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <div class="dialog-content" id="dialog-content"></div>
+  </dialog>
 </body>
 </html>

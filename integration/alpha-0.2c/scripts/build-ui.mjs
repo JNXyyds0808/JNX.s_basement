@@ -105,7 +105,7 @@ export async function buildUi({ api, imageOrigin, anonKey, managed = false,
     entryPoints: [resolve(project, entry)],
     bundle: true,
     write: false,
-    format: 'esm',
+    format: path==='/shared/platform.js'?'iife':'esm',
     minifyWhitespace: released,
     logLevel: 'warning',
     define: {
@@ -120,6 +120,7 @@ export async function buildUi({ api, imageOrigin, anonKey, managed = false,
     });
     add(path, 'text/javascript; charset=utf-8', result.outputFiles[0].text);
   }
+  if(released) await bundle('src/platform.js','/shared/platform.js');
   await bundle('src/main.js', '/app.js');
   await bundle('src/chat-entry.js', '/chat-app.js');
   for (const [path, entry] of files) {

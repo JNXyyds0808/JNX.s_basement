@@ -54,7 +54,7 @@
       </section>
     </section>
     <section id="profile" hidden>
-      <div class="page-tools"><div class="breadcrumb"><a href="/">首页</a><span>/</span><span>个人主页</span></div></div>
+      <div class="page-tools"><div class="breadcrumb"><a id="profile-back" href="/">首页</a><span>/</span><span>个人主页</span></div><a class="button subtle" href="/members.html">成员目录</a></div>
       <div class="cover"><div class="cover-image"></div><span class="cover-label">湖畔观测站</span></div>
       <p id="profile-status" class="empty" role="status" hidden></p>
       <section id="profile-identity" class="profile-identity" aria-labelledby="profile-title">
@@ -63,7 +63,7 @@
           <div class="identity-title"><h1 id="profile-title"></h1><span id="profile-handle" class="handle"></span></div>
           <p id="profile-bio" class="identity-bio"></p>
         </div>
-        <div class="identity-actions" id="profile-actions"><a class="button primary" href="/settings/">编辑资料</a></div>
+        <button type="button" class="button primary" id="profile-dm" hidden>发消息</button><div class="identity-actions" id="profile-actions"><a class="button primary" href="/settings/">编辑资料</a></div>
       </section>
     </section>
     <section id="settings" hidden>

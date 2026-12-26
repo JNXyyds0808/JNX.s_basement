@@ -107,9 +107,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 .environment .landscape.active { opacity: 1; }
-.environment [data-landscape="lake"] { background-image: url("assets/alpine-base.webp"); }
+.environment [data-landscape="lake"] { background-image: url("assets/alpine-thumb.webp"); }
 
 .night-grade {
+  -webkit-mask-image: var(--studio-light, none);
+  mask-image: var(--studio-light, none);
   background: linear-gradient(132deg, var(--night-start), #070b1e90 65%, var(--night-end));
   opacity: 0;
   transition: opacity 900ms ease;
@@ -117,42 +119,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 body[data-scene="night"] .night-grade { opacity: 1; }
 
-.environment .mist {
-  inset: 24% -30% 16%;
-  background:
-    radial-gradient(ellipse at 34% 44%, #9790c323 0%, transparent 46%),
-    radial-gradient(ellipse at 73% 61%, var(--fog-light) 0%, transparent 34%);
-  filter: blur(15px);
-  mix-blend-mode: screen;
-  animation: drift 22s ease-in-out infinite alternate;
+#weather {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  transform: translate3d(var(--pan-x), var(--pan-y), 0);
+  transition: transform 850ms cubic-bezier(.22, .65, .3, 1);
 }
-
-.environment .lake-glow {
-  inset: 52% -15% 11%;
-  opacity: .22;
-  background: radial-gradient(ellipse at 76% 38%, var(--water-light), transparent 47%);
-  mix-blend-mode: screen;
-  filter: blur(16px);
-  animation: breathe 15s ease-in-out infinite alternate;
-}
-
 .environment .veil {
   background:
-    linear-gradient(180deg, #0c0e19a8 0%, #10132013 25%, #1114210d 42%, #10131fd4 76%, #10121af7 100%),
+    linear-gradient(180deg, #0c0e19a8 0%, #10132013 25%, #1114210d 42%, #10131f70 76%, #10121ada 100%),
     linear-gradient(90deg, #0d101cc2 0%, #0d101c6e 33%, #0d101c13 69%, #0d101c20 100%);
 }
 
-@keyframes drift {
-  from { transform: translate3d(-7%, -1%, 0) scale(1); opacity: .32; }
-  to { transform: translate3d(8%, 4%, 0) scale(1.11); opacity: .75; }
-}
-
-@keyframes breathe {
-  from { transform: translate3d(-2%, 2%, 0) scale(1); opacity: .18; }
-  to { transform: translate3d(2%, -3%, 0) scale(1.14); opacity: .57; }
-}
-
-body[data-motion="still"] .mist, body[data-motion="still"] .lake-glow { animation-play-state: paused; }
+body[data-motion="still"] #weather { transition: none; }
 body[data-motion="still"] .landscape { transition: opacity 650ms ease; }
 
 .topbar {
@@ -558,7 +540,7 @@ body[data-motion="still"] .landscape { transition: opacity 650ms ease; }
 }
 
 @media (max-width: 1000px) and (orientation: portrait) {
-  .environment .landscape {
+  .environment .landscape, #weather {
     background-size: auto 78%;
     background-position: 86% top;
     -webkit-mask-image: linear-gradient(#000 60%, transparent 80%);
@@ -611,7 +593,7 @@ body[data-motion="still"] .landscape { transition: opacity 650ms ease; }
   .mobile-nav .icon { font-size: 19px; color: #c9b7ee; }
   .mobile-nav a:hover, .mobile-nav button:hover { background: #e1d2ff1c; }
   @media (orientation: portrait) {
-    .environment .landscape {
+    .environment .landscape, #weather {
       background-size: auto min(75%, 660px);
       background-position: 90% top;
       -webkit-mask-image: linear-gradient(#000 51%, transparent 77%);
@@ -683,14 +665,6 @@ body[data-motion="still"] .landscape { transition: opacity 650ms ease; }
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
-  body[data-motion="live"] .mist {
-    animation-duration: 22s !important;
-    animation-iteration-count: infinite !important;
-  }
-  body[data-motion="live"] .lake-glow {
-    animation-duration: 15s !important;
-    animation-iteration-count: infinite !important;
-  }
 }
 
 /* The scene sets the surrounding light; module colors stay consistent. */
@@ -723,7 +697,7 @@ body[data-scenery="city"] {
 body[data-scenery="canyon"] .environment .veil,
 body[data-scenery="city"] .environment .veil {
   background:
-    linear-gradient(180deg, rgb(var(--surface) / .48) 0%, transparent 31%, transparent 43%, var(--base-color) 98%),
+    linear-gradient(180deg, rgb(var(--surface) / .48) 0%, transparent 31%, transparent 52%, var(--base-color) 110%),
     linear-gradient(90deg, #0d101cbb 0%, #0d101c54 36%, #0d101c0d 72%, #0d101c19 100%);
 }
 

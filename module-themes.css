@@ -1,0 +1,307 @@
+/* EXP04. Artwork is transparent and lives behind the HTML copy. */
+.alpha-home-nav {
+  position: sticky;
+  top: max(10px, env(safe-area-inset-top));
+  z-index: 12;
+  background: rgb(var(--surface) / .76);
+  border-color: var(--scene-line);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.workbench, .catalog { scroll-margin-top: 88px; }
+#pinned-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+#pinned-modules .module-card {
+  min-height: clamp(102px, 11.2vw, 140px);
+  padding: 11px clamp(12px, 1.6vw, 22px);
+  justify-content: center;
+}
+#pinned-modules .module-card:not(.art-module) .module-icon {
+  width: 32px;
+  height: 32px;
+  font-size: 17px;
+}
+#pinned-modules .module-card:not(.art-module) .module-name { margin-top: 7px; }
+
+@media (min-width: 1140px) and (hover: hover) and (pointer: fine) {
+  #pinned-modules { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.module-card.art-module {
+  --rail: #a3b8d1;
+  --ink: #d4e5f1;
+  --theme-glass: 29 44 59;
+  --art-brightness: .90;
+  --copy-field: rgb(17 22 32 / .84);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--rail) 34%, var(--scene-line));
+  border-radius: 12px;
+  background:
+    linear-gradient(103deg, var(--copy-field) 7%, rgb(var(--theme-glass) / .58) 69%, rgb(var(--theme-glass) / .64)),
+    linear-gradient(150deg, rgb(var(--card-start) / .66), rgb(var(--card-end) / .82));
+  -webkit-backdrop-filter: blur(17px);
+  backdrop-filter: blur(17px);
+  box-shadow: inset 0 1px #ffffff0c, 0 12px 27px #0809124d;
+  transition: border-color .18s ease;
+}
+
+.art-module[data-theme="folio"] {
+  --rail: #c4a986;
+  --ink: #f6e1c2;
+  --theme-glass: 64 47 38;
+  --copy-field: rgb(30 25 27 / .87);
+  --art-brightness: .89;
+  border-radius: 10px;
+}
+
+.art-module[data-theme="dialogue"] {
+  --rail: #c6a2ad;
+  --ink: #f4dbe4;
+  --theme-glass: 58 43 62;
+  --copy-field: rgb(24 23 36 / .87);
+  --art-brightness: .90;
+  border-radius: 14px;
+}
+
+body[data-scene="night"] .art-module { --art-brightness: .85; }
+.module-card.art-module:hover, .module-card.art-module:focus-visible {
+  transform: none;
+  border-color: color-mix(in srgb, var(--rail) 75%, var(--scene-line));
+}
+
+.art-module__art {
+  position: absolute;
+  display: flex;
+  justify-content: flex-end;
+  inset: 2px 0 2px auto;
+  width: 63%;
+  overflow: hidden;
+  z-index: -2;
+  pointer-events: none;
+  --art-fade: linear-gradient(90deg, transparent, #000 48%);
+  -webkit-mask-image: var(--art-fade);
+  mask-image: var(--art-fade);
+}
+
+.art-module__art img {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 100%;
+  filter: brightness(var(--art-brightness)) saturate(.82);
+}
+
+.art-module[data-theme="folio"] .art-module__art {
+  --art-fade: linear-gradient(90deg, transparent 16%, #000 72%);
+  inset-block: 5px 3px;
+}
+.art-module[data-theme="dialogue"] .art-module__art {
+  --art-fade: linear-gradient(90deg, transparent, #000 42%);
+  inset-block: 0;
+}
+
+.art-module__trim {
+  position: absolute;
+  z-index: -1;
+  inset: 7px;
+  border: 1px solid color-mix(in srgb, var(--rail) 15%, transparent);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.art-module__trim::before, .art-module__trim::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.art-module[data-theme="neural"] .art-module__trim {
+  --trace: color-mix(in srgb, var(--rail) 38%, transparent);
+  border-style: solid none;
+  background:
+    repeating-linear-gradient(90deg, var(--trace) 0 1px, transparent 1px 4px) left top / 39% 5px no-repeat,
+    linear-gradient(var(--trace), var(--trace)) left 8px top 4px / 32px 1px no-repeat,
+    linear-gradient(var(--trace), var(--trace)) right top / 1px 18px no-repeat,
+    linear-gradient(var(--trace), var(--trace)) right bottom / 17px 1px no-repeat;
+}
+.art-module[data-theme="neural"] .art-module__trim::before {
+  inset: 3px auto auto 8px;
+  width: 3px;
+  height: 3px;
+  background: #8ca7bf;
+  box-shadow: 0 0 8px #9ab6df53, 36px 0 0 -1px #8ca7bf;
+}
+
+.art-module[data-theme="folio"] .art-module__trim {
+  border-color: color-mix(in srgb, var(--rail) 21%, transparent);
+  border-radius: 3px;
+  background: linear-gradient(90deg, #d1a87924, transparent 46%) left bottom / 50% 1px no-repeat;
+}
+.art-module[data-theme="folio"] .art-module__trim::before {
+  width: 19%;
+  height: 12px;
+  top: 3px;
+  left: 3px;
+  border-top: 1px solid #ccb29573;
+  border-left: 1px solid #ccb29553;
+}
+.art-module[data-theme="folio"] .art-module__trim::after {
+  width: 27%;
+  height: 4px;
+  left: 4px;
+  bottom: 3px;
+  border-bottom: 1px solid #ccb29553;
+}
+
+.art-module[data-theme="dialogue"] .art-module__trim {
+  border-radius: 9px;
+  border-color: #c6a2ad38;
+  background: radial-gradient(ellipse at 96% 90%, #dfaa8940, transparent 50%);
+}
+.art-module[data-theme="dialogue"] .art-module__trim::before {
+  width: 26%;
+  height: 13px;
+  left: 5px;
+  bottom: 2px;
+  border: solid #d6aeb055;
+  border-width: 0 0 1px 1px;
+  border-radius: 0 0 0 7px;
+}
+.art-module[data-theme="dialogue"] .art-module__trim::after {
+  width: 4px;
+  height: 4px;
+  left: calc(26% + 4px);
+  bottom: 1px;
+  border-radius: 50%;
+  background: #cca7b1;
+  box-shadow: 0 0 9px #cc91ba58;
+}
+
+.art-module__copy {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  width: 74%;
+  position: relative;
+}
+.art-module .module-name {
+  margin: 0;
+  font-size: clamp(17px, 2.3vw, 25px);
+  font-weight: 750;
+  line-height: 1.22;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.art-module .module-description {
+  margin: 0;
+  color: #e0dce7;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.art-module__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--rail) 52%, transparent);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  #pinned-modules { gap: 8px; }
+  #pinned-modules .module-card { padding-inline: 11px; }
+  .art-module__copy { width: 84%; }
+  .art-module__art { inset-block: 12px 3px; width: 57%; }
+  .art-module[data-theme="folio"] .art-module__art { inset-block: 19px 4px; }
+  .art-module[data-theme="dialogue"] .art-module__art { inset-block: 7px 3px; }
+  .art-module .module-description { font-size: 11px; }
+  .art-module__trim { inset: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .module-card.art-module { transition: none; }
+}
+
+/* Catalog groups stay compact on the homepage. Full directories share these controls. */
+.directory-glyph { display: inline-grid; place-items: center; color: var(--group-ink); flex-shrink: 0; }
+.directory-glyph svg { width: 22px; height: 22px; }
+.icon svg { display: block; width: 1em; height: 1em; }
+.catalog .directory-group { border-top: 1px solid #dddaea30; margin: 20px 0; }
+.catalog .directory-heading { padding-top: 12px; justify-content: space-between; }
+.directory-heading h3 { font-size: 16px; scroll-margin-top: 100px; }
+.expand-group { display: inline-flex; align-items: center; gap: 3px; min-height: 41px; font-size: 13px; color: var(--group-ink); }
+.expand-group svg { width: 16px; height: 16px; }
+.expand-group:hover { text-decoration: underline; }
+.catalog .directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 20px; }
+.catalog .directory-item { background: rgb(var(--surface) / .55); border-color: transparent; border-radius: 8px; }
+.catalog .directory-item:hover { border-color: var(--scene-line); }
+.catalog .pin-button { border-color: transparent; background: none; }
+.catalog .directory-name { font-size: 15px; }
+#pin-status:not(:empty) {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 14;
+  max-width: 90vw;
+  width: max-content;
+  transform: translateX(-50%);
+  background: #181a29f5;
+  border: 1px solid var(--scene-line);
+  border-radius: 10px;
+  color: #f0e9f8;
+  padding: 11px 16px;
+  font-size: 14px;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .catalog .directory-grid { gap: 7px; }
+  .catalog .directory-item { min-height: 54px; padding-right: 3px; }
+  .catalog .directory-open { min-height: 50px; padding: 6px 2px 6px 9px; gap: 6px; }
+  .catalog .directory-description { display: none; }
+  .catalog .directory-name { font-size: 13px; }
+  .catalog .directory-glyph svg { width: 17px; height: 17px; }
+  .catalog .pin-button { width: 35px; height: 42px; }
+  .catalog .directory-group { margin: 10px 0 17px; }
+  .catalog .directory-heading { padding-top: 3px; margin: 0; }
+  .art-module[data-theme="dialogue"] .art-module__art { inset-block: 10px 2px; }
+  .art-module[data-theme="neural"] .art-module__art { inset-block: 10px 3px; }
+}
+@media (max-width: 365px) {
+  .alpha-nav.frame { padding-inline: 5px; }
+  .alpha-nav.frame .alpha-links a { padding-inline: 4px; }
+  .alpha-nav.frame .alpha-brand { font-size: 17px; }
+  #pinned-modules .module-card { padding-inline: 10px; }
+  .art-module .module-name { font-size: 15px; }
+  .art-module .module-description { font-size: 10.5px; }
+  .art-module[data-theme="dialogue"] .art-module__art { inset-block: 22px 3px; }
+}
+
+/* Keep the first stretch of water and the room visible above the feature. */
+@media (min-width: 591px) and (min-height: 520px) {
+  .hero { min-height: max(455px, calc(82svh - 76px)); align-items: center; padding-bottom: 3.6svh; }
+  .hero .scene-control { align-self: flex-end; }
+  .hero-copy { padding-bottom: 3svh; }
+}
+@media (min-width: 591px) and (max-width: 1000px) and (orientation: portrait) {
+  .hero { min-height: max(470px, calc(65svh - 76px)); }
+}
+@media (max-width: 590px) and (orientation: portrait) {
+  .hero {
+    min-height: clamp(371px, 58svh, 505px);
+    align-content: stretch;
+    align-items: flex-start;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    padding-block: clamp(32px, 6svh, 60px) 17px;
+  }
+  .hero-copy { flex: 0 0 auto; }
+  .hero .scene-control { align-self: flex-end; }
+  .catalog-shortcut { margin-left: 22px; text-shadow: 0 1px 5px #090818; }
+  .feature-description { text-wrap: pretty; }
+}
+@media (any-pointer: coarse) and (max-width: 1380px) {
+  #pinned-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

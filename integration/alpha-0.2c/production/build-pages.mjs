@@ -35,7 +35,16 @@ for (const [path, { content }] of files) {
   if (path === '/') add('index.html', content);
   else add(name, content);
 }
-add('legacy.html', legacy);
+add('legacy.html', production ? readFileSync(resolve(root,'legacy.html')) : legacy);
+if (production) {
+  // The 0.3.1 Pages layer is maintained as editable static files at the repo root.
+  const files = execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0');
+  for(const file of files) {
+    if(!file || file.startsWith('integration/') || file.startsWith('.') ||
+       ['app.js','chat-app.js','chat/index.html','profile/index.html','settings/index.html','shared/platform.js'].includes(file)) continue;
+    add(file,readFileSync(resolve(root,file)));
+  }
+}
 // The candidate contains only the release overlay; the original site assets stay unchanged at merge.
 writeFileSync(resolve(out, '../manifest.json'), JSON.stringify({ baseline, mount, files: output }, null, 2) + '\n');
 console.log('Assembled Pages overlay at ' + out + ' (' + Object.keys(output).length + ' files).');

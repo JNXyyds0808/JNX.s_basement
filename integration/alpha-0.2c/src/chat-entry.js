@@ -1,3 +1,4 @@
+import {trackActivity} from './heartbeat.js';
 import { createClient } from '@supabase/supabase-js';
 import { createSessionStore } from './session.js';
 import { mountChat } from './chat.js';
@@ -10,7 +11,9 @@ let screen;
 let screenUser;
 const layout = document.querySelector('.chat-layout');
 get('page-title').textContent = 'JNX 社区';
+const heartbeat=trackActivity(client);
 const store = createSessionStore(client, (state) => {
+  if(JNX_RELEASED) heartbeat(state);
   const ready = state.status === 'ready';
   layout.hidden = !ready;
   get('gate').hidden = ready;

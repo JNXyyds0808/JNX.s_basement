@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/JNX.s_basement/profile/styles.css?v=9aee367c0e">
   <link rel="stylesheet" href="/JNX.s_basement/shared/nav.css?v=c0e1f2b57d">
   <link rel="stylesheet" href="/JNX.s_basement/integration.css?v=679088ff0e">
-  <script src="/JNX.s_basement/app.js?v=e61c4a8805" type="module"></script>
+  <script src="/JNX.s_basement/app.js?v=c37160d042" type="module"></script>
 </head>
 <body data-motion="still">
   <div class="environment" aria-hidden="true">
@@ -59,7 +59,7 @@
       <div class="section-head"><h2 id="catalog-title">模块目录</h2><a class="button subtle" href="/JNX.s_basement/legacy.html">旧版基地</a></div>
       <div class="integration-pins"><a class="integration-pin" href="/JNX.s_basement/chat/">JNX 社区</a><a class="integration-pin" href="/JNX.s_basement/archive.html">写作档案</a><a class="integration-pin" href="/JNX.s_basement/profile/">个人主页</a><a class="integration-pin" href="/JNX.s_basement/settings/">基地设置</a><a class="integration-pin" href="/JNX.s_basement/legacy.html">Code Lab · 积分 · 小游戏</a><a class="integration-pin" href="/JNX.s_basement/CHANGELOG.md">更新日志</a></div></section></section>
       <section id="profile" hidden>
-      <div class="page-tools"><div class="breadcrumb"><a href="/JNX.s_basement/">首页</a><span>/</span><span>个人主页</span></div></div>
+      <div class="page-tools"><div class="breadcrumb"><a id="profile-back" href="/JNX.s_basement/">首页</a><span>/</span><span>个人主页</span></div><a class="button subtle" href="/JNX.s_basement/members.html">成员目录</a></div>
       <div class="cover"><div class="cover-image"></div><span class="cover-label">湖畔观测站</span></div>
       <p id="profile-status" class="empty" role="status" hidden></p>
       <section id="profile-identity" class="profile-identity" aria-labelledby="profile-title">
@@ -68,7 +68,7 @@
           <div class="identity-title"><h1 id="profile-title"></h1><span id="profile-handle" class="handle"></span></div>
           <p id="profile-bio" class="identity-bio"></p>
         </div>
-        <div class="identity-actions" id="profile-actions"><a class="button primary" href="/JNX.s_basement/settings/">编辑资料</a></div>
+        <button type="button" class="button primary" id="profile-dm" hidden>发消息</button><div class="identity-actions" id="profile-actions"><a class="button primary" href="/JNX.s_basement/settings/">编辑资料</a></div>
       </section>
     </section>
     <section id="settings" hidden>

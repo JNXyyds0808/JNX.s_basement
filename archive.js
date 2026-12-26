@@ -93,6 +93,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
     records = data || [];
+    const query=new URLSearchParams(location.search);
+    const hash=new URLSearchParams(location.hash.slice(1));
+    const id=query.get('id')||query.get('article')||hash.get('id')||hash.get('article');
+    if (!articleList.dataset.initialized) {
+      articleList.dataset.initialized='true';
+      seriesFilter.value=({taste:'寻味之旅',essays:'非系列随笔'})[query.get('shelf')] || '';
+      searchInput.value=query.get('q')||'';
+      const item=records.find(row=>String(row.id)===id);
+      if(item)openRecord(item);
+    }
     const years = [
       ...new Set(
         records.map((r) => r.published_date?.slice(0, 4)).filter(Boolean),
