@@ -52,21 +52,32 @@ function editor(row){
    <section class="panel volume"><label id="cover"></label><div><label>系列名称<input id="title" maxlength="80" placeholder="输入作品名称" value="${esc(b.title)}"></label>
    <label>简介<textarea id="intro" maxlength="900" rows="2">${esc(b.intro)}</textarea></label></div></section>
    <div class="split"><section class="panel"><div class="row"><h2>章节</h2><button id="add">＋ 新增</button></div><div id="chapters"></div></section>
-   <section class="panel"><div id="chapter"></div><p>原图仅本人可见，成员阅读压缩版。按选择器返回的顺序追加。拖动缩略图或用箭头调整。触屏可先点页码，再点目标页码。</p>
-   <label class="cta">＋ 批量选图<input id="batch" hidden multiple ${input}></label>
+   <section class="panel"><div id="chapter"></div><p>选图后先确认页序。导入时将原图、阅读图和缩略图存入私有存储，原图仅本人可见。</p>
+   <div class="bar page-sources"><button class="cta" id="pick-images">＋ 批量选图</button>
+     <button id="pick-files"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 7V5a1 1 0 0 1 1-1h6l2.5 3h8.5a1 1 0 0 1 1 1v10.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5zM3 10h18"/></svg>文件 / Drive</button>
+     <input id="batch" hidden multiple ${input}><input id="drive-files" type="file" hidden multiple>
+   </div>
+   <details class="drive-note"><summary>如何从 Google Drive 选图？</summary>
+     <p>在 iPhone 或 iPad 上安装并登录 Google Drive，打开「文件」→「浏览」→「…」→「编辑」，启用 Google Drive。回到这里点「文件 / Drive」，在「浏览」里选择云端硬盘。</p>
+     <p>Android 在系统文件选择器的侧栏选择云端硬盘。电脑可从 Google Drive 桌面版的同步目录选择。只会读取你选中的文件。</p>
+     <p>支持 JPG、PNG、WebP，每张小于 16 MiB。多选顺序由设备决定，可分批追加或按点选顺序重新排页。</p>
+   </details>
    <div id="pages"></div></section></div>
    <div id="failures"></div><div class="bar dock"><button class="cta" data-action="save">保存草稿</button><button data-action="publish">发布章节</button><button data-action="hide">撤回发布</button><span id="state"></span></div></fieldset>
    <p>只发布勾选的章节、系列信息和封面。保存草稿不会更新成员版。</p>`;
-  const warn=e=>{if(dirty||busy){e.preventDefault();e.returnValue=true}};
+  const pending=pageImport(active,processFiles);
+  $('#pick-images').onclick=()=>$('#batch').click();
+  $('#pick-files').onclick=()=>$('#drive-files').click();
+  const warn=e=>{if(dirty||busy||pending.isOpen()||errors.length){e.preventDefault();e.returnValue=true}};
   const editHash=location.hash;
   addEventListener('beforeunload',warn);
   cleanup=()=>{
-    if(busy||dirty&&!confirm('离开会放弃未保存的编辑，继续吗？')){
+    if(busy||(dirty||pending.isOpen()||errors.length)&&!confirm('离开会放弃选图和未保存的编辑，继续吗？')){
       history.replaceState(null,'',editHash);
       if(busy)toast('请等待本批导入完成');
       return false;
     }
-    removeEventListener('beforeunload',warn);
+    pending.clear();removeEventListener('beforeunload',warn);
   };
   const state=msg=>$('#state').textContent=msg;
   function change(){dirty=true;state('未保存')}
@@ -97,13 +108,18 @@ function editor(row){
       el.ondrop=e=>{e.preventDefault();if(drag!=null&&!busy)move(drag,+el.dataset.page);drag=null};
     });
     bind('#coverfile,[data-replace]',select,'change');
-    $('#failures').innerHTML=errors.map((x,i)=>`<p>${esc(x.file.name)} · ${esc(x.error)} <button data-retry="${i}">重试</button> <button data-ignore="${i}">忽略</button></p>`).join('');
-    bind('[data-retry]',el=>processFiles(errors.splice(+el.dataset.retry,1)));
-    bind('[data-ignore]',el=>{errors.splice(+el.dataset.ignore,1);render()});
+    // Pause at the failed page. Retrying later must not move it behind subsequent pages.
+    const failed=errors[0];
+    $('#failures').innerHTML=failed?`<p>${esc(failed.file.name)} · ${esc(failed.error)}，后面还有 ${errors.length-1} 张待导入。</p><div class="bar"><button data-retry>重试并继续</button><button data-ignore>跳过此张</button><button data-stop>停止导入</button></div>`:'';
+    $('#pick-images').disabled=$('#pick-files').disabled=!!failed;
+    bind('[data-retry]',()=>processFiles(errors.splice(0)));
+    bind('[data-ignore]',()=>{errors.shift();if(errors.length)return processFiles(errors.splice(0));render();state('已跳过')});
+    bind('[data-stop]',()=>{errors=[];render();state('已停止，已导入页面保留')});
     $('[data-action=hide]').hidden=!row?.released;
     images();
   }
   function select(el){
+    if(errors.length){el.value='';toast('请先处理待重试的图片');return}
     const files=[...el.files].map(file=>({file,target:active(),cover:el.id==='coverfile',replace:el.dataset.replace===undefined?undefined:active().pages[el.dataset.replace]}));
     el.value='';return processFiles(files);
   }
@@ -124,12 +140,14 @@ function editor(row){
           else if(replace!==undefined&&target.pages.includes(replace))target.pages[target.pages.indexOf(replace)]=id;
           else target.pages.push(id);
           dirty=true;
-        }catch(e){errors.push({...job,error:e.message})}
+        }catch(e){
+          errors.push({...job,error:e.message},...jobs.slice(seq));
+          break;
+        }
       }
-      render();state(errors.length?'部分失败，请检查重试列表':'导入完成 · 待保存');
+      render();state(errors.length?'已暂停，请重试或跳过':'导入完成 · 待保存');
     }finally{seq=0;if($('fieldset'))lock(false)}
   }
-  bind('#batch',select,'change');
   bind('[data-action]',async el=>{
     Rules.check(!errors.length,'请先处理失败的图片');
     lock(true);

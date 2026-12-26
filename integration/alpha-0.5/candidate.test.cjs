@@ -41,7 +41,7 @@ const {start,make,assert}=require('./stage.cjs');
  });
  try{
  // Delay the consumer until the guest session has settled.
- await c.route('**/studio/images.js',async r=>{await new Promise(resolve=>setTimeout(resolve,300));return r.fallback()},{times:1});
+ await c.route('**/studio/images.js*',async r=>{await new Promise(resolve=>setTimeout(resolve,300));return r.fallback()},{times:1});
  await open('hub/');await p.getByText('请先在主站登录',{exact:false}).waitFor();assert(!rpc.length);
  await open();await click('.alpha-login');await p.fill('input[name=username]','tester');await p.fill('input[name=password]','local-test');await click('.account-panel [type=submit]');await p.waitForSelector('#manage-pins:not([hidden])');
  const wid=crypto.randomUUID();
@@ -59,6 +59,7 @@ const {start,make,assert}=require('./stage.cjs');
  await p.fill('#title','TEST');
  const file=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=100;c.height=100;return c.toDataURL().split(',')[1]});
  await p.setInputFiles('#batch',{name:'test.png',mimeType:'image/png',buffer:Buffer.from(file,'base64')});
+ await p.waitForSelector('#upload-pages:enabled');assert.equal(assets.length,0);await click('#upload-pages');
  await p.waitForSelector('[data-page]');await click('#included');await click('[data-action=publish]');await click('[href^="#read/"]');await p.waitForFunction(()=>document.querySelector('#reel img')?.naturalWidth);
  assert.deepEqual(assets.slice(0,3),['POST full','POST read','POST thumb']);assert(assets.includes('gateway read'));
  await click('#quality');await p.waitForFunction(()=>document.querySelector('#reel img[data-size=full]')?.naturalWidth);assert(assets.includes('GET full'));

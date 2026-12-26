@@ -49,7 +49,7 @@ const html=ui('index.html').replace('<head>','<head><meta http-equiv="Content-Se
 if(/local\.js|store\.js/.test(html)||!html.includes('cloud.js'))throw Error('Wrong adapter');
 write('hub/index.html',html);
 write('hub/cloud.js',fs.readFileSync(__dirname+'/cloud.js'));
-for(const f of ['app.js','manage.js','style.css','space.css','rules.js','studio/reader.js','studio/editor.js','studio/images.js','trace.js','lab.js','community.js']){
+for(const f of ['app.js','manage.js','style.css','space.css','rules.js','studio/reader.js','studio/editor.js','studio/page-import.js','studio/images.js','trace.js','lab.js','community.js']){
  const data=ui(f).replaceAll('../v0.3.1/assets/','../assets/');
  if(/jnx05-model|jnx05-role|indexedDB|labService|jnx05-private-browser|Backend\.preview|模拟身份|模拟发布|模拟额度|persona/.test(data))throw Error('Simulation in candidate');
  write('hub/'+f,data);

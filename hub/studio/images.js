@@ -1,7 +1,7 @@
 'use strict';
 // Decode one source per job. Re-encode public-facing derivatives locally.
 // The owner-only full object always retains the original bytes.
-async function variants(file){
+async function variants(file,previewOnly=false){
   Rules.check(['image/png','image/jpeg','image/webp'].includes(file.type)&&file.size<16*1024*1024,
     '请选择小于 16 MB 的 JPG、PNG 或 WebP。HEIC 请先导出为 JPEG。');
   let src,objectURL;
@@ -32,6 +32,7 @@ async function variants(file){
       }finally{canvas.width=canvas.height=1}
     }
     const thumb=await render(320,480,.78);
+    if(previewOnly)return {thumb};
     const reading=await render(1600,4096,.90);
     return {full:file,read:reading,thumb};
   }finally{
