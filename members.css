@@ -1,0 +1,32 @@
+body { min-height:100vh; background: radial-gradient(ellipse at 78% 20%,#20304077,transparent 59%),radial-gradient(ellipse at 10% 0%,#292536,transparent 55%),#12151f }
+.shell .alpha-nav {position:sticky; top:10px; z-index:2; backdrop-filter:blur(20px)}
+.directory {width:min(100%,870px); margin:clamp(28px,5vh,60px) auto; padding-bottom:40px}
+#back {color:#c2bdd4; font-size:14px; padding-block:10px}
+.title-line, .legend, .directory label, .person {display:flex;align-items:center;justify-content:space-between;gap:15px}
+.title-line {margin:20px 0 28px}
+h1 {margin:0;font-size:clamp(30px,4vw,44px);letter-spacing:-.03em}
+.directory label {border-radius:11px;border:1px solid #c5d1e42e;background:#11142199;padding:0 14px;gap:10px;width:300px;color:#bfb9d2}
+.directory label:focus-within {border-color:#bda2e4}
+#find {background:none;outline:0;border:none;min-height:46px;min-width:0;width:100%;color:inherit}
+#find::placeholder {color:#bcb8c9}
+.legend,#notice {font-size:13px;color:#b4b6cc}
+#view {background:#202131;border:1px solid #ffffff21;border-radius:8px;padding:6px 10px;color:#dfdef0}
+#directory {list-style:none;margin:12px 0 20px;padding:0;border-top:1px solid var(--line)}
+.person {min-height:84px;border-bottom:1px solid var(--line);padding:10px;scroll-margin:100px}
+.person:hover,.person:focus-visible {background:#e3e6ff08}
+.person .avatar {width:48px;height:48px;border-radius:15px;font-size:20px}
+.person strong {flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4;font-size:17px}
+.person small {margin-left:9px;font-size:12px;color:#c4addf}
+.person time,.person span.when {color:#c3c9da;font-size:13px}
+.person svg {color:#aaa7ba;width:17px}
+#empty {padding:32px 0;text-align:center}
+@media(max-width:620px){
+  .title-line {align-items:stretch;flex-direction:column;margin:10px 0 16px}
+  .directory label {width:100%}
+  .person {min-height:73px;padding:10px 1px;gap:10px}
+  .person .avatar {width:41px;height:41px;font-size:17px;border-radius:12px}
+  .person strong {font-size:16px}
+  .person time,.person span.when {font-size:12px;max-width:100px;text-align:right}
+}
+
+.person .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}

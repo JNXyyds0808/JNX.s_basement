@@ -22,7 +22,7 @@ function action(text, click, classname = 'chat-action') {
 }
 function profileLink(person, content) {
   const link = node('a', '', content);
-  link.href = JNX_MOUNT + '/profile/?member=' + encodeURIComponent(person.id);
+  link.href = JNX_MOUNT + '/profile/?from=chat&member=' + encodeURIComponent(person.id);
   return link;
 }
 
@@ -503,6 +503,10 @@ export function mountChat(client, session) {
       if (disposed) return;
       for (const person of profiles.data ?? []) members.set(person.id, person);
       if (eventNumber === initial) rooms = list;
+      const requested=new URLSearchParams(location.search).get('room');
+      if(requested && rooms.some(r=>String(r.id)===requested) && selection===1){
+        openRoom(rooms.find(r=>String(r.id)===requested).id);
+      }
       renderRooms();
       renderDetails();
     }, () => { if (!disposed) setStatus('暂时无法读取会话列表'); });

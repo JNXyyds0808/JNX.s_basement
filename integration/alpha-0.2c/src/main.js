@@ -1,3 +1,4 @@
+import {trackActivity} from './heartbeat.js';
 import { createClient } from '@supabase/supabase-js';
 import { createSessionStore } from './session.js';
 import { avatarSource, readProfile, updateAvatar, updateText } from './profile.js';
@@ -44,6 +45,21 @@ function paintAvatar(profile, imageId, initialId) {
 }
 
 function showProfile(profile, mine, emptyMessage = '资料暂不可用。') {
+  const dm=element('profile-dm');
+  if(dm){
+    dm.hidden=!profile||mine;
+    dm.onclick=null;
+    if(profile&&!mine)dm.onclick=async()=>{
+      dm.disabled=true;
+      try{
+        const user=session.userId;
+        const {data,error}=await client.rpc('jnx2_chat_open_dm',{p_peer:profile.id});
+        if(error||!data)throw Error();
+        if(user===session.userId)location.assign(route('/chat/?room='+encodeURIComponent(data)));
+      }catch{dm.textContent='发送失败，点此重试';}
+      finally{dm.disabled=false;}
+    };
+  }
   element('profile-identity').hidden = !profile;
   element('profile-status').hidden = Boolean(profile);
   element('profile-status').textContent = profile ? '' : emptyMessage;
@@ -57,7 +73,14 @@ function showProfile(profile, mine, emptyMessage = '资料暂不可用。') {
 
 function renderProfile(state) {
   const request = ++profileRevision;
-  const target = new URLSearchParams(location.search).get('member');
+  const params=new URLSearchParams(location.search);
+  const target=params.get('member');
+  const back=element('profile-back');
+  if(back && params.has('from')){
+    const chat=params.get('from')==='chat';
+    back.href=route(chat?'/chat/':'/members.html?q='+encodeURIComponent(params.get('q')||''));
+    back.textContent=chat?'返回聊天':'返回成员目录';
+  }
   if (!target || target === state.userId) {
     showProfile(state.profile, true);
     return;
@@ -74,7 +97,9 @@ function renderProfile(state) {
   });
 }
 
+const heartbeat=trackActivity(client);
 function render(state) {
+  if(JNX_RELEASED) heartbeat(state);
   session = state;
   const ready = state.status === 'ready';
   const showHome = page === 'home' && (ready || JNX_RELEASED);

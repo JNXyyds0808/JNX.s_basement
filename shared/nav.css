@@ -57,3 +57,10 @@
 @media (max-width: 300px) {
   .alpha-nav { flex-wrap: wrap; }
 }
+.alpha-login,.account-panel button{cursor:pointer;border:1px solid #bba7ee40;border-radius:8px;background:#42345588;color:#f7f1ff;padding:9px 11px;font:inherit;white-space:nowrap}
+.account-panel{margin:auto;width:min(90vw,390px);background:#1c1b2b;color:#f6f1ff;border:1px solid #baa0d755;border-radius:16px;padding:24px}
+.account-panel::backdrop{background:#090817ad;backdrop-filter:blur(8px)}
+.account-panel>button{float:right}
+.account-panel label,.account-panel input{display:block;width:100%;margin:12px 0}
+.account-panel input{background:#10101c;border:1px solid #9086af66;border-radius:8px;color:white;font-size:16px;padding:10px}
+@media(max-width:520px){.alpha-login{padding:8px 5px;font-size:12px}.alpha-nav .alpha-links a{padding-inline:5px}}
