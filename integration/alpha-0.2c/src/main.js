@@ -78,7 +78,9 @@ function renderProfile(state) {
   const back=element('profile-back');
   if(back && params.has('from')){
     const chat=params.get('from')==='chat';
-    back.href=route(chat?'/chat/':'/members.html?q='+encodeURIComponent(params.get('q')||''));
+    const backParams=new URLSearchParams();
+    for(const key of ['q','sort','source'])if(params.has(key))backParams.set(key,params.get(key));
+    back.href=route(chat?'/chat/':'/members.html?'+backParams);
     back.textContent=chat?'返回聊天':'返回成员目录';
   }
   if (!target || target === state.userId) {
@@ -206,8 +208,9 @@ function renderPins(focusIndex) {
     feedback.textContent = saved ? '置顶已保存' : '置顶已更新，当前浏览器无法保存。';
   };
   const tiles = pins.map((id) => {
-    const oldModules = JNX_RELEASED ? { code: '/legacy.html', archive: '/archive.html', journal: '/legacy.html',
-      community: '/chat/', members: '/chat/', activity: '/legacy.html', games: '/legacy.html', points: '/legacy.html' } : {};
+    const oldModules = JNX_RELEASED ? { code: '/ai/', archive: '/archive.html', journal: '/legacy.html',
+      community: '/chat/', members: '/members.html', activity: '/hub/#updates', games: '/legacy.html', points: '/hub/#points',
+      studio:'/hub/', practice:'/hub/#lab', contribute:'/hub/#contribute', desk:'/hub/#desk' } : {};
     const url = { ...oldModules, profile: '/profile/', settings: '/settings/' }[id];
     const tile = document.createElement(url ? 'a' : 'div');
     if (url) tile.href = route(url);

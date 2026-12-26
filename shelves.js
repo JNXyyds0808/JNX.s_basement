@@ -30,7 +30,14 @@ function directory() {
     for (const item of sections.filter(item=>item.owner===owner.id)) {
       const link = document.createElement('a');
       link.className = 'shelf-link';
-      link.href = 'archive.html?shelf='+item.id+sourceSuffix;
+      link.href = item.id==='comics'?'hub/#comics':'archive.html?shelf='+item.id+sourceSuffix;
+      if(item.owner==='jnx' && item.id==='notes'){
+        const studio=document.createElement('a');
+        studio.href='hub/#archive';
+        studio.className='shelf-link';
+        studio.innerHTML=lineIcon('journal')+'<strong>作品与发布中心</strong>'+lineIcon('next');
+        panel.append(studio);
+      }
       link.innerHTML = lineIcon(item.icon)+'<strong>'+item.name+'</strong>'+lineIcon('next');
       panel.append(link);
     }
@@ -45,10 +52,6 @@ function directory() {
 if(target?.owner==='wentao'||(!target&&linked)){
   location.replace('archive-reader.html'+location.search+location.hash);
 }else if(target){
-  const back=document.querySelector('.return');
-  back.href='archive.html'+(fromCategory?'?source='+sourceGroup:'');
-  back.textContent='← 返回写作档案';
-  document.querySelector('h1').textContent=target.name;
-  shelves.classList.add('inside');
-  shelves.innerHTML='<section class="collection" data-owner="jnx"><div class="spine"><h2>JNX 写作档案</h2></div><p>暂无已发布作品。</p></section>';
+  const filter={comics:'comics',notes:'archive/essay',works:'archive/work'};
+  location.replace('hub/#'+filter[target.id]);
 }else directory();

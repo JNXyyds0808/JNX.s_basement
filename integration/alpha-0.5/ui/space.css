@@ -1,0 +1,86 @@
+/* Content library and review workspace */
+:root{font-size:16px}
+.hero{padding:clamp(20px,4.5vh,68px) 0 clamp(38px,6.4vh,82px)}
+.hero .bar{margin-top:22px}
+.sub{padding:8px 16px;font-size:14px;font-weight:650;border-radius:10px;display:inline-block;background:#1a294abf;border:1px solid #b4cdec45;color:#e2effd}
+.hero small,.hero p{color:#e2edff}
+main{padding-top:30px}
+#identity select{color:#dcf1fb;background:#c3e2ff15;border-color:#adc7eb40}
+small{letter-spacing:1.1px}
+.news{display:grid;grid-template-columns:130px 1fr auto;align-items:center;padding:17px 0;border-top:1px solid var(--line);gap:14px}
+.news:first-child{border:0}
+.news:last-child{padding-bottom:4px}
+.news b{font-size:16px;font-weight:600}
+.news span{color:#bdcce2;font-size:13px}
+.news small{font-size:14px;color:#accbdc}
+.quiet{color:#b9c9dc;margin:24px 0 4px}
+label{display:block;margin:12px 0}
+label input, label select{margin:6px 0}
+#works select{width:100%}
+.prose{white-space:pre-wrap;line-height:1.95;overflow-wrap:anywhere}
+.story{max-width:800px;margin:22px auto 0;padding:clamp(18px,4vw,48px)}
+.story img{width:100%;height:auto;max-height:88vh;object-fit:contain}
+.story .prose{font-size:17px;margin:22px 0}
+#thumb img{width:72px;height:80px;object-fit:cover;border-radius:8px}
+#thumb:empty{display:none}
+.community{grid-template-columns:minmax(290px,.86fr) 1.14fr}
+.community summary{font-weight:650}
+.community summary span{margin-left:4px;color:var(--accent);font-size:13px}
+.community .prose{font-size:15px;margin-bottom:10px}
+.console #source{height:295px;font:15px/1.75 ui-monospace,monospace;tab-size:4}
+#watch pre{max-height:145px;overflow:auto;overflow-wrap:anywhere}
+#watch .vars{max-height:130px;overflow:auto}
+#watch #locate{padding:4px 10px;min-height:32px}
+#watch code.fresh{color:#ffddac;box-shadow:inset 0 0 0 1px #f5d39e55}
+#watch .bar{margin-top:14px}
+.help{font-size:14px;margin:16px 0;color:var(--dim)}
+#count{font-size:13px;color:var(--dim)}
+select{max-width:100%}
+#pages .pageNo{padding:5px}
+@media (pointer:coarse){
+ #pages button,#chapters button{min-width:41px;min-height:44px}
+ #pages .link{padding:10px 6px}
+ #pages>div{padding:6px}
+ #pages{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+ input,textarea,select,.console #source{font-size:16px}
+}
+@media(max-width:850px){.community{grid-template-columns:1fr}.news{grid-template-columns:100px 1fr auto}}
+@media(max-width:700px){
+ .news{grid-template-columns:1fr auto;gap:4px}
+ .news b{grid-area:2/1/3/3}
+ .news small{font-size:12px}
+ .news span{font-size:12px}
+ .hero{padding:4vh 0 6vh}
+ #identity select{padding:6px;max-width:87px;min-height:34px;font-size:12px}
+ nav{gap:11px}
+ .logo{font-size:21px}
+ .logo:before{margin-right:12px;height:13px}
+ .readerbar .grow{flex-basis:52px}
+ .readerbar{gap:4px}
+ #pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #pages button{min-width:35px}
+ .news b{font-size:15px}
+}
+@media(max-width:380px){
+ nav{gap:8px}
+ nav .logo:before{display:none}
+ #identity select{max-width:71px}
+ #pages{grid-template-columns:1fr}
+}
+@media(max-width:345px){nav a[href="#desk"]{display:none}}
+
+.hub-top.alpha-nav{width:100%;max-width:none;top:0;border:0;border-radius:0;padding:8px max(4.5%,calc((100% - 1060px)/2));background:#10182cbb;backdrop-filter:blur(22px)}
+.hub-top .alpha-links{height:auto;width:auto;gap:8px}
+.hub-top .alpha-login,.hub-top .alpha-links a{min-height:36px}
+.hub-nav{display:flex;align-items:center;gap:clamp(14px,2.5vw,36px);width:min(1060px,91%);margin:20px auto 0;font-size:14px;color:#d6deed}
+.hub-nav a{padding:6px 0}
+.hub-nav .here{color:#dbfffc;box-shadow:0 2px #a9dadd}
+.reading .hub-top,.reading .hub-nav{display:none}
+#member{max-width:100%}
+@media(max-width:580px){
+ .hub-top.alpha-nav{padding:7px 8px;gap:5px}
+ .hub-top .alpha-links{gap:2px;font-size:13px}
+ .hub-top .alpha-links a,.hub-top .alpha-login{padding:7px 5px;min-width:auto}
+ .hub-nav{margin-top:12px;justify-content:space-between;font-size:13px}
+ .reading .readerbar button{padding:5px 6px;min-height:36px}
+}

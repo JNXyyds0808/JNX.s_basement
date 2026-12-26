@@ -9,8 +9,9 @@ export const scenes = {
 
 export const modules = {
   code: 'AI 互动', archive: '写作档案', journal: '个人日志', community: 'JNX 社区',
-  members: '成员', activity: '最近动态', games: '小游戏', points: '积分中心',
+  members: '成员', activity: '最近更新', games: '小游戏', points: '积分中心',
   profile: '我的主页', settings: '基地设置',
+  studio:'创作空间', practice:'Java 练习', contribute:'贡献中心', desk:'个人手记',
 };
 const defaultPins = ['code', 'archive', 'community', 'journal'];
 

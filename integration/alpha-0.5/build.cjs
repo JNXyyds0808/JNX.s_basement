@@ -1,0 +1,59 @@
+'use strict';
+// Produce a deployable candidate outside the checkout. Never publish here.
+const path=require('node:path'),fs=require('node:fs'),cp=require('node:child_process');
+const esbuild=require('../alpha-0.2c/node_modules/esbuild');
+const root=path.resolve(__dirname,'../..');
+const base='5c26abf78a7057943af54434a68d526f2984cefa';
+const out=path.resolve(process.argv[2]||'./candidate');
+if(out.startsWith(root)||fs.existsSync(out))throw Error('Provide a new, empty output path outside the checkout');
+const git=(...args)=>cp.execFileSync('git',args,{cwd:root,maxBuffer:20e6});
+const read=f=>git('show',base+':'+f).toString();
+const write=(f,v)=>{const file=path.join(out,f);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,v)};
+for(const f of git('ls-tree','-r','--name-only',base).toString().trim().split('\n')){
+ if(f.startsWith('integration/')||f.startsWith('.'))continue;
+ write(f,git('show',base+':'+f));
+}
+const legacy=read('script-core.js');
+const api=legacy.match(/const SUPABASE_URL = "(https:\/\/[a-z0-9]+\.supabase\.co)"/)?.[1];
+const publicKey=legacy.match(/const SUPABASE_KEY = "(sb_publishable_[A-Za-z0-9_-]+)"/)?.[1];
+if(!api||!publicKey)throw Error('Missing public client config in baseline');
+const src='integration/alpha-0.2c/src';
+const platform=read(src+'/platform.js')+`
+const privateBucket=client.storage.from('jnx-library-v1');
+Jnx.hub=Object.freeze({
+  rpc:(op,body)=>client.rpc('jnx05_api',{op,body}),
+  download:async key=>{
+    if(key.endsWith('/full'))return privateBucket.download(key,{cacheNonce:crypto.randomUUID()},{cache:'no-store'});
+    const result=await client.functions.invoke('jnx-private-media',{body:{key}});
+    if(result.error)return result;
+    const type=result.response?.headers.get('x-jnx-type')||'image/webp';
+    return {data:result.data.slice(0,result.data.size,type)};
+  },
+  upload:(key,blob)=>privateBucket.upload(key,blob,{upsert:false,cacheControl:'0',contentType:blob.type})
+});`;
+const definitions={
+ JNX_LOCAL_API:JSON.stringify(api),JNX_LOCAL_PUBLISHABLE_KEY:JSON.stringify(publicKey),
+ JNX_RELEASED:'true',JNX_LEGACY_CONTRACT:'true',JNX_MANAGED_SUPABASE:'true',
+ JNX_AVATAR_ORIGIN:JSON.stringify(api),JNX_MOUNT:'"/JNX.s_basement"'};
+for(const [name,entry,format] of [['shared/platform.js',{stdin:{contents:platform,resolveDir:path.resolve(root,src)}},'iife'],['app.js',{entryPoints:[path.join(root,src,'main.js')]},'esm']]){
+ const built=esbuild.buildSync({...entry,bundle:true,write:false,minifyWhitespace:true,format,define:definitions});
+ write(name,built.outputFiles[0].contents);
+}
+const ui=f=>fs.readFileSync(path.join(__dirname,'ui',f),'utf8');
+const csp=`default-src 'self'; connect-src 'self' ${api}; img-src 'self' data: blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'`;
+const html=ui('index.html').replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="'+csp+'">');
+if(/local\.js|store\.js/.test(html)||!html.includes('cloud.js'))throw Error('Wrong adapter');
+write('hub/index.html',html);
+write('hub/cloud.js',fs.readFileSync(__dirname+'/cloud.js'));
+for(const f of ['app.js','style.css','space.css','rules.js','studio/reader.js','studio/editor.js','studio/images.js','trace.js','lab.js','community.js']){
+ const data=ui(f).replaceAll('../v0.3.1/assets/','../assets/');
+ if(/jnx05-model|jnx05-role|indexedDB|labService|jnx05-private-browser|Backend\.preview|模拟身份|模拟发布|模拟额度|persona/.test(data))throw Error('Simulation in candidate');
+ write('hub/'+f,data);
+}
+const overlay=['index.html','members.html','members.css','directory.js','modules.js','module-themes.css','workbench.js','shelves.js','ai/index.html','site-changelog.js','CHANGELOG.md'];
+for(const name of overlay)write(name,fs.readFileSync(path.join(root,name)));
+const crypto=require('node:crypto');
+const files=fs.readdirSync(out,{recursive:true}).filter(f=>fs.statSync(path.join(out,f)).isFile()).sort();
+const list=Object.fromEntries(files.map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(path.join(out,f))).digest('hex')]));
+fs.writeFileSync(out+'.manifest.json',JSON.stringify({base,files:list},null,2));
+console.log('Built Pages release candidate',files.length,'files from',base);

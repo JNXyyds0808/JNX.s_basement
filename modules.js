@@ -5,6 +5,8 @@ const moduleGroups = [
     modules: [
       { id: 'ai', title: 'AI 互动', description: '代码与学习', keywords: 'Code Lab Java', icon: 'ai', tone: 'code', route: 'ai/', art: 'neural', action: '进入中心' },
       { id: 'archive', title: '写作档案', description: '收藏、检索与重读', keywords: 'JNX 蒋文涛 寻味之旅', icon: 'book_2', tone: 'archive', route: 'archive.html', art: 'folio', action: '翻阅档案' },
+      { id: 'studio', title: '创作空间', description: '新作品与个人创作', icon:'journal', tone:'journal', route:'hub/' },
+      { id: 'practice', title: 'Java 练习', description: '单步调试与复测', icon:'terminal', tone:'code', route:'hub/#lab' },
       { id: 'journal', title: '个人日志', description: '收录当下的想法', icon: 'journal', tone: 'journal', route: 'legacy.html' },
     ],
   },
@@ -13,7 +15,8 @@ const moduleGroups = [
     modules: [
       { id: 'community', title: 'JNX 社区', description: '对话与日常分享', keywords: '聊天 群聊 私聊', icon: 'chat_bubble', tone: 'community', route: 'chat/', art: 'dialogue', action: '进入社区' },
       { id: 'members', title: '成员', description: '浏览基地成员', icon: 'group', tone: 'community', route: 'members.html' },
-      { id: 'activity', title: '最近动态', description: '查看基地近况', icon: 'notes', tone: 'code', subtitle: 'Alpha 0.3.1', panel: 'activity' },
+      { id: 'contribute', title: '贡献中心', description: '反馈与共同任务', icon:'edit', tone:'community', route:'hub/#contribute' },
+      { id: 'activity', title: '最近更新', description: '作品、活动与工具', keywords:'最近动态', icon:'clock', tone:'code', route:'hub/#updates' },
     ],
   },
   {
@@ -21,8 +24,9 @@ const moduleGroups = [
     modules: [
       { id: 'profile', title: '我的主页', description: '个人资料与简介', icon: 'person', tone: 'community', route: 'profile/' },
       { id: 'settings', title: '基地设置', description: '场景和界面偏好', icon: 'graphic_eq', tone: 'code', route: 'settings/' },
+      { id: 'desk', title: '个人手记', description: '书签和练习记录', icon:'book', tone:'journal', route:'hub/#desk' },
       { id: 'games', title: '小游戏', description: '木鱼与数字游戏', icon: 'games', tone: 'journal', route: 'legacy.html' },
-      { id: 'points', title: '积分中心', description: '每日任务与积分', icon: 'points', tone: 'archive', route: 'legacy.html' },
+      { id: 'points', title: '积分中心', description: '贡献、积分与奖励', icon: 'points', tone: 'archive', route: 'hub/#points' },
     ],
   },
 ];
