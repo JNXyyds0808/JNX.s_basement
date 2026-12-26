@@ -3,7 +3,7 @@
 const Backend=(()=>{
   let user;
   let alive=true,guest=false;
-  const ready=new Promise((resolve,reject)=>{
+  const ready=new Promise(resolve=>{
     function check(){
       const session=Jnx.account();
       if(user&&(session.status!=='ready'||session.userId!==user)){
@@ -11,13 +11,15 @@ const Backend=(()=>{
         document.body.replaceChildren();location.replace('../');return;
       }
       if(session.status==='loading')return;
-      if(session.status!=='ready'){guest=true;reject(Error('请先在主站登录，再进入创作空间。'));return}
+      if(session.status!=='ready'){guest=true;resolve();return}
       if(guest){location.reload();return}user=session.userId;resolve();
     }
     Jnx.watch([],check);check();
   });
   async function request(op,body={}){
     await ready;
+    // Auth may settle before deferred page scripts attach their error handler.
+    if(guest||!user)throw Error('请先在主站登录，再进入创作空间。');
     if(!alive)throw Error('会话已变化');
     const {data,error}=await Jnx.hub.rpc(op,body);
     if(!alive)throw Error('会话已变化');

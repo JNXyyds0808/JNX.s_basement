@@ -33,6 +33,8 @@ const {start,make,assert}=require('./stage.cjs');
   await r.fulfill({json:data});
  });
  try{
+ // Delay the consumer until the guest session has settled.
+ await c.route('**/studio/images.js',async r=>{await new Promise(resolve=>setTimeout(resolve,300));return r.fallback()},{times:1});
  await open('hub/');await p.getByText('请先在主站登录',{exact:false}).waitFor();assert(!rpc.length);
  await open();await click('.alpha-login');await p.fill('input[name=username]','tester');await p.fill('input[name=password]','local-test');await click('.account-panel [type=submit]');await p.waitForSelector('#manage-pins:not([hidden])');
  await open('hub/#comics');await click('[href="#edit/new"]');
