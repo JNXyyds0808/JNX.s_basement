@@ -56,6 +56,54 @@ async function seed(){
  await sql('insert into jnx05.control values($1)',[owner]);
  await sql(script('install'));
 }
+async function rewards(){
+ const seedSql=fs.readFileSync(__dirname+'/../../alpha-0.5/install.sql','utf8');
+ await sql(seedSql.slice(seedSql.indexOf('create table jnx05.ledger('),seedSql.indexOf('create table jnx05.requests(')));
+ await sql(seedSql.slice(seedSql.indexOf('create function jnx05.post('),seedSql.indexOf('create function jnx05.earned(')));
+ await sql(script('../street-week/install'));
+ await bad(as(alice,"select * from pgn_private.street_awards"));
+ await bad(as(owner,"insert into pgn_private.street_awards default values"));
+ await bad(as(dot,"insert into pgn_private.log(action) values('decide:approved')"));
+ const prepare=async(u,instant)=>{
+   const r=await api(u,'reserve',batch()),job={id:r.id};
+   await write(u,r.id+'/'+r.files[0].id);await api(u,'finish',job);
+   await sql("update pgn_private.log set happened=$2 where task=$1 and action='finish:queued'",[r.id,instant]);
+   await api(dot,'claim',{...job,version:2});
+   await api(dot,'submit',{...job,version:3,folder:id(),note:'synthetic only'});
+   return {...job,version:4,result:'approved',review:'verified'};
+ };
+ const approve=j=>api(owner,'decide',j);
+ const day='2026-12-27T05:00:00Z',first=await prepare(alice,day),second=await prepare(alice,'2026-12-28T04:59:59Z');
+ await bad(api(alice,'decide',first));await bad(api(dot,'decide',first));
+ await Promise.all([approve(first),approve(second)]);
+ await bad(approve(first));
+ const credits=()=>sql('select member,delta,balance::int,kind,actor from jnx05.ledger order by seq');
+ assert.deepEqual(await credits(),[{member:alice,delta:10,balance:10,kind:'activity',actor:owner}]);
+ const [credited]=await sql("select batch from pgn_private.street_awards where submitted_on='2026-12-27'");
+ await api(alice,'withdraw',{id:credited.batch,version:5});
+ await approve(await prepare(alice,day));
+ await approve(await prepare(owner,day));
+ await approve(await prepare(alice,'2026-12-27T04:59:59Z'));
+ await approve(await prepare(alice,'2027-01-03T05:00:00Z'));
+ await approve({...await prepare(bob,day),result:'rejected'});
+ assert.equal((await credits()).length,1);
+ await approve(await prepare(alice,'2026-12-28T05:00:00Z'));
+ await approve(await prepare(bob,day));
+ const final=await prepare(alice,'2027-01-03T04:59:59Z');
+ await sql("alter table jnx05.ledger add constraint test_block check (balance<30)");
+ await bad(approve(final));
+ assert.equal((await sql('select status from pgn_private.batch where id=$1',[final.id]))[0].status,'review');
+ await sql("alter table jnx05.ledger drop constraint test_block");
+ await approve(final);
+ assert.deepEqual((await credits()).map(r=>r.balance),[10,20,10,30]);
+ await sql(script('../street-week/pause'));
+ await approve(await prepare(bob,'2026-12-29T12:00:00Z'));
+ assert.equal((await credits()).length,4);
+ await sql(script('../street-week/resume'));
+ await approve(await prepare(bob,'2026-12-30T12:00:00Z'));
+ assert.equal((await credits()).length,5);
+ console.log('PASS actual submission date, ET boundaries, same-day concurrency, withdrawal, rejection, self-review, cross-user, wallet rollback, pause/resume');
+}
 async function test(){
  await seed();
  await bad(api(null,'list'));assert.equal((await api(dot,'list')).role,'disabled');
@@ -82,6 +130,7 @@ async function test(){
  console.log('PASS optional roster filtering and rollback');
  assert.equal((await api(dot,'list')).role,'relogin');const sid=await connect(dot);
  assert.equal((await api(dot,'list')).role,'assistant');
+ if(process.argv.includes('--rewards'))return rewards();
  await sql("update auth.users set banned_until=now()+interval '30 minutes' where id=$1",[dot]);
  assert.equal((await api(dot,'list')).role,'disabled');
  await sql('update auth.users set banned_until=null where id=$1',[dot]);

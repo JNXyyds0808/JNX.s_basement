@@ -212,7 +212,7 @@
         ${folder?`<a id="drive" target="_blank" rel="noreferrer noopener" href="https://drive.google.com/drive/folders/${folder}">检查 Drive 归档 ↗</a>`:''}
       </section>`:''}
       ${owner()&&canSee&&t.review?`<section><h3>复核记录</h3><p class="box">${esc(t.review)}</p></section>`:''}
-      ${needsReview(t)?`<section><label for="review">复核意见</label>
+      ${needsReview(t)?`<section><p class="guard">通过前请核对照片、拍摄对象和归档权限。活动期内的有效投稿按美东提交日自动发放 10 积分，每人每天一次，站主自审除外。归档通过不改变地图覆盖。</p><label for="review">复核意见</label>
         <textarea id="review" autocomplete="off" maxlength="800" rows="3" placeholder="核对文件、访问权限和位置后填写" required></textarea>
         <div class="actions">
           ${t.status==='review'&&folder?'<button id="approve" class="primary">复核通过</button>':''}

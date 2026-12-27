@@ -1,5 +1,5 @@
 import {Atlas,project,unproject,swatches} from './atlas.js'
-import {setup} from './photos.js'
+import {setup} from './photos.js?v=055'
 const icons={search:'M20 20l-5-5 M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0',list:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',user:'M16 7a4 4 0 1 0-8 0 4 4 0 1 0 8 0M4 21c0-10 16-10 16 0',down:'M5 9l7 7 7-7',up:'M5 15l7-7 7 7',layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',more:'M4 6h16M4 12h16M4 18h16',fit:'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',train:'M5 5Q5 3 8 3h8q3 0 3 2v10q0 2-3 2H8q-3 0-3-2zM5 11h14M8 14h1M15 14h1M8 17l-3 4m11-4 3 4',link:'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2',plus:'M12 4v16M4 12h16',minus:'M4 12h16',close:'M5 5l14 14M5 19L19 5',camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0',arrow:'M6 18 18 6M6 6h12v12'}
 const icon=k=>'<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]))

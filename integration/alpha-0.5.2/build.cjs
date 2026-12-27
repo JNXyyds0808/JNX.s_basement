@@ -17,7 +17,7 @@ fileset.add('shared/journey.js');
 fileset.add('shared/mail.js');
 // The site version, latest member letter and update history must advance together.
 const version=read('index.html').match(/<title>JNX · Alpha ([0-9.]+)<\/title>/)?.[1];
-const base=version==='0.5.4'?'a3c4d2c369a8de154120b0541a7487c0d718334d':version==='0.5.3'?'e27291e04181881b6a3679a6d6921e2bcafda75f':'c62d9a422cfa77c3d92e69ec7c921d93b8448b3a';
+const base=version==='0.5.5'?'fe93f8b36538f8793ccda19d7fb7c8a712dca71d':version==='0.5.4'?'a3c4d2c369a8de154120b0541a7487c0d718334d':version==='0.5.3'?'e27291e04181881b6a3679a6d6921e2bcafda75f':'c62d9a422cfa77c3d92e69ec7c921d93b8448b3a';
 const mail=read('shared/mail.js').match(/version:'([0-9.]+)',date:'([0-9-]+)'/);
 if(!version||mail?.[1]!==version||!read('CHANGELOG.md').includes('## '+mail[2]+' · JNX 2.0 Alpha '+version)||
    !read('index.html').includes('shared/mail.js')||!read('inbox/index.html').includes('shared/mail.js'))

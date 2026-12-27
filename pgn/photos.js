@@ -6,6 +6,10 @@ export async function setup(ctx){
  let generation=0,role='',who=null,initial=false;
  const page=(t,s,h,back)=>box(t,s,h,'photos',back||close);
  const member=()=>['member','owner'].includes(role)&&who&&who===api.account;
+ const week=()=>role==='owner'?'站主本人投稿可归档，自审不发积分。':
+   Date.now()<Date.parse('2027-01-03T00:00:00-05:00')?
+   '街角征集周 · 至美东 1 月 2 日。按成功提交日计算，每天首批通过复核的投稿自动获得 10 积分。':
+   '街角征集周已结束。期内的投稿仍可复核计分。';
  const batches=makeBatches({...ctx,page,label:k=>title(map.byId.get(k))||k,intake});
  const ready=async()=>{
    if(initial&&who!==api.account){role='';panel.replaceChildren();actions.replaceChildren();location.reload();return}
@@ -25,10 +29,12 @@ export async function setup(ctx){
  async function history(){
    if(!member())return;
    const n=generation,rows=await api.call('history');if(n!==generation)return;
-   page('我的投稿','仅本人可见',rows.map((r,i)=>`<section class="card"><b>${esc(labels[r.status])}</b>
-     <small>${esc(new Date(r.created).toLocaleString('zh-CN'))} · ${esc(r.id.slice(0,8))}</small>
+   const records=rows.map((r,i)=>`<section class="card"><b>${esc(labels[r.status])}</b>
+     <small>创建于 ${esc(new Date(r.created).toLocaleString('zh-CN'))} · ${esc(r.id.slice(0,8))}</small>
      ${r.review?`<p>${esc(r.review)}</p>`:''}
-     ${r.status==='withdrawn'?'':`<button id="withdraw-${i}" class="ghost full">撤稿</button>`}</section>`).join('')||'<p>暂无投稿。</p>');
+     ${r.status==='withdrawn'?'':`<button id="withdraw-${i}" class="ghost full">撤稿</button>`}</section>`).join('')||'<p>暂无投稿。</p>';
+   page('我的投稿','仅本人可见',`<p class="fine">${week()}复核通过表示归档完成，地图覆盖另行确认。</p>
+     ${role==='owner'?'':'<p class="fine">按投稿编号在 <a href="../points/">积分中心</a> 的「积分明细」中核对奖励。</p>'}${records}`);
    rows.forEach((r,i)=>on('#withdraw-'+i,async()=>{
     if(!confirm('确认撤稿？这将停止站内访问。已下载或归档到 Drive 的副本需另行核对清除。'))return;
     await api.call('withdraw',{id:r.id,version:r.version});await history();
@@ -41,7 +47,8 @@ export async function setup(ctx){
    page('选择原图','PGN　/　私有暂存',`<p>每批最多 12 张 JPEG、PNG 或 WebP，每张不超过 12 MiB。</p>
     <input id="originals" type="file" multiple accept="image/jpeg,image/png,image/webp">
     <p id="files"></p><label class="consent"><input id="rights" type="checkbox">我有权提交这些原图，已检查人脸、车牌及定位信息，同意站主和归档助手在受限环境中处理原图和站位，并归档至私有 Drive。</label>
-    <small>原图可能含拍摄设备和定位元数据。当前由站主核对并手动清理，不自动发放积分。</small>
+    <small>原图可能含拍摄设备和定位元数据，由站主核对并手动清理。</small>
+    <p class="fine">${week()}</p>
     <p id="progress" role="status"></p><button class="full primary" id="send">提交至暂存箱</button>`,()=>started?close():back());
    const input=$('#originals'),send=$('#send'),status=$('#progress'),rights=$('#rights');
    input.onchange=()=>{
