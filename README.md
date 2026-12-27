@@ -1,13 +1,14 @@
 # JNX.s_basement
 
-JNX 个人网站。使用原生 HTML、CSS 和 JavaScript，无需构建。
+JNX 2.0 Alpha 0.5.1 · [正式网站](https://jnxyyds0808.github.io/JNX.s_basement/) · [网站更新日志](CHANGELOG.md) · [构建与回退](integration/alpha-0.5.1/README.md)
+
+首页由 `index.html`、`modules.js` 和 `workbench.js` 组成。`points/` 负责活跃度、奖励和商店，`moments/` 负责动态、评论和私人备注。`shared/journey.js` 维护站内来源，`integration/alpha-0.2c/src/` 提供会话、资料和聊天源码。`hub/` 由 `integration/alpha-0.5/ui/` 构建。部署时使用仓库内已生成的静态文件。
 
 ## 本地预览
 
-在仓库目录运行 `python3 -m http.server 8000`，然后打开
-`http://localhost:8000`。登录和数据功能需要连接现有 Supabase 服务。
+仓库根目录的发布版连接正式服务。开发和演示请按上面的构建说明使用离线预览或独立测试项目。
 
-## 代码分工
+## 旧版基地代码分工
 
 | 文件 | 用途 |
 | --- | --- |

@@ -41,8 +41,14 @@ ${suffix}`}var WebAuthnError=class extends Error{constructor({message,code,cause
    if(!safe(u))throw Error('无法打开该页面');
    return u;
  }
+ function clean(u){
+   const sensitive=/^(?:access_token|refresh_token|provider_token|provider_refresh_token|token_hash|token|code|error_description|id_token)$/i;
+   for(const k of [...u.searchParams.keys()])if(sensitive.test(k))u.searchParams.delete(k);
+   if([...new URLSearchParams(u.hash.slice(1)).keys()].some(k=>sensitive.test(k)))u.hash='';
+   return u;
+ }
  function source(hash){
-   const u=new URL(location.href);
+   const u=clean(new URL(location.href));
    u.searchParams.delete('via');
    if(!path(u)||path(u)==='index.html'){
      u.search='';u.hash=['#catalog','#workbench'].includes(hash)?hash:document.querySelector('#catalog')?.getBoundingClientRect().top<innerHeight*.65?'catalog':'workbench';
@@ -53,7 +59,9 @@ ${suffix}`}var WebAuthnError=class extends Error{constructor({message,code,cause
    try{
      const list=JSON.parse(new URL(location.href).searchParams.get('via')||'[]');
      if(!Array.isArray(list)||list.length>8)return [];
-     return list.filter(x=>typeof x==='string'&&x.length<=460&&safe(new URL(x,base))&&!new URL(x,base).searchParams.has('via'));
+     return list.filter(x=>typeof x==='string'&&x.length<=460&&safe(new URL(x,base))&&!new URL(x,base).searchParams.has('via')).map(x=>{
+       const u=clean(new URL(x,base));return path(u)+u.search+u.hash;
+     });
    }catch{return []}
  }
  function withTrail(u,list){

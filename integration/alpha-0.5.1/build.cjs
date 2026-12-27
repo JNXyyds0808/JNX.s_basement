@@ -64,6 +64,17 @@ for(const f of ['app.js','manage.js','style.css','space.css','rules.js','studio/
 }
 const crypto=require('node:crypto');
 const files=fs.readdirSync(out,{recursive:true}).filter(f=>fs.statSync(path.join(out,f)).isFile()).sort();
+// Give changed local scripts and styles a content address. Old Pages tabs can still use the prior URL.
+for(const name of files.filter(f=>f.endsWith('.html'))){
+ const source=fs.readFileSync(path.join(out,name),'utf8');
+ const tagged=source.replace(/((?:src|href)=["'])([^"'?#:]+\.(?:js|css))(?:\?v=[^"'#]*)?(?=["'])/g,(original,attr,asset)=>{
+   const rel=asset.startsWith('/JNX.s_basement/')?asset.slice('/JNX.s_basement/'.length):path.normalize(path.join(path.dirname(name),asset));
+   if(!files.includes(rel))return original;
+   const stamp=crypto.createHash('sha256').update(fs.readFileSync(path.join(out,rel))).digest('hex').slice(0,12);
+   return attr+asset+'?v='+stamp;
+ });
+ if(tagged!==source)write(name,tagged);
+}
 const list=Object.fromEntries(files.map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(path.join(out,f))).digest('hex')]));
 fs.writeFileSync(out+'.manifest.json',JSON.stringify({base,files:list},null,2));
 console.log('Built Pages release candidate',files.length,'files from',base);
