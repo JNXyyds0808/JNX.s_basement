@@ -5,6 +5,7 @@ const moduleGroups = [
     modules: [
       { id: 'ai', title: 'AI 互动', description: '代码与学习', keywords: 'Code Lab Java', icon: 'ai', tone: 'code', route: 'ai/', art: 'neural', action: '进入中心' },
       { id: 'archive', title: '写作档案', description: '收藏、检索与重读', keywords: 'JNX 蒋文涛 寻味之旅', icon: 'book_2', tone: 'archive', route: 'archive.html', art: 'folio', action: '翻阅档案' },
+      { id: 'pgn', title: '大颈街景', description: '探索街道与建筑', keywords:'Project Great Neck PGN 大颈镇 地图 街景 照片', icon:'location', tone:'code', route:'pgn/', art:'pgn', action:'探索地图' },
       { id: 'studio', title: '创作空间', description: '作品与创作记录', icon:'journal', tone:'journal', route:'hub/', art: 'studio', action: '进入空间' },
       { id: 'practice', title: 'Java 练习', description: '单步调试与复测', icon:'terminal', tone:'code', route:'hub/#lab', art: 'practice', action: '开始练习' },
       { id: 'journal', title: '个人日志', description: '收录当下的想法', icon: 'journal', tone: 'journal', route: 'legacy.html?tool=journal', art: 'journal', action: '查看日志' },
@@ -27,6 +28,7 @@ const moduleGroups = [
       { id: 'settings', title: '基地设置', description: '场景和界面偏好', icon: 'graphic_eq', tone: 'code', route: 'settings/', art: 'settings', action: '调整偏好' },
       { id: 'desk', title: '个人手记', description: '书签和练习记录', icon:'book', tone:'journal', route:'hub/#desk', art: 'desk', action: '打开手记' },
       { id: 'games', title: '小游戏', description: '木鱼与数字游戏', icon: 'games', tone: 'journal', route: 'legacy.html?tool=games', art: 'games', action: '挑选游戏' },
+      { id: 'christmas', title: '圣诞庭院', description: '树灯与雪夜留言', keywords:'Christmas 圣诞树', icon:'home', tone:'journal', route:'christmas/', art:'christmas', action:'进入庭院' },
       { id: 'points', title: '积分中心', description: '任务与积分商店', keywords: '贡献 日常 活跃度 奖励 宝箱', icon: 'points', tone: 'archive', route: 'points/', art: 'points', action: '查看积分' },
     ],
   },

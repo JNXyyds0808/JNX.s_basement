@@ -12,6 +12,7 @@ export const modules = {
   members: '成员', moments:'动态中心', activity: '最近更新', games: '小游戏', points: '积分中心',
   profile: '我的主页', settings: '基地设置',
   studio:'创作空间', practice:'Java 练习', contribute:'贡献中心', desk:'个人手记',
+  pgn:'大颈街景', christmas:'圣诞庭院',
 };
 const defaultPins = ['code', 'archive', 'community', 'journal'];
 

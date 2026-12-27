@@ -2,6 +2,7 @@
 (()=>{
  const base=new URL('../',document.currentScript.src);
  const allowed=new Set(['','index.html','ai/','code-lab.html','hub/','events/','inbox/','moments/','points/','members.html','category.html','archive.html','archive-reader.html','profile/','settings/','chat/','legacy.html','christmas/']);
+ allowed.add('pgn/');
  // Pages serves named HTML files directly. Sites redirects the same documents to clean paths.
  const path=u=>{
    const name=u.pathname.slice(base.pathname.length);

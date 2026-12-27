@@ -942,6 +942,7 @@ body:is([data-scenery="canyon"], [data-scenery="city"]) .scene-symbol { color: v
 .catalog-shortcut { margin-left: 15px; font-size: 13px; color: #d0c4e2; }
 .catalog-shortcut:hover { color: white; text-decoration: underline; }
 .feature-section { margin-bottom: clamp(27px, 4vw, 43px); }
+#feature-title{scroll-margin-top:100px}
 .feature-card {
   display: grid; grid-template-columns: minmax(235px, .74fr) minmax(0, 1.55fr);
   min-height: 220px; position: relative; isolation: isolate;
@@ -969,4 +970,22 @@ body:is([data-scenery="canyon"], [data-scenery="city"]) .scene-symbol { color: v
   .feature-copy strong { font-size: clamp(19px, 6vw, 27px); }
   .feature-description,.feature-link { font-size: 11px; }
   .feature-season { font-size: 10px; }
+}
+
+.great-neck{grid-template-columns:minmax(280px,1fr) 1.55fr;color:#fffaf0;background:#122134;border-color:#9bd0ca66}
+.great-neck .feature-copy{background:linear-gradient(130deg,#182b3a,#122134 80%);padding-right:8px}
+.great-neck strong{letter-spacing:.005em}
+.great-neck img{object-position:59% center;mask-image:linear-gradient(90deg,transparent 0%,#000 28%)}
+.great-neck .feature-season{color:#acdcd4;letter-spacing:.09em;font-weight:600}
+.great-neck .feature-description{color:#d4e6f0}
+.great-neck .feature-link{color:#ffdc9d}
+.pgn-credit{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:11px;color:#cdd5df;margin:8px 1px 0;text-shadow:0 1px 4px #0b1527}
+.pgn-credit a:last-child{font-size:13px;font-weight:650;color:#ffe6ba;padding:5px 0;white-space:nowrap}
+@media(max-width:590px){
+ .great-neck{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}
+ .great-neck .feature-copy{padding:16px 0 16px 13px}
+ .great-neck .feature-season{font-size:9px;letter-spacing:0}
+ .great-neck img{object-position:59% center}
+ .pgn-credit a:first-child{font-size:9px}
+ .pgn-credit a:last-child{font-size:12px}
 }
