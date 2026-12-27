@@ -21,7 +21,7 @@ function folderLink(value){
   throw Error('请粘贴 Google Drive 文件夹链接，或暂时留空');
 }
 
-export function makeBatches({map,pick,page,select,panel,$,esc,toast,on,label,sessionName}){
+export function makeBatches({map,pick,page,select,panel,$,esc,toast,on,label,sessionName,intake}){
   const rows=[];
   const trial=folderLink(document.querySelector('meta[name="pgn-trial-drop"]')?.content||'');
   const boundary=new Path2D();
@@ -41,7 +41,7 @@ export function makeBatches({map,pick,page,select,panel,$,esc,toast,on,label,ses
     const inside=()=>d.category==='shop-interior';
     const degree=()=>d.bearing===''?null:d.bearing==='exact'?(d.degrees===''?null:Number(d.degrees)):Number(d.bearing);
     const windOptions=compass.map((s,i)=>`<option value="${i*45}">约向${s}</option>`).join('');
-    page(original?'编辑投稿登记':'登记一组照片','DRIVE　/　预演成员 · '+sessionName(),`
+    page(original?'编辑投稿登记':'登记一组照片',intake?'PGN　/　投稿信息':'DRIVE　/　预演成员 · '+sessionName(),`
       <div class="db">
         <div class="tabs"><button id="db-street">街景拍摄</button><button id="db-shop">店面拍摄 · 选拍</button></div>
         <div id="db-shop-options" hidden>
@@ -67,12 +67,13 @@ export function makeBatches({map,pick,page,select,panel,$,esc,toast,on,label,ses
           <button class="ghost full" id="db-add">＋ 添加一张的方向</button>
         </details>
         <label>拍摄说明（选填）<textarea id="db-note" rows="2" maxlength="500" placeholder="店名、入口或需要补拍的细节"></textarea></label>
+        ${intake?'<button class="primary full" id="db-save">下一步 · 选择原图</button>':`
         ${trial?'<small>站主试投目录仅供一组使用。已有照片可改填原文件夹地址。</small>':''}
         <label>本组专用 Drive 文件夹（选填）<input type="url" id="db-folder" autocomplete="off" spellcheck="false" placeholder="粘贴受限文件夹链接"></label>
         <p class="fine">请选择仅投稿人和接收方可访问的文件夹。共享目录中的其他成员可能看到照片和站位，本页无法核验权限。</p>
         <button class="primary full" id="db-save">${original?'更新本页登记':'生成批次清单'}</button>
         <button class="item" id="db-list">本页登记 · ${rows.length} 组 <span></span>↗</button>
-        <small>${clear}</small>
+        <small>${clear}</small>`}
       </div>`,original?()=>detail(original):undefined);
     function display(){
       for(const kind of ['street','shop']){
@@ -89,6 +90,7 @@ export function makeBatches({map,pick,page,select,panel,$,esc,toast,on,label,ses
     }
     for(const [id,prop] of Object.entries({heading:'bearing',degrees:'degrees',folder:'folder',note:'note',count:'count'})){
       const node=$('#db-'+id);
+      if(!node)continue;
       node.value=d[prop];
       node.oninput=()=>{d[prop]=node.value;if(id==='heading')display()};
     }
@@ -136,6 +138,9 @@ export function makeBatches({map,pick,page,select,panel,$,esc,toast,on,label,ses
         if(reference)seen.add(reference);
         return {reference,heading:item.bearing===''?null:+item.bearing,headingKind:item.bearing===''?'unknown':'approximate'};
       });
+      if(intake)return intake({targets:d.targets,lon:d.point[0],lat:d.point[1],category:d.category,
+        heading,headingKind:heading==null?'unknown':d.bearing==='exact'?'exact':'approximate',
+        interiorPermissionConfirmed:inside()&&!!d.allowed,note:d.note.trim(),photoDirections},resume,Number(d.count));
       const link=folderLink(d.folder);
       const driveFolderId=link?new URL(link).pathname.split('/').pop():null;
       if(driveFolderId&&rows.some(row=>row!==original&&row.data.driveFolderId===driveFolderId))throw Error('本页已有一批使用此目录，请编辑已有登记或另选目录');

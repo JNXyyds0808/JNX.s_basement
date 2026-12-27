@@ -1,0 +1,78 @@
+import {makeBatches} from './drive-batch.js';
+const labels={draft:'上传未完成',queued:'待归档',working:'正在整理',review:'待复核',exception:'待人工处理',approved:'复核通过',rejected:'已退回',withdrawn:'已撤稿'};
+export async function setup(ctx){
+ const {map,panel,actions,box,close,toast,title,on,$,esc}=ctx;
+ const api=window.PgnAuth;
+ let generation=0,role='',who=null,initial=false;
+ const page=(t,s,h,back)=>box(t,s,h,'photos',back||close);
+ const member=()=>['member','owner'].includes(role)&&who&&who===api.account;
+ const batches=makeBatches({...ctx,page,label:k=>title(map.byId.get(k))||k,intake});
+ const ready=async()=>{
+   if(initial&&who!==api.account){role='';panel.replaceChildren();actions.replaceChildren();location.reload();return}
+   const n=++generation;
+   actions.replaceChildren();if(initial)close();panel.inert=false;role='';
+   who=api.account;
+   let next;
+   try{next=(await api.call('list')).role}catch{}
+   if(n!==generation)return;
+   role=next;initial=true;
+   if(member()){
+     actions.innerHTML='<button id="new" class="primary">照片投稿</button><button id="history">我的投稿</button>';
+     on('#new',()=>batches.form());on('#history',history);
+     if(map.selected&&$('#ops'))selectHere(map.byId.get(map.selected));
+   }else actions.textContent=role==='anonymous'?'登录 JNX 后可投稿':'地图只读';
+ };
+ async function history(){
+   if(!member())return;
+   const n=generation,rows=await api.call('history');if(n!==generation)return;
+   page('我的投稿','仅本人可见',rows.map((r,i)=>`<section class="card"><b>${esc(labels[r.status])}</b>
+     <small>${esc(new Date(r.created).toLocaleString('zh-CN'))} · ${esc(r.id.slice(0,8))}</small>
+     ${r.review?`<p>${esc(r.review)}</p>`:''}
+     ${r.status==='withdrawn'?'':`<button id="withdraw-${i}" class="ghost full">撤稿</button>`}</section>`).join('')||'<p>暂无投稿。</p>');
+   rows.forEach((r,i)=>on('#withdraw-'+i,async()=>{
+    if(!confirm('确认撤稿？这将停止站内访问。已下载或归档到 Drive 的副本需另行核对清除。'))return;
+    await api.call('withdraw',{id:r.id,version:r.version});await history();
+   }));
+ }
+ function intake(info,back,count){
+   if(!member())return;
+   const n=generation;
+   let files=[],started=false,request=crypto.randomUUID();
+   page('选择原图','PGN　/　私有暂存',`<p>每批最多 12 张 JPEG、PNG 或 WebP，每张不超过 12 MiB。</p>
+    <input id="originals" type="file" multiple accept="image/jpeg,image/png,image/webp">
+    <p id="files"></p><label class="consent"><input id="rights" type="checkbox">我有权提交这些原图，已检查人脸、车牌及定位信息，同意站主和归档助手在受限环境中处理原图和站位，并归档至私有 Drive。</label>
+    <small>原图可能含拍摄设备和定位元数据。当前由站主核对并手动清理，不自动发放积分。</small>
+    <p id="progress" role="status"></p><button class="full primary" id="send">提交至暂存箱</button>`,()=>started?close():back());
+   const input=$('#originals'),send=$('#send'),status=$('#progress'),rights=$('#rights');
+   input.onchange=()=>{
+    files=Array.from(input.files);rights.checked=false;
+    $('#files').textContent=files.length+' 张 · '+files.map(f=>f.name).join('、');
+   };
+   on('#send',async()=>{
+    if(!member()||generation!==n)return;
+    if(!rights.checked||!files.length||files.length>12||files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||!f.size||f.size>12582912))throw Error('请核对格式、大小、授权及数量');
+    if((count&&count!==files.length)||info.photoDirections.length>files.length)throw Error('照片数量不符，请返回核对');
+    input.disabled=rights.disabled=started=true;panel.inert=true;
+    try{
+     const data=await api.call('reserve',{request,info,consent:true,files:files.map(f=>({label:f.name,bytes:f.size,mime:f.type}))});
+     for(const [i,slot] of data.files.entries()){
+       if(n!==generation||!member())return;
+       status.textContent='正在上传 '+(i+1)+' / '+files.length;
+       if(!slot.stored)await api.put(data.id,slot.id,files[i]);
+     }
+     if(n!==generation||!member())return;
+     await api.call('finish',{id:data.id});
+     if(n===generation){await history();toast('已送达，等待整理')}
+    }catch{
+     if(n===generation){send.textContent='核对并重试';status.textContent='提交未确认。请先查看我的投稿，或在此重试，已送达的原图会跳过。'}
+    }finally{if(n===generation)panel.inert=false}
+   });
+ }
+ addEventListener('pagehide',()=>{generation++;role='';panel.replaceChildren();actions.replaceChildren()});
+ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ function selectHere(f){
+   const ops=$('#ops');
+   if(member()){ops.innerHTML='<button id="new-here" class="primary full">为这里投稿</button>';on('#new-here',()=>batches.form(f.id))}
+ }
+ return {initial(){api.ready(ready)},manualRefresh:true,detail:selectHere};
+}
