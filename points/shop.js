@@ -51,7 +51,7 @@ function createPointsShop({section,modal,esc,url,num,when,submit,manager,alive})
     const canReview=manager();
     const orders=data.orders.filter(o=>canReview||o.member===data.actor);
     return `<section class="panel orders"><h2>${canReview?'兑换审核':'我的申请'}</h2>
-      ${orders.map(o=>`<div class="row order line"><div><strong>${esc(o.product)}</strong>
+      ${orders.map(o=>`<div class="row order line" data-order="${esc(o.id)}"><div><strong>${esc(o.product)}</strong>
         <small>${canReview?`<span class="applicant" data-id="${esc(o.member)}">成员 ${esc(o.member.slice(0,6))} · </span>`:''}${when(o.created)} · ${num(o.price)} 分</small></div>
         <div class="actions">${canReview&&o.status==='pending'
           ?`<button data-reject="${esc(o.id)}">拒绝并退回</button><button data-approve="${esc(o.id)}">通过</button>`
@@ -87,6 +87,14 @@ function createPointsShop({section,modal,esc,url,num,when,submit,manager,alive})
       review('buy',{id,price,name},'申请兑换「'+name+'」','本次将冻结 '+num(price)+' 分。每 30 天限申请一次，若站主拒绝，积分将退回。','确认申请');
     };
     if(!owner)return;
+    const target=new URLSearchParams(location.search).get('order');
+    if(target){
+      const item=[...section.querySelectorAll('[data-order]')].find(el=>el.dataset.order===target);
+      if(item){
+        item.classList.add('alert-target');
+        item.scrollIntoView({block:'center'});
+      }else section.querySelector('.orders').scrollIntoView({block:'start'});
+    }
     one('#edit-store').onclick=()=>editor(data);
     for(const button of section.querySelectorAll('[data-approve],[data-reject]'))button.onclick=()=>{
       const id=button.dataset.approve||button.dataset.reject;

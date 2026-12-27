@@ -226,3 +226,5 @@ select option{background:#131f2e}
   .weekly .row{gap:4px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.orders .alert-target{outline:1px solid #a9e6d8a6;outline-offset:5px;border-radius:8px;background:#83ddcd0c}

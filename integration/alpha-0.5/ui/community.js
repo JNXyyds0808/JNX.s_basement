@@ -7,6 +7,9 @@ async function apply(op,body,notice){
   apply.pending=true;
   try{await send(op,body);toast(notice);await route()}finally{apply.pending=false}
 }
+function canReviewCase(view,item){
+ return view.judge&&item.status==='pending'&&item.member!==view.actor&&item.partner!==view.actor&&!item.voted;
+}
 function contribute(target){
  const task=key=>state.config.tasks?.[key]||guidance[key];
  const drafts=Object.fromEntries(library.rows.filter(r=>r.released).map(r=>[r.released.id,r.released.title]));
@@ -32,7 +35,7 @@ function contribute(target){
  ${x.reply?`<p>同伴说明　${esc(x.reply)}</p>`:''}
  ${x.status==='invited'&&x.partner===state.actor?`<input maxlength="600" placeholder="说明实际完成的部分，至少 8 字"><button data-answer="yes">确认协作</button> <button data-answer="no">拒绝</button>`:''}
  ${x.reason?`<p>复核意见　${esc(x.reason)}</p>`:''}
- ${state.judge&&x.status==='pending'&&x.member!==state.actor&&x.partner!==state.actor&&!x.voted?`<input placeholder="复核依据，至少 6 字" maxlength="500"><div class="bar"><button data-vote="yes">通过</button><button data-vote="no">退回</button></div>`:''}
+ ${canReviewCase(state,x)?`<input placeholder="复核依据，至少 6 字" maxlength="500"><div class="bar"><button data-vote="yes">通过</button><button data-vote="no">退回</button></div>`:''}
  <div class="bar section"><button data-copy>复制讨论提纲</button><a class="link" href="${Backend.chat}">社区讨论 ↗</a></div></details>`).join('')||empty('还没有提交记录。')}</section></div>`;
  const describe=()=>{
    const key=$('#category').value;
@@ -46,6 +49,14 @@ function contribute(target){
    $('#rubric').textContent=task(key)+'　验收可得 '+state.config.values[key]+' 分。';
  };
  describe();bind('#category',describe,'change');
+ const review=new URLSearchParams(location.search).get('review');
+ if(state.owner&&review){
+   const item=$$('[data-case]').find(el=>el.dataset.case===review);
+   if(item){
+     item.open=true;item.classList.add('alert-target');
+     item.scrollIntoView({block:'start'});
+   }else toast('这条贡献已不在当前记录中');
+ }
  bind('#submit',async()=>{
    const kind=$('#category').value,work=$('#work').value;
    Rules.check(kind!=='feedback'||work,'还没有已发布作品可选');

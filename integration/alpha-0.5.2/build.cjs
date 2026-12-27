@@ -3,7 +3,6 @@
 const path=require('node:path'),fs=require('node:fs'),cp=require('node:child_process');
 const esbuild=require('../alpha-0.2c/node_modules/esbuild');
 const root=path.resolve(__dirname,'../..');
-const base='c62d9a422cfa77c3d92e69ec7c921d93b8448b3a';
 const out=path.resolve(process.argv[2]||'./candidate');
 if(out.startsWith(root)||fs.existsSync(out))throw Error('Provide a new, empty output path outside the checkout');
 const git=(...args)=>cp.execFileSync('git',args,{cwd:root,maxBuffer:20e6});
@@ -18,6 +17,7 @@ fileset.add('shared/journey.js');
 fileset.add('shared/mail.js');
 // The site version, latest member letter and update history must advance together.
 const version=read('index.html').match(/<title>JNX · Alpha ([0-9.]+)<\/title>/)?.[1];
+const base=version==='0.5.3'?'e27291e04181881b6a3679a6d6921e2bcafda75f':'c62d9a422cfa77c3d92e69ec7c921d93b8448b3a';
 const mail=read('shared/mail.js').match(/version:'([0-9.]+)',date:'([0-9-]+)'/);
 if(!version||mail?.[1]!==version||!read('CHANGELOG.md').includes('## '+mail[2]+' · JNX 2.0 Alpha '+version)||
    !read('index.html').includes('shared/mail.js')||!read('inbox/index.html').includes('shared/mail.js'))

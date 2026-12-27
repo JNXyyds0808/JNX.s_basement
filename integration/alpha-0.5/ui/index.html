@@ -7,6 +7,27 @@
 <script defer src="rules.js"></script><script defer src="../shared/platform.js"></script><script defer src="../shared/navigation.js"></script><script defer src="../shared/management.js"></script><script defer src="cloud.js"></script><script defer src="studio/images.js?v=order1"></script><script defer src="manage.js"></script><script defer src="app.js"></script><script defer src="studio/page-import.js"></script><script defer src="studio/editor.js?v=order1"></script><script defer src="studio/reader.js"></script><script defer src="community.js"></script><script defer src="lab.js"></script>
 </head><body><header class="alpha-nav hub-top" data-alpha-nav="hub"></header>
 <div class="hub-nav"><a href="#home">创作空间</a><a href="#archive">档案</a><a href="#contribute">贡献</a><a href="#points">积分</a><a href="#desk">手记</a></div>
-<div id="manage-bar" hidden><a href="#manage">管理主页</a><button id="leave-management" type="button">退出管理模式</button></div>
+<div id="manage-bar" hidden>
+  <a href="#manage">管理主页</a>
+  <button id="manage-alerts" aria-haspopup="dialog" aria-controls="owner-inbox" type="button">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7Zm5 10a2.4 2.4 0 0 0 4 0"/></svg>
+    消息<b id="manage-count" aria-live="polite" hidden></b>
+  </button>
+  <button id="leave-management" type="button">退出管理模式</button>
+</div>
+<dialog id="owner-inbox" aria-labelledby="alerts-title">
+  <div class="alert-head"><h2 id="alerts-title">管理消息</h2>
+    <button id="refresh-alerts" type="button">刷新</button>
+    <button id="close-alerts" type="button" aria-label="关闭管理消息">×</button>
+  </div>
+  <div class="alert-tabs" role="group" aria-label="消息分类">
+    <button data-alert-tab="members">新注册 <b></b></button>
+    <button data-alert-tab="cases">待验收 <b></b></button>
+    <button data-alert-tab="orders">兑换申请 <b></b></button>
+  </div>
+  <div class="alert-info"><span id="alert-hint"></span><button id="read-members">全部已读</button></div>
+  <div id="alert-list"></div>
+  <div id="alert-status" role="status"></div>
+</dialog>
 <main></main><div role="status" id="toast" hidden></div>
 </body></html>

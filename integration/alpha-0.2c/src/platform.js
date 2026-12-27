@@ -28,18 +28,23 @@ function write(key,value){
   if(key!=='pins'||!current.userId)return false;
   return setPins(current.userId,value.map(id=>id==='ai'?'code':id));
 }
-async function roster() {
+async function roster({registrations=false}={}) {
   const session=current;
   if(session.status!=='ready')return [];
+  const columns=registrations?'id,display_name,username,created_at':'id,display_name,username,avatar_url,last_seen_at';
   const items=[];
   for(let offset=0; ; offset+=200){
-    const {data,error}=await client.from('profiles').select('id,display_name,username,avatar_url,last_seen_at')
+    const {data,error}=await client.from('profiles').select(columns)
       .order('id').range(offset,offset+199);
-    if(current!==session)return [];
+    if(current!==session){
+      if(registrations)throw Error('账号状态已变更');
+      return [];
+    }
     if(error)throw error;
     for(const person of data){
       const name=person.display_name||person.username||'成员';
-      items.push({id:person.id,name,username:person.username,mark:[...name][0],image:avatarSource(person),last:person.last_seen_at});
+      items.push(registrations?{id:person.id,name,username:person.username,created:person.created_at}:
+        {id:person.id,name,username:person.username,mark:[...name][0],image:avatarSource(person),last:person.last_seen_at});
     }
     if(data.length<200)return items;
   }
