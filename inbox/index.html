@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://qdehfgjifhtczkrpuadl.supabase.co; img-src 'self' data: blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171c2b">
+  <meta name="robots" content="noindex,nofollow">
+  <title>系统邮箱 · JNX</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/nav.css?v=d9221bc98512">
+  <link rel="stylesheet" href="../inbox/center.css?v=26ed03dfe9db">
+  <script defer src="../shared/platform.js?v=bcf610276492"></script>
+  <script defer src="../shared/navigation.js?v=80e9c6721b9e"></script>
+  <script defer src="../shared/mail.js?v=c4bb5ed2696a"></script>
+  <script defer src="mailbox.js?v=46bc4a891738"></script>
+</head>
+<body class="inbox">
+  <header class="alpha-nav" data-alpha-nav="inbox"></header>
+  <main>
+    <a class="return" data-return href="../">← 返回上一级</a>
+    <div class="heading">
+      <span class="kicker">JNX　/　INBOX</span>
+      <h1>系统邮箱<span>.</span></h1>
+    </div>
+    <section class="panel" aria-label="网站更新">
+      <div id="mail-gate" role="status">正在确认会话…</div>
+      <div id="mailbox" hidden>
+        <div class="bar">
+          <p id="mail-status" role="status"></p>
+          <button id="mark-all" type="button">全部标为已读</button>
+        </div>
+        <div id="letters"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

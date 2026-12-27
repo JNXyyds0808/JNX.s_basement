@@ -1,7 +1,7 @@
 // Short, validated paths preserve an entry point through reload, new tab and browser back.
 (()=>{
  const base=new URL('../',document.currentScript.src);
- const allowed=new Set(['','index.html','ai/','code-lab.html','hub/','moments/','points/','members.html','category.html','archive.html','archive-reader.html','profile/','settings/','chat/','legacy.html','christmas/']);
+ const allowed=new Set(['','index.html','ai/','code-lab.html','hub/','events/','inbox/','moments/','points/','members.html','category.html','archive.html','archive-reader.html','profile/','settings/','chat/','legacy.html','christmas/']);
  // Pages serves named HTML files directly. Sites redirects the same documents to clean paths.
  const path=u=>{
    const name=u.pathname.slice(base.pathname.length);
@@ -64,7 +64,7 @@
      const titles={manage:'管理主页',comics:'漫画馆',book:'系列详情',archive:'创作档案',desk:'手记',updates:'最近更新',lab:'Java 练习',contribute:'贡献中心',admin:'积分规则'};
      return titles[p.hash.slice(1).split('/')[0]]||'创作空间';
    }
-   return ({'category.html':'分类目录','members.html':'成员目录','ai/':'AI 互动','moments/':'动态中心','points/':'积分中心','archive.html':'写作档案','profile/':'资料','settings/':'设置','chat/':'聊天','code-lab.html':'Code Lab'})[slug]||'首页';
+   return ({'category.html':'分类目录','members.html':'成员目录','ai/':'AI 互动','events/':'活动中心','inbox/':'系统邮箱','moments/':'动态中心','points/':'积分中心','archive.html':'写作档案','profile/':'资料','settings/':'设置','chat/':'聊天','code-lab.html':'Code Lab'})[slug]||'首页';
  }
  function parent(el,fallback){
    if(!el)return;

@@ -64,3 +64,20 @@
 .account-panel label,.account-panel input{display:block;width:100%;margin:12px 0}
 .account-panel input{background:#10101c;border:1px solid #9086af66;border-radius:8px;color:white;font-size:16px;padding:10px}
 @media(max-width:520px){.alpha-login{padding:8px 5px;font-size:12px}.alpha-nav .alpha-links a{padding-inline:5px}}
+
+.account-panel {max-height:90dvh;overflow:auto;box-sizing:border-box;color-scheme:dark;line-height:1.5}
+.account-panel [hidden],.guest-password-reminder[hidden]{display:none!important}
+.account-panel h2{margin:4px 0 18px;font-size:21px}
+.account-panel .auth-modes{display:grid;grid-template-columns:1fr 1fr 2fr;border-radius:11px;background:#141523;padding:3px;gap:2px}
+.account-panel .auth-modes button{padding:10px 0;min-width:0;border:1px solid transparent;font-size:13px;font-weight:600;background:transparent;color:#c9c4db}
+.account-panel .auth-modes [aria-pressed=true]{background:#48405d;color:white;border-color:#bda7f53b}
+.account-panel button:disabled{opacity:.5}
+.account-panel input{box-sizing:border-box;margin-block:6px 10px}
+.account-panel label{font-size:14px;color:#e0d9ec}
+.account-panel #auth-help{display:block;font-size:13px;color:#c8bfdc;line-height:1.7}
+.account-panel .auth-go{margin-top:9px;width:100%;min-height:44px;font-size:15px;background:#51436c}
+.account-panel .auth-result{font-size:13px;margin:12px 0 0;color:#ffd3ab}
+.account-panel .auth-result:empty{display:none}
+.guest-password-reminder{display:block;color:#ffe9c9;font-size:13px;line-height:1.6;margin-top:8px;text-decoration:underline;text-underline-offset:4px}
+#gate .auth-register{display:flex;justify-content:center;gap:22px;font-size:13px;margin-top:8px}
+#gate .auth-register a{color:#d8c6fa;min-height:32px;line-height:32px}

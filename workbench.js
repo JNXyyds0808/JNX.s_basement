@@ -169,12 +169,17 @@ function setPins(next, message, status = pinStatus) {
 function moduleRow(module) {
   const item = element('li', `directory-item ${module.tone}`);
   const open = moduleButton(module, 'directory-open');
-  const copy = element('span', 'directory-copy');
-  copy.append(element('span', 'directory-name', module.title), element('span', 'directory-description', module.description));
-  const glyph = element('span', 'directory-glyph');
-  const symbols = { community: 'forum', archive: 'book', profile: 'user', members: 'people', activity: 'clock' };
-  setIcon(glyph, symbols[module.id] ?? module.icon);
-  open.append(glyph, copy);
+  if (onCategoryPage && module.art) {
+    open.classList.add('module-card');
+    renderTheme(open, module);
+  } else {
+    const copy = element('span', 'directory-copy');
+    copy.append(element('span', 'directory-name', module.title), element('span', 'directory-description', module.description));
+    const glyph = element('span', 'directory-glyph');
+    const symbols = { community: 'forum', archive: 'book', profile: 'user', members: 'people', activity: 'clock' };
+    setIcon(glyph, symbols[module.id] ?? module.icon);
+    open.append(glyph, copy);
+  }
   const pin = element('button', 'icon-button pin-button');
   pin.type = 'button';
   pin.dataset.pin = module.id;
@@ -373,6 +378,7 @@ dialog.addEventListener('close', () => {
 function setEditing(enabled) {
   editing = Boolean(enabled && editorUser && editorUser === Jnx.account().userId);
   document.body.classList.toggle('editing-pins', editing);
+  shortcuts?.close();
   toolbar.hidden = editButton.hidden = !editorUser;
   editButton.setAttribute('aria-pressed', String(editing));
   editButton.lastElementChild.textContent = editing ? '完成' : '编辑置顶';
@@ -388,6 +394,146 @@ document.addEventListener('keydown', event => {
   setEditing(false);
   editButton.focus({ preventScroll: true });
 });
+
+// Keep the gift in an unobstructed part of the viewport. Save a relative height
+// so the same position works after rotation, window resizing and toolbar changes.
+function setupShortcuts() {
+  const area = document.querySelector('#shortcut-area');
+  const dock = document.querySelector('#shortcut-dock');
+  const toggle = document.querySelector('#shortcut-toggle');
+  const links = document.querySelector('#shortcut-links');
+  const mail = document.querySelector('#inbox-shortcut');
+  const badge = mail.querySelector('.mail-badge');
+  const dot = toggle.querySelector('.shortcut-dot');
+  let side = 'right';
+  let ratio = 1;
+  let drag = null;
+  let moved = false;
+  const limits = () => ({
+    x: Math.max(0, area.clientWidth - dock.offsetWidth),
+    y: Math.max(0, area.clientHeight - dock.offsetHeight)
+  });
+  const clamp = (n, max) => Math.max(0, Math.min(max, n));
+  const key = () => 'jnx:shortcut-position:' + editorUser;
+
+  function place(x, y) {
+    dock.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+  }
+  function snap(save = false) {
+    if (area.hidden || editing || drag) return;
+    const max = limits();
+    dock.dataset.side = side;
+    place(side === 'left' ? 0 : max.x, ratio * max.y);
+    if (save && editorUser) {
+      try { localStorage.setItem(key(), JSON.stringify({side, ratio})); } catch {}
+    }
+  }
+  function toggleLabel() {
+    const label = links.hidden ? '展开' : '收起';
+    toggle.firstElementChild.textContent = label;
+    toggle.setAttribute('aria-label', label + '快捷入口' + (links.hidden && !badge.hidden ? '，有未读邮件' : ''));
+    dot.hidden = !links.hidden || badge.hidden;
+  }
+  function refreshMail() {
+    const count = editorUser ? Number(window.JnxMail?.unread(editorUser)) || 0 : 0;
+    badge.hidden = count < 1;
+    badge.textContent = count > 99 ? '99+' : String(count);
+    mail.setAttribute('aria-label', count ? `系统邮箱，${count} 封未读` : '系统邮箱');
+    toggleLabel();
+  }
+  function expand(show) {
+    links.hidden = !show;
+    toggle.setAttribute('aria-expanded', String(show));
+    toggleLabel();
+  }
+  toggle.onclick = () => expand(links.hidden);
+  document.addEventListener('pointerdown', event => {
+    if (!links.hidden && !dock.contains(event.target)) expand(false);
+  });
+  dock.addEventListener('focusout', event => {
+    if (event.relatedTarget && !dock.contains(event.relatedTarget)) expand(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !links.hidden) {
+      expand(false);
+      toggle.focus({preventScroll:true});
+    }
+  });
+  gift.addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key) || drag) return;
+    event.preventDefault();
+    if (event.key === 'ArrowLeft') side = 'left';
+    else if (event.key === 'ArrowRight') side = 'right';
+    else ratio = clamp(ratio + (event.key === 'ArrowUp' ? -.1 : .1), 1);
+    snap(true);
+  });
+
+  gift.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || drag) return;
+    const rect = dock.getBoundingClientRect();
+    moved = false;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+      offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top };
+    gift.setPointerCapture(event.pointerId);
+  });
+  function follow(event) {
+    if (event.pointerId !== drag?.id) return;
+    if (!moved) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 7) return;
+      moved = true;
+      expand(false);
+      dock.classList.add('dragging');
+    }
+    const bounds = area.getBoundingClientRect();
+    const max = limits();
+    drag.left = clamp(event.clientX - drag.offsetX - bounds.left, max.x);
+    drag.top = clamp(event.clientY - drag.offsetY - bounds.top, max.y);
+    place(drag.left, drag.top);
+  }
+  function end(event) {
+    if (event.pointerId !== drag?.id) return;
+    const released = event.type === 'pointerup';
+    if (released) follow(event);
+    if (moved && released) {
+      const max = limits();
+      side = drag.left < max.x / 2 ? 'left' : 'right';
+      if (max.y) ratio = drag.top / max.y;
+    }
+    drag = null;
+    dock.classList.remove('dragging');
+    snap(moved && released);
+  }
+  gift.addEventListener('pointermove', follow);
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) gift.addEventListener(type, end);
+  gift.addEventListener('click', event => {
+    // A touch tap or a keyboard activation should still follow the real link.
+    if (moved && event.detail !== 0) event.preventDefault();
+  });
+  new ResizeObserver(() => snap()).observe(area);
+  document.addEventListener('jnx:mail', refreshMail);
+  return {
+    close: () => { expand(false); snap(); },
+    refreshMail,
+    reset(user) {
+      drag = null;
+      moved = false;
+      dock.classList.remove('dragging');
+      expand(false);
+      area.hidden = !user;
+      refreshMail();
+      if (!user) return;
+      side = 'right';
+      ratio = 1;
+      try {
+        const saved = JSON.parse(localStorage.getItem(key()));
+        if (saved?.side === 'left') side = 'left';
+        if (Number.isFinite(saved?.ratio)) ratio = clamp(saved.ratio, 1);
+      } catch {}
+      snap();
+    }
+  };
+}
+const shortcuts = gift && setupShortcuts();
 
 function paintGift(unclaimed) {
   const badge = gift.querySelector('.reward-badge');
@@ -421,7 +567,7 @@ function syncWorkspace() {
     setEditing(false);
     if (gift) {
       ++rewardRevision;
-      gift.hidden = !user;
+      shortcuts.reset(user);
       paintGift(0);
       refreshGift();
     }
@@ -438,6 +584,7 @@ window.addEventListener('pageshow', event => {
   if (!event.persisted) return;
   setEditing(false);
   syncWorkspace();
+  shortcuts?.refreshMail();
   refreshGift();
 });
 if (!onCategoryPage && location.hash.startsWith('#group-')) {

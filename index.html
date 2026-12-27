@@ -5,20 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101320">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="JNX 2.0 · Alpha 0.5.1 · 个人数字基地">
-  <title>JNX · Alpha 0.5.1</title>
+  <meta name="description" content="JNX 2.0 · Alpha 0.5.2 · 个人数字基地">
+  <title>JNX · Alpha 0.5.2</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="shared/nav.css?v=e6f201ecb292">
-  <script defer src="shared/platform.js?v=38dc495ba0a8"></script>
+  <link rel="stylesheet" href="shared/nav.css?v=d9221bc98512">
+  <script defer src="shared/platform.js?v=bcf610276492"></script>
   <script defer src="routes.js?v=cedf7719b656"></script>
-  <script defer src="shared/navigation.js?v=82e248d58eb3"></script>
+  <script defer src="shared/navigation.js?v=80e9c6721b9e"></script>
   <link rel="stylesheet" href="styles.css?v=11ef03201724">
-  <link rel="stylesheet" href="module-themes.css?v=067385e48fea">
+  <link rel="stylesheet" href="module-themes.css?v=3aa45448a7cf">
   <script defer src="modules.js?v=68a296da7595"></script>
   <script defer src="shared/icons.js?v=cfb44c701e5f"></script>
   <script defer src="weather.js?v=908f78ef082a"></script>
   <script defer src="environment.js?v=25ef00aa9acf"></script>
-  <script defer src="workbench.js?v=1934f45e7d20"></script>
+  <script defer src="shared/mail.js?v=c4bb5ed2696a"></script>
+  <script defer src="workbench.js?v=cb4aacaee222"></script>
   <script defer src="shared/management.js?v=628bbf96ef2b"></script>
 </head>
 <body>
@@ -120,22 +121,44 @@
       <a class="activity" href="hub/#updates" data-journey>
         <span class="activity-label"><span class="activity-dot"></span> 最近更新</span>
         <span class="activity-divider" aria-hidden="true"></span>
-        <span class="activity-text">动态中心、积分任务和置顶编辑</span>
-        <span class="activity-version">Alpha 0.5.1</span>
+        <span class="activity-text">系统邮箱、悬浮快捷入口与分类插画</span>
+        <span class="activity-version">Alpha 0.5.2</span>
         <span class="icon activity-arrow" aria-hidden="true">arrow_forward</span>
       </a>
     </section>
   </main>
 
   <footer class="footer frame">
-    <span><strong>JNX.</strong> <span class="footer-divider"></span> Alpha 0.5.1</span>
+    <span><strong>JNX.</strong> <span class="footer-divider"></span> Alpha 0.5.2</span>
     <a href="hub/" data-journey>创作空间</a> <a href="legacy.html" data-journey>旧版基地</a> <a href="CHANGELOG.md">更新日志</a>
   </footer>
 
-  <a class="reward-shortcut" id="reward-shortcut" href="points/" data-journey title="积分中心" aria-label="积分中心" hidden>
-    <img src="assets/pins/gift.svg" width="48" height="48" alt="">
-    <span class="reward-badge" aria-hidden="true" hidden></span>
-  </a>
+  <aside id="shortcut-area" aria-label="快捷入口" hidden>
+    <div id="shortcut-dock" data-side="right">
+      <a class="reward-shortcut" id="reward-shortcut" href="points/" data-journey draggable="false"
+         title="积分中心" aria-label="积分中心" aria-describedby="shortcut-guide">
+        <img src="assets/pins/gift.svg" width="48" height="48" draggable="false" alt="">
+        <span class="reward-badge" aria-hidden="true" hidden></span>
+      </a>
+      <span class="visually-hidden" id="shortcut-guide">拖动宝箱可移动位置，也可用方向键移动。打开下方快捷入口可查看活动和邮件。</span>
+      <button id="shortcut-toggle" type="button" aria-expanded="false" aria-controls="shortcut-links" aria-label="展开快捷入口">
+        <span>展开</span>
+        <svg width="10" height="12" viewBox="0 0 10 12" fill="none" aria-hidden="true"><path d="m7 2-4 4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <i class="shortcut-dot" hidden aria-hidden="true"></i>
+      </button>
+      <div id="shortcut-links" hidden>
+        <a class="shortcut-link" href="events/" data-journey>
+          <img src="assets/pins/events.svg" width="42" height="42" alt="">
+          <span>活动中心</span>
+        </a>
+        <a class="shortcut-link" id="inbox-shortcut" href="inbox/" data-journey>
+          <img src="assets/pins/inbox.svg" width="42" height="42" alt="">
+          <span>系统邮箱</span>
+          <i class="mail-badge" hidden aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
 
   <dialog class="module-dialog" id="module-dialog" aria-labelledby="dialog-title">
     <div class="dialog-header">

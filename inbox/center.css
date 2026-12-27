@@ -1,0 +1,55 @@
+@font-face{font-family:Manrope;src:url(../assets/manrope.woff2) format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(../assets/space-grotesk.woff2) format('woff2');font-weight:500 700;font-display:swap}
+:root{color-scheme:dark;--accent:#a6e6dc;--seam:#bdd1f222;--quiet:#beccdc;--display:"Space Grotesk",system-ui,sans-serif;background:#101725;color:#f2f6ff;font:16px/1.6 Manrope,system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:max(env(safe-area-inset-top),16px) 0 max(env(safe-area-inset-bottom),56px);overflow-wrap:anywhere}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(150deg,#09152a91,#141c2b22 60%),linear-gradient(0deg,#0d1221f1,#13213522 73%),url(../assets/alpine-base.webp) center/cover}
+.events{--accent:#ecd5a5}
+.alpha-nav{width:min(1120px,92%);margin:auto}
+a{color:inherit;text-decoration:none}
+button,summary,a{touch-action:manipulation}
+button,summary{cursor:pointer}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main{width:min(790px,92%);margin:clamp(24px,5vh,58px) auto 0}
+.return{display:inline-block;padding:9px 0;color:#e2e7f6;font-size:14px;text-shadow:0 1px 5px #081321}
+.return:hover{color:var(--accent)}
+.heading{margin:clamp(24px,4.8vh,54px) 0 clamp(24px,5.5vh,56px);text-shadow:0 4px 22px #0614266e}
+.kicker{font:600 12px/1.45 var(--display);color:#dae6f6;letter-spacing:.14em}
+.kicker:before{display:inline-block;content:"";margin:0 10px 1px 0;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.2;margin:8px 0 0;letter-spacing:-.04em}
+h1 span{color:var(--accent)}
+.panel{--pad:clamp(16px,4.4vw,36px);border-radius:18px;border:1px solid #d9eaff38;background:linear-gradient(130deg,#1e293fe0,#141c2eee 80%);box-shadow:0 20px 65px #050f203b;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.empty,#mail-gate{padding:clamp(56px,13vh,130px) var(--pad);text-align:center;color:var(--quiet)}
+.empty svg{display:block;color:var(--accent);margin:auto}
+.empty p{margin:14px 0 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px var(--pad);font-size:14px;color:var(--quiet)}
+.bar p{margin:0}
+.bar button{border:0;background:none;color:var(--accent);min-height:40px;padding:0;white-space:nowrap}
+.bar button:disabled{cursor:default;color:var(--quiet);opacity:.62}
+.letter{border-top:1px solid var(--seam);scroll-margin-top:94px}
+.letter[open]{background:#0a112052}
+.letter:last-child{border-radius:0 0 17px 17px}
+summary{display:flex;align-items:center;gap:15px;justify-content:space-between;list-style:none;padding:22px var(--pad);outline-offset:-4px}
+summary::-webkit-details-marker{display:none}
+summary:hover strong,.letter[open] strong{color:#d7fffa}
+.label{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;color:var(--quiet);font:500 13px/1.6 var(--display);font-variant-numeric:tabular-nums}
+.number{color:var(--accent);font-weight:600;letter-spacing:.025em}
+.unread{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#ffccbb}
+.unread:before{content:"";width:6px;height:6px;border-radius:50%;background:#ff9b8a}
+summary strong{display:block;margin-top:6px;font-size:clamp(17px,2.4vw,21px);line-height:1.5;letter-spacing:-.01em}
+.chevron{width:10px;height:10px;flex:none;border-right:1.5px solid #bfcde2;border-bottom:1.5px solid #bfcde2;transform:rotate(45deg);margin:0 4px 5px}
+.letter[open] .chevron{transform:rotate(225deg);margin:5px 4px 0}
+.copy{padding:0 var(--pad);color:#d1dbe8;font-size:15px;line-height:1.85}
+.copy p{margin:0 0 12px}
+.copy b{color:#f4f7ff;margin-right:10px}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:6px var(--pad) 24px}
+.actions a{display:inline-block;padding:9px 14px;border-radius:9px;border:1px solid #a6dacf38;background:#a6dacf0c;color:var(--accent);font-weight:600;font-size:14px}
+.actions a:hover{background:#a6dacf19}
+@media(max-width:540px){
+  summary{padding-block:17px}
+  .bar{font-size:13px}
+  .label{column-gap:10px}
+  .actions{gap:8px}
+}

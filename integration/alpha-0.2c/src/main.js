@@ -110,7 +110,13 @@ function renderProfile(state) {
 const heartbeat=trackActivity(client);
 function render(state) {
   if(JNX_RELEASED) heartbeat(state);
+  const changingUser=session.userId!==state.userId;
   session = state;
+  if (changingUser && element('set-password')){
+    element('set-password').reset();
+    element('password-feedback').textContent='';
+    element('password-settings').open=false;
+  }
   const ready = state.status === 'ready';
   const showHome = page === 'home' && (ready || JNX_RELEASED);
   if (JNX_RELEASED && page === 'home') {
@@ -149,6 +155,13 @@ function render(state) {
     element('settings-name').textContent = state.profile?.display_name || '我的主页';
     element('missing-profile').hidden = Boolean(state.profile);
     element('profile-forms').hidden = !state.profile;
+    if (element('set-password')) {
+      element('password-username').value=state.profile?.username || '';
+      element('password-hint').textContent=state.needsPassword
+        ?'这是临时账号。设置密码后，可用当前用户名在其他设备登录，资料和记录会保留。'
+        :'可用当前用户名和新密码重新登录。修改密码可能会使其他设备需要重新登录。';
+      if(state.needsPassword)element('password-settings').open=true;
+    }
     const formKey = JSON.stringify([state.userId, state.profile?.display_name, state.profile?.bio]);
     if (displayedForm !== formKey) {
       element('edit-name').value = state.profile?.display_name ?? '';
@@ -280,6 +293,10 @@ function showCategory() {
     else link.removeAttribute('aria-current');
   }
   if (active === 'pins' && session.status === 'ready') renderPins();
+  if(hash==='password-settings' && page==='settings' && session.status==='ready' && element(hash)){
+    element(hash).open=true;
+    requestAnimationFrame(()=>element(hash).scrollIntoView({block:'start'}));
+  }
 }
 window.addEventListener('hashchange', () => { feedback.textContent = ''; showCategory(); });
 window.addEventListener('storage', (event) => {
@@ -288,6 +305,27 @@ window.addEventListener('storage', (event) => {
 });
 
 const store = createSessionStore(client, render);
+element('set-password')?.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const old=session.userId;
+  if (!old || session.status!=='ready')return;
+  const form=e.currentTarget;
+  const button=form.querySelector('button');
+  const note=element('password-feedback');
+  if(button.disabled)return;
+  if(element('new-password').value!==element('confirm-new-password').value){
+    note.textContent='两次输入的密码不一致。';return;
+  }
+  button.disabled=true;
+  note.textContent='正在保存…';
+  try{
+    const error=await store.setPassword(element('new-password').value);
+    if(old===session.userId)note.textContent=error||'密码已保存。下次可用用户名和新密码登录。';
+  } finally {
+    button.disabled=false;
+    form.reset();
+  }
+});
 render(session);
 applyAppearance();
 

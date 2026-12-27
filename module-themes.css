@@ -461,16 +461,65 @@ body[data-scene="night"] .art-module { --art-brightness: .85; }
   .editing-pins .catalog .directory-open { padding-left: 6px; gap: 5px; }
 }
 
-/* Rewards remain a normal directory item as well as a member shortcut. */
-.reward-shortcut {
+/* The full directory uses the same illustrations as pinned cards. The
+   optional pin control has its own space, never on top of a link or artwork. */
+.category-page #catalog-content .directory-grid { gap: clamp(10px, 1.5vw, 18px); }
+.category-page .directory-item {
+  background: none;
+  padding: 0;
+  gap: 9px;
+  border: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.category-page .directory-open.art-module {
+  min-height: clamp(124px, 14vw, 162px);
+  align-items: start;
+  justify-content: center;
+  padding: 16px clamp(18px, 2vw, 26px);
+}
+.category-page .art-module .module-name { font-size: clamp(19px, 2.25vw, 25px); }
+.category-page .art-module .module-description { font-size: clamp(12px, 1.4vw, 14px); }
+.category-page .art-module__action { font-size: 12px; }
+.category-page .illustrated-pin .art-module__art { inset-block: 0; }
+@media (max-width: 365px) {
+  .category-page .directory-open.art-module { padding-inline: 13px; }
+  .category-page .art-module .module-name { font-size: 17px; }
+  .category-page .art-module .module-description { font-size: 11px; }
+}
+
+/* The dock can move without covering the fixed navigation or the home indicator. */
+#shortcut-area {
+  --shortcut-size: 60px;
   position: fixed;
   z-index: 9;
-  right: max(14px, env(safe-area-inset-right), 1.6vw);
-  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 5px);
+  inset: calc(max(10px, env(safe-area-inset-top)) + 70px)
+    max(12px, env(safe-area-inset-right), 1.6vw)
+    max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left), 1.6vw);
+  pointer-events: none;
+}
+#shortcut-dock {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--shortcut-size);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.reward-shortcut {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 60px;
-  height: 60px;
+  width: var(--shortcut-size);
+  height: var(--shortcut-size);
+  touch-action: none;
+  cursor: grab;
+  -webkit-touch-callout: none;
   border-radius: 50%;
   border: 1px solid #e4c3986e;
   background: radial-gradient(ellipse at 44% 22%, #dca27540, transparent 69%), rgb(var(--surface) / .86);
@@ -479,8 +528,10 @@ body[data-scene="night"] .art-module { --art-brightness: .85; }
   box-shadow: inset 0 -4px 16px #945c352a, inset 0 1px #ffe7bc24, 0 7px 20px #09051282;
 }
 .reward-shortcut:is(:focus-visible, :hover) { border-color: #f0cd93; }
-.reward-shortcut img { display: block; object-fit: contain; width: 84%; height: 84%; }
-.reward-badge {
+.reward-shortcut img { pointer-events: none; display: block; object-fit: contain; width: 84%; height: 84%; }
+.reward-badge, .mail-badge, .shortcut-dot {
+  pointer-events: none;
+  font-style: normal;
   position: absolute;
   inset: -2px -2px auto auto;
   min-width: 19px;
@@ -495,9 +546,78 @@ body[data-scene="night"] .art-module { --art-brightness: .85; }
   background: #be3444;
   box-shadow: 0 2px 8px #66142d6e;
 }
-.editing-pins .reward-shortcut { display: none; }
-.footer { padding-bottom: calc(84px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
+#shortcut-dock.dragging .reward-shortcut { cursor: grabbing; }
+#shortcut-dock.dragging { opacity: .89; }
+#shortcut-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0;
+  color: #f2e3cf;
+  border: 1px solid #ffe1af38;
+  background: rgb(var(--surface) / .88);
+  border-radius: 16px;
+  font-size: 12px;
+  letter-spacing: .04em;
+  font-weight: 700;
+  box-shadow: 0 4px 12px #08091955;
+}
+#shortcut-toggle:hover, #shortcut-toggle[aria-expanded="true"] {
+  color: #fff5e6;
+  border-color: #f0cd9380;
+}
+[data-side="left"] #shortcut-toggle svg,
+[data-side="right"] #shortcut-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+[data-side="left"] #shortcut-toggle[aria-expanded="true"] svg { transform: none; }
+.shortcut-dot {
+  width: 10px;
+  height: 10px;
+  min-width: 0;
+  padding: 0;
+}
+#shortcut-links {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 19px;
+  box-shadow: inset 0 1px #e3d6ef12, 0 10px 35px #09081980;
+  border: 1px solid #d7cbf141;
+  background: linear-gradient(130deg,#e5b4920d, #9b92c51f), rgb(var(--surface) / .9);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+[data-side="left"] #shortcut-links { right: auto; left: calc(100% + 8px); }
+.shortcut-link {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 8px 7px;
+  border-radius: 13px;
+  color: #f7ebde;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.shortcut-link:last-child { color: #e7e3ff; }
+.shortcut-link:is(:hover,:focus-visible) { background: #ffffff10; }
+.mail-badge { inset: 1px 2px auto auto; }
+@media (prefers-reduced-motion: no-preference) {
+  #shortcut-dock:not(.dragging) { transition: transform .21s cubic-bezier(.16,.73,.32,1); }
+  #shortcut-links { animation: shortcut-reveal .17s ease-out; }
+  @keyframes shortcut-reveal { from { opacity: 0; scale: .94; } }
+}
+.editing-pins #shortcut-area { display: none; }
+.footer { padding-bottom: calc(125px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
 @media (max-width: 640px) {
-  .reward-shortcut { width: 51px; height: 51px; }
+  #shortcut-area { --shortcut-size: 52px; }
   .footer { gap: 8px; }
 }

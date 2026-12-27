@@ -44,6 +44,13 @@
 .mo-actions button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding-inline:5px;font-size:14px;color:#c0cbde}
 .mo-actions .mo-like[aria-pressed=true]{color:#ffb8c1}
 .mo-like[aria-pressed=true] svg{fill:currentColor}
+.mo-likers{display:flex;align-items:baseline;gap:9px;margin-top:5px;padding:7px 11px;border-radius:11px;background:#c9dbfa08;color:var(--mo-muted)}
+.mo-stream .mo-likers svg{align-self:flex-start;width:14px;height:14px;margin-top:8px;color:#ecb5c3;fill:currentColor;stroke:none}
+.mo-liker-names{display:flex;flex-wrap:wrap;flex:1;min-width:0;column-gap:10px}
+.mo-liker{display:inline-flex;align-items:center;max-width:100%;min-height:30px;overflow-wrap:anywhere}
+.mo-liker strong{font-weight:550;font-size:13px}
+.mo-liker-names a{color:#d4def0}
+.mo-stream .mo-liker-toggle{flex:none;font-size:13px;color:var(--mo-light);min-height:30px;padding:0 3px}
 .mo-comment[aria-expanded=true]{color:var(--mo-light)}
 .mo-post .mo-note:not(:empty),.mo-alias .mo-note:not(span):not(:empty){margin:7px 0}
 .mo-thread{margin-top:10px;padding-top:14px;border-top:1px solid var(--mo-edge)}

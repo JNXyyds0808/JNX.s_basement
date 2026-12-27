@@ -1,6 +1,6 @@
 # JNX.s_basement
 
-JNX 2.0 Alpha 0.5.1 · [正式网站](https://jnxyyds0808.github.io/JNX.s_basement/) · [网站更新日志](CHANGELOG.md) · [构建与回退](integration/alpha-0.5.1/README.md)
+JNX 2.0 Alpha 0.5.2 · [正式网站](https://jnxyyds0808.github.io/JNX.s_basement/) · [网站更新日志](CHANGELOG.md) · [构建与回退](integration/alpha-0.5.2/README.md)
 
 首页由 `index.html`、`modules.js` 和 `workbench.js` 组成。`points/` 负责活跃度、奖励和商店，`moments/` 负责动态、评论和私人备注。`shared/journey.js` 维护站内来源，`integration/alpha-0.2c/src/` 提供会话、资料和聊天源码。`hub/` 由 `integration/alpha-0.5/ui/` 构建。部署时使用仓库内已生成的静态文件。
 

@@ -1,0 +1,79 @@
+/* One public release note per version. Prepend each new release here on the release date.
+ * Only static product information belongs here. Read receipts stay in this browser. */
+(()=>{
+  'use strict';
+  const releases=[
+    {
+      version:'0.5.2',date:'2026-12-27',title:'会移动的宝箱与站内来信',
+      sections:[
+        ['首页','拖动宝箱松手，它会贴到最近的屏幕边缘。点宝箱查看积分，点下方的展开按钮打开系统邮箱或活动中心。活动中心暂时没有活动。'],
+        ['模块目录','在分类旁点「展开更多」，就能看到每个模块的主题插画。想把它放在首页，先点置顶区下方的「编辑」。'],
+        ['动态','点赞名单优先显示你为成员设置的备注。备注只对你可见。服务器尚未提供名单时，动态仍显示点赞数。'],
+        ['游客注册','新用户只需填写用户名即可注册并登录。请在「设置」里设好密码后再退出或换设备。未设密码时，登录状态一旦丢失，就无法用空密码重新登录。'],
+        ['系统邮箱','今后每次网站更新都会在这里留下一封带日期的来信。已读状态按账号保存在当前浏览器。']
+      ],
+      links:[['查看动态','moments/'],['账号设置','settings/#account']]
+    },
+    {
+      version:'0.5.1',date:'2026-12-27',title:'动态、私人备注与活跃宝箱',archive:true,
+      sections:[
+        ['动态中心','每人每天最多发两条图文动态，每条可配 1 至 9 张图片。点进成员主页可以查看他的动态，也可以设置私人备注。聊天提及仍使用原用户名。'],
+        ['积分中心','累计在线 15 分钟、发送 3 条消息和发布 1 条动态均可获得活跃度。达到 9 和 17 点可开日宝箱，周累计达到 117 点可领周礼包。过期前未领的达标奖励会自动补发。'],
+        ['Code Lab','优先使用免费额度。额外次数需自行确认兑换，消耗的是旧积分。']
+      ],
+      links:[['查看任务','points/'],['成员目录','members.html']]
+    },
+    {
+      version:'0.5',date:'2026-12-26',title:'创作空间、贡献与 Java 练习',archive:true,
+      sections:[
+        ['创作空间','可在漫画阅读和 Java 练习中保存个人手记。站主从首页进入管理模式，平时和其他成员一样浏览。'],
+        ['贡献中心','提交反馈或参加双人接力，经复核采纳后获得贡献积分。旧积分、游戏分与贡献积分分别记录。'],
+        ['学习','在 AI 互动中打开 Java 单步练习，观察变量变化、定位错误。练习只支持部分 Java 语法，不额外消耗 AI 额度。']
+      ],
+      links:[['创作空间','hub/'],['参与贡献','hub/#contribute'],['Java 练习','hub/#lab']]
+    },
+    {
+      version:'0.3.1',date:'2026-12-25',title:'双作者档案与成员目录',archive:true,
+      sections:[
+        ['写作档案','按作者选择作品分类，再进入相应的阅读页面。旧文章和阅读入口继续保留。'],
+        ['成员目录','输入成员名称查找对方，打开个人主页后可发起私聊。最近活动时间仅供参考，不能据此确认对方此刻在线。']
+      ],
+      links:[['写作档案','archive.html'],['成员目录','members.html']]
+    },
+    {
+      version:'0.2',date:'2026-12-24',title:'欢迎回到 JNX 2.0',archive:true,
+      sections:[
+        ['个人空间','新版首页沿用原有账号。在「设置」里可以更换头像、编辑个人资料、切换场景或调整置顶顺序。'],
+        ['聊天','打开群聊可看到最新消息，向上翻阅可以加载历史。私聊和之前的 Code Lab 分享仍可查看。']
+      ],
+      links:[['外观设置','settings/#appearance'],['进入聊天','chat/']]
+    }
+  ];
+  const prefix='jnx-mail:read:v1:';
+  // One flag per release avoids one tab overwriting an independent read in another.
+  const memory=new Set();
+  const key=(userId,version)=>prefix+userId+':'+version;
+  const notify=()=>document.dispatchEvent(new Event('jnx:mail'));
+  function isUnread(userId,letter){
+    if(!userId||letter.archive)return false;
+    const flag=key(userId,letter.version);
+    if(memory.has(flag))return false;
+    try{return localStorage.getItem(flag)!=='1'}catch{return true}
+  }
+  const unread=userId=>releases.filter(letter=>isUnread(userId,letter)).length;
+  function markRead(userId,version){
+    const session=window.Jnx?.account();
+    if(session?.status!=='ready'||!userId||userId!==session.userId)return;
+    let changed=false;
+    for(const letter of releases){
+      if((version&&letter.version!==version)||!isUnread(userId,letter))continue;
+      const flag=key(userId,letter.version);
+      try{localStorage.setItem(flag,'1')}catch{memory.add(flag)}
+      changed=true;
+    }
+    if(changed)notify();
+  }
+  window.JnxMail=Object.freeze({releases,isUnread,unread,markRead});
+  addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix))notify()});
+  addEventListener('pageshow',notify);
+})();

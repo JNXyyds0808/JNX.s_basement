@@ -58,6 +58,7 @@ function updates(limit){
     if(comic)for(const c of b.chapters)lines.push({kind:'新章节',title:b.title+' · '+c.title,at:c.published,url:'#read/'+b.id+'/'+c.id});
     else lines.push({kind:kindName(b.kind),title:b.title,at:b.published,url:destination(b)});
   }
+  lines.push({kind:'网站更新',title:'Alpha 0.5.2 · 首页宝箱、系统邮箱与游客注册',at:'2026-12-27T02:28:00Z',url:'../inbox/'});
   lines.push({kind:'网站更新',title:'Alpha 0.5.1 · 动态、私人备注与活跃宝箱',at:'2026-12-27T01:20:00Z',url:'../moments/'});
   lines.push({kind:'网站更新',title:'Alpha 0.5 · 创作、贡献与练习联动',at:'2026-12-26T12:00:00Z',url:'#lab'});
   lines.push({kind:'网站更新',title:'Alpha 0.3.1 · 双作者档案与成员目录',at:'2026-12-25T12:00:00Z',url:Backend.archive});

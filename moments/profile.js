@@ -153,10 +153,19 @@ window.JnxMoments=(()=>{
       mounts.delete(container);photos?.destroy();root.remove();
     }
     mounts.set(container,destroy);
+    function memberLink(id,style){
+      const link=el('a',style);
+      link.href=Jnx.journey.link('profile/?member='+encodeURIComponent(id));
+      return link;
+    }
+    function displayLabel(id){
+      const label=el('strong','',names[id]||byId(id).name);
+      label.dataset.author=id;
+      return label;
+    }
     function author(id,avatar){
       const p=byId(id);
-      const link=el('a','mo-by');
-      link.href=Jnx.journey.link('profile/?member='+encodeURIComponent(id));
+      const link=memberLink(id,'mo-by');
       if(avatar){
         const mark=el('span','mo-avatar',p.mark||[...p.name][0]);
         mark.setAttribute('aria-hidden','true');
@@ -166,10 +175,8 @@ window.JnxMoments=(()=>{
         }
         link.append(mark);
       }
-      const label=el('strong');label.dataset.author=id;
-      label.textContent=names[id]||p.name;
       const original=el('span','mo-original',p.name);original.hidden=!names[id];
-      link.append(label,original);
+      link.append(displayLabel(id),original);
       return link;
     }
     function aliasEditor(){
@@ -199,7 +206,8 @@ window.JnxMoments=(()=>{
           for(const strong of root.querySelectorAll('[data-author]')){
             if(strong.dataset.author!==member)continue;
             strong.textContent=name||byId(member).name;
-            strong.nextElementSibling.hidden=!name;
+            const original=strong.nextElementSibling;
+            if(original?.classList.contains('mo-original'))original.hidden=!name;
           }
           state.textContent=name?'备注已保存':'备注已清除';
           window.dispatchEvent(new CustomEvent('jnx:alias',{detail:{member,name}}));
@@ -216,12 +224,38 @@ window.JnxMoments=(()=>{
       if(item.images.length)card.append(photos.images(item.images));
       const actions=el('div','mo-actions');
       const status=note('');
+      // Older feeds only include a count. Never infer identities from the count.
+      const voters=Array.isArray(item.liker_ids)?new Set(item.liker_ids):null;
+      const likers=el('div','mo-likers'),list=el('div','mo-liker-names');
+      likers.setAttribute('role','group');
+      likers.setAttribute('aria-label','点赞成员');
+      const limit=4;
+      let expanded=false;
+      const toggle=button('mo-liker-toggle',null,()=>{
+        expanded=!expanded;
+        paintNames();
+      });
+      likers.append(icon('like'),list,toggle);
+      function paintNames(){
+        likers.hidden=!voters?.size;
+        if(likers.hidden){list.replaceChildren();return}
+        const ids=voters.has(actor)?[actor,...[...voters].filter(id=>id!==actor)]:[...voters];
+        list.replaceChildren(...ids.slice(0,expanded?ids.length:limit).map(id=>{
+          const node=people.has(id)?memberLink(id,'mo-liker'):el('span','mo-liker');
+          node.append(displayLabel(id));
+          return node;
+        }));
+        toggle.hidden=ids.length<=limit;
+        toggle.setAttribute('aria-expanded',String(expanded));
+        toggle.textContent=toggle.hidden?'':expanded?'收起':'另 '+(ids.length-limit)+' 人';
+      }
       const like=button('mo-like',null,async()=>{
         const liked=!item.liked;
         like.disabled=true;status.textContent='';
         try{
           await Jnx.six.call('like',{id:item.id,liked});
           if(!active())return;
+          if(liked)voters?.add(actor);else voters?.delete(actor);
           item.likes=Math.max(0,item.likes+(liked?1:-1));item.liked=liked;paintLike();
         }catch{status.textContent='点赞未完成，请重试。'}
         finally{like.disabled=false}
@@ -230,6 +264,7 @@ window.JnxMoments=(()=>{
         like.replaceChildren(icon('like'),document.createTextNode(item.likes||'赞'));
         like.setAttribute('aria-label',(item.liked?'取消点赞':'点赞')+'，已有 '+item.likes+' 个赞');
         like.setAttribute('aria-pressed',String(item.liked));
+        paintNames();
       }
       paintLike();
       const thread=el('section','mo-thread');thread.hidden=true;
@@ -273,7 +308,7 @@ window.JnxMoments=(()=>{
         finally{input.disabled=submit.disabled=false}
       };
       actions.append(like,comment);thread.append(replies,editor);
-      card.append(actions,status,thread);
+      card.append(actions,likers,status,thread);
       return card;
     }
     function fill(data){
