@@ -1,5 +1,6 @@
 import {trackActivity} from './heartbeat.js';
 import { createClient } from '@supabase/supabase-js';
+import {communityApi} from './six.js';
 import { createSessionStore } from './session.js';
 import { avatarSource, readProfile, updateAvatar, updateText } from './profile.js';
 import { getAppearance, getPins, modules, scenes, setAppearance, setPins } from './preferences.js';
@@ -21,6 +22,8 @@ const retry = element('retry');
 const notice = element('notice');
 const feedback = element('settings-feedback');
 let session = { status: 'loading' };
+let unmountMoments;
+if (JNX_RELEASED) Object.assign(window.Jnx ||= {},{account:()=>session,six:communityApi(client,()=>session)});
 let displayedForm;
 let profileRevision = 0;
 let editAction;
@@ -45,6 +48,10 @@ function paintAvatar(profile, imageId, initialId) {
 }
 
 function showProfile(profile, mine, emptyMessage = '资料暂不可用。') {
+  unmountMoments?.();unmountMoments=undefined;
+  if(profile && page==='profile' && window.JnxMoments){
+    unmountMoments=window.JnxMoments.mountProfile(element('profile-moments'),profile.id||session.userId);
+  }
   const dm=element('profile-dm');
   if(dm){
     dm.hidden=!profile||mine;
@@ -55,7 +62,7 @@ function showProfile(profile, mine, emptyMessage = '资料暂不可用。') {
         const user=session.userId;
         const {data,error}=await client.rpc('jnx2_chat_open_dm',{p_peer:profile.id});
         if(error||!data)throw Error();
-        if(user===session.userId)location.assign(route('/chat/?room='+encodeURIComponent(data)));
+        if(user===session.userId)location.assign(window.Jnx?.journey?.link('chat/?room='+encodeURIComponent(data))||route('/chat/?room='+encodeURIComponent(data)));
       }catch{dm.textContent='发送失败，点此重试';}
       finally{dm.disabled=false;}
     };
@@ -76,7 +83,8 @@ function renderProfile(state) {
   const params=new URLSearchParams(location.search);
   const target=params.get('member');
   const back=element('profile-back');
-  if(back && params.has('from')){
+  if(back && window.Jnx?.journey?.has())Jnx.journey.parent(back);
+  else if(back && params.has('from')){
     const chat=params.get('from')==='chat';
     const backParams=new URLSearchParams();
     for(const key of ['q','sort','source'])if(params.has(key))backParams.set(key,params.get(key));
@@ -123,6 +131,7 @@ function render(state) {
   if (showHome) renderPins();
   if (!ready) {
     ++profileRevision;
+    unmountMoments?.();unmountMoments=undefined;
     if (state.status !== 'loading') {
       displayedForm = undefined;
       element('edit-profile').reset();
@@ -208,12 +217,12 @@ function renderPins(focusIndex) {
     feedback.textContent = saved ? '置顶已保存' : '置顶已更新，当前浏览器无法保存。';
   };
   const tiles = pins.map((id) => {
-    const oldModules = JNX_RELEASED ? { code: '/ai/', archive: '/archive.html', journal: '/legacy.html',
-      community: '/chat/', members: '/members.html', activity: '/hub/#updates', games: '/legacy.html', points: '/hub/#points',
+    const oldModules = JNX_RELEASED ? { code: '/ai/', archive: '/archive.html', journal: '/legacy.html?tool=journal',
+      community: '/chat/', members: '/members.html', activity: '/hub/#updates', games: '/legacy.html?tool=games', points: '/points/', moments:'/moments/',
       studio:'/hub/', practice:'/hub/#lab', contribute:'/hub/#contribute', desk:'/hub/#desk' } : {};
     const url = { ...oldModules, profile: '/profile/', settings: '/settings/' }[id];
     const tile = document.createElement(url ? 'a' : 'div');
-    if (url) tile.href = route(url);
+    if (url) tile.href = window.Jnx?.journey?.link(url.slice(1))||route(url);
     tile.className = 'integration-pin';
     tile.dataset.pinId = id;
     tile.textContent = modules[id];

@@ -17,7 +17,8 @@ const sourceSuffix=fromCategory?'&source='+sourceGroup:'';
 const oldPage = searchParams.get('shelf') === 'legacy';
 const shelves = document.querySelector('#shelves');
 function directory() {
-  if (fromCategory) {
+  if (Jnx.journey.has()) Jnx.journey.parent(document.querySelector('.return'));
+  else if (fromCategory) {
     const back=document.querySelector('.return');
     back.href='category.html?group='+sourceGroup;
     back.textContent='← 返回上一级';
@@ -30,10 +31,10 @@ function directory() {
     for (const item of sections.filter(item=>item.owner===owner.id)) {
       const link = document.createElement('a');
       link.className = 'shelf-link';
-      link.href = item.id==='comics'?'hub/#comics':'archive.html?shelf='+item.id+sourceSuffix;
+      link.href=Jnx.journey.link(({comics:'hub/#comics',notes:'hub/#archive/essay',works:'hub/#archive/work'})[item.id]||'archive-reader.html?shelf='+item.id);
       if(item.owner==='jnx' && item.id==='notes'){
         const studio=document.createElement('a');
-        studio.href='hub/#archive';
+        studio.href=Jnx.journey.link('hub/#archive');
         studio.className='shelf-link';
         studio.innerHTML=lineIcon('journal')+'<strong>作品与发布中心</strong>'+lineIcon('next');
         panel.append(studio);
@@ -45,7 +46,7 @@ function directory() {
   }
   const all=document.createElement('a');
   all.className='return archive-old';
-  all.href='archive-reader.html';
+  all.href=Jnx.journey.link('archive-reader.html');
   all.textContent='蒋文涛 · 全部档案与历史文章 ↗';
   shelves.after(all);
 }
@@ -53,5 +54,5 @@ if(target?.owner==='wentao'||(!target&&linked)){
   location.replace('archive-reader.html'+location.search+location.hash);
 }else if(target){
   const filter={comics:'comics',notes:'archive/essay',works:'archive/work'};
-  location.replace('hub/#'+filter[target.id]);
+  location.replace(Jnx.journey.replace('hub/#'+filter[target.id]));
 }else directory();

@@ -9,15 +9,15 @@
   <link rel="stylesheet" href="shared/nav.css">
   <link rel="stylesheet" href="hub/space.css">
   <link rel="stylesheet" href="ai/lab.css">
-  <script defer src="shared/platform.js?v=05-lab"></script>
+  <script defer src="shared/platform.js?v=06-lab"></script>
   <script defer src="shared/navigation.js"></script>
   <script defer src="ai/lab.js"></script>
 </head>
 <body>
   <header class="alpha-nav hub-top" data-alpha-nav="ai"></header>
   <main>
-    <div class="lab-path"><a href="./#workbench" data-text="back">← 返回首页</a>
-      <a href="ai/" data-text="center">AI 互动</a><a href="hub/#lab" data-text="debug">Java 单步练习 ↗</a></div>
+    <div class="lab-path"><a href="./#workbench" id="lab-back">← 返回首页</a>
+      <a href="ai/" data-text="center" data-destination="ai/">AI 互动</a><a href="hub/#lab" data-text="debug" data-destination="hub/#lab">Java 单步练习 ↗</a></div>
     <div class="lab-hero"><h1>Code Lab<span>.</span></h1><button id="lang" type="button">EN</button></div>
     <div class="workspace">
       <section class="panel entry">
@@ -26,9 +26,19 @@
           <label for="source" data-text="label">输入内容</label>
           <textarea id="source" maxlength="12000" rows="9" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
           <div id="depth" class="choices"><button data-depth="hint"></button><button data-depth="steps"></button><button data-depth="solution"></button></div>
-          <div class="bar"><button class="cta" id="analyze"></button><small id="quota"></small></div>
+          <div class="bar"><button class="cta" id="analyze"></button><small id="remaining"></small></div>
         </fieldset>
         <p id="cost" data-text="warning"></p>
+        <details id="quota">
+          <summary data-text="extra">额外次数</summary>
+          <p data-text="terms"></p>
+          <div class="row">
+            <span id="legacy-balance"></span>
+            <button id="exchange" type="button" data-text="redeem" hidden></button>
+            <button id="refresh-shop" type="button" data-text="refresh" hidden></button>
+          </div>
+          <p id="exchange-status" role="status"></p>
+        </details>
       </section>
       <section class="panel responses">
         <div class="row"><h2 data-text="output">分析结果</h2><small>JAVA</small></div>
@@ -42,5 +52,10 @@
   <dialog id="preview"><h2 data-text="preview"></h2><p data-text="privacy"></p>
     <pre></pre><textarea id="note" maxlength="500" rows="2"></textarea>
     <p role="status"></p><div class="bar"><button id="cancel" data-text="cancel"></button><button class="cta" id="send" data-text="send"></button></div>
+  </dialog>
+  <dialog id="confirm-quota" aria-labelledby="quota-title">
+    <h2 id="quota-title" data-text="confirmTitle"></h2>
+    <p data-text="confirmTerms"></p>
+    <div class="bar"><button id="cancel-quota" data-text="cancel" autofocus></button><button class="cta" id="redeem-quota" data-text="approve"></button></div>
   </dialog>
 </body></html>

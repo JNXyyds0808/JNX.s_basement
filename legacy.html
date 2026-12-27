@@ -9,9 +9,10 @@
     <title>JNX.</title>
 
     <link rel="stylesheet" href="style.css" />
-  </head>
+  <script src="shared/journey.js"></script></head>
 
   <body>
+    <a id="legacy-parent" data-return href="./" style="position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483646;background:#252636ec;color:#fff;padding:11px 16px;border-radius:14px;text-decoration:none">← 返回首页</a>
     <!-- =====================================================
        HOME
   ====================================================== -->
@@ -762,5 +763,17 @@
     <script src="christmas-entry.js?v=2"></script>
     <script src="theme-layer-fix.js?v=5"></script>
 
-  </body>
+  <script>
+    addEventListener('load',()=>{
+      const tool=new URLSearchParams(location.search).get('tool');
+      if(!['games','journal'].includes(tool))return;
+      let attempts=0;
+      const timer=setInterval(()=>{
+        const recent=document.querySelector('.jnxItem[data-a="recent"]');
+        if(++attempts>60)clearInterval(timer);
+        if(tool==='games'&&window.__jnxOpenGameHub){clearInterval(timer);window.__jnxOpenGameHub()}
+        else if(tool==='journal'&&recent){clearInterval(timer);recent.click()}
+      },100);
+    });
+    </script></body>
 </html>

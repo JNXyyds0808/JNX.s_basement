@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="styles.css?v=73ffb3eaa0">
 
 
-<link rel="stylesheet" href="/JNX.s_basement/chat-integration.css?v=89ee5e3c7c"><script type="module" src="/JNX.s_basement/chat-app.js?v=aaff2c5b93"></script></head>
+<link rel="stylesheet" href="/JNX.s_basement/chat-integration.css?v=060"><script type="module" src="/JNX.s_basement/chat-app.js?v=060"></script><script src="../shared/journey.js"></script></head>
 <body>
   <div class="app" id="app" data-mobile-view="list">
     <header class="alpha-nav">
@@ -50,6 +50,7 @@
             <h1 id="conversation-title" tabindex="-1">会话</h1>
             <span class="side-count" id="unread-summary"></span>
           </div>
+          <a class="chat-parent" href="../" data-return>← 返回首页</a>
           <button class="icon-button new-chat" id="new-chat" type="button" aria-label="发起私聊" title="发起私聊" aria-haspopup="dialog">
             <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg></span>
           </button>
@@ -66,7 +67,7 @@
         <div id="conversation-list" class="conversation-list"></div>
         <footer class="sidebar-footer">
           <span class="avatar own-avatar" aria-hidden="true">J</span>
-          <div><strong id="own-name">JNX</strong><a href="/JNX.s_basement/profile/">我的主页</a></div>
+          <div><strong id="own-name">JNX</strong><a data-destination="profile/" href="/JNX.s_basement/profile/">我的主页</a></div>
         </footer>
       </aside>
 

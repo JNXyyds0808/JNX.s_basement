@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 210 140">
+<defs>
+<linearGradient id="edge" x2=".85" y2=".9"><stop stop-color="#fff8ea"/><stop offset=".22" stop-color="#ffddc8"/><stop offset=".47" stop-color="#db8b83"/><stop offset=".72" stop-color="#fff5d7"/><stop offset="1" stop-color="#55425b"/></linearGradient>
+<linearGradient id="glass" x2=".5" y2="1"><stop stop-color="#ffddc8" stop-opacity=".83"/><stop offset=".35" stop-color="#db8b83" stop-opacity=".82"/><stop offset="1" stop-color="#55425b"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffddc8" stop-opacity=".47"/><stop offset=".48" stop-color="#db8b83" stop-opacity=".28"/><stop offset="1" stop-color="#db8b83" stop-opacity="0"/></radialGradient>
+<path id="star" d="M0-8Q.7-.5 6 0Q.6.7 0 8Q-.7.5-6 0Q-.5-.6 0-8" fill="#fff3d5"/>
+</defs>
+<path d="M105 6h83q14 0 14 14v102q0 13-19 13H18" stroke="#db8b83" stroke-opacity=".6" stroke-width="1.4" fill="none"/>
+<circle cx="158" cy="73" r="94" fill="url(#glow)"/>
+<path d="M128 10h58m-73 121h76" fill="none" stroke="#fae1cf" stroke-width="4" stroke-dasharray="5 5" opacity=".34"/>
+<g transform="translate(127 26) rotate(-13 36 42)">
+<rect width="68" height="87" rx="3" fill="url(#glass)" stroke="url(#edge)"/>
+<rect x="5" y="6" width="58" height="65" fill="#242a48"/>
+<path d="m5 56 15-27 18 29 25-7v20H5Z" fill="#9fc6d7"/>
+<use xlink:href="#star" x="16" y="20"/>
+</g>
+<g transform="translate(132 32) rotate(11 32 44)">
+<rect width="68" height="86" rx="3" fill="url(#edge)" stroke="#fff7d8"/>
+<rect x="5" y="6" width="58" height="65" rx="1" fill="url(#glass)" transform="rotate(180 34 38.5)"/>
+<circle cx="44" cy="32" r="9" fill="#ffe4bb"/>
+<path d="m5 27 16 12 12-2 12 13 18-11v32H5Z" fill="#774764"/>
+<path d="m5 36 27 21 31-14v28H5Z" fill="#3d4b64"/>
+<path d="M5 55h58v16H5Z" fill="#8dadbb"/>
+<path d="M35 56h18m-15 4h11m-8 4h5M5 23h30m-17-4h9" fill="none" stroke="#ffd7ba" stroke-width="1.4"/>
+<path d="M12 54v-5l-6 2 6-10-4 1 5-13 5 13-4-1 6 10-6-2v5m43 8v-6l-8 3 7-13-5 2 7-14 5 11v17" fill="#293246"/>
+<path d="M50 77h11" stroke="#503549" stroke-width="1.2"/>
+</g>
+<path d="m138 23 34 3-4 13-34-5Z" fill="#ffdeb1" opacity=".56"/>
+<use xlink:href="#star" x="195" y="30"/>
+</svg>

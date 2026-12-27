@@ -14,7 +14,7 @@
   <script defer src="shared/icons.js"></script>
 
 
-  <script defer src="directory.js"></script>
+  <script defer src="directory.js?v=06"></script>
 </head>
 <body>
   <div class="shell">
@@ -23,11 +23,11 @@
       <a href="./#group-connect" id="back">← 返回模块目录</a>
       <div class="title-line">
         <h1>成员目录</h1>
-        <label><span id="glass"></span><input id="find" type="search" placeholder="搜索显示名称" aria-label="搜索显示名称" autocomplete="off"></label>
+        <label><span id="glass"></span><input id="find" type="search" placeholder="搜索名称、备注或用户名" aria-label="搜索名称、备注或用户名" maxlength="80" disabled autocomplete="off"></label>
       </div>
       <div class="legend">
         <span id="total" role="status"></span>
-        <select id="view" aria-label="成员排序">
+        <select id="view" disabled aria-label="成员排序">
           <option value="name">显示名称 A–Z</option>
           <option value="recent">最近活跃</option>
         </select>

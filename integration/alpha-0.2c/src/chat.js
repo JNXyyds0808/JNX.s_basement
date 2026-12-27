@@ -22,7 +22,7 @@ function action(text, click, classname = 'chat-action') {
 }
 function profileLink(person, content) {
   const link = node('a', '', content);
-  link.href = JNX_MOUNT + '/profile/?from=chat&member=' + encodeURIComponent(person.id);
+  link.href = window.Jnx?.journey?.link('profile/?from=chat&member='+encodeURIComponent(person.id)) || JNX_MOUNT + '/profile/?from=chat&member=' + encodeURIComponent(person.id);
   return link;
 }
 
@@ -37,6 +37,7 @@ export function mountChat(client, session) {
   const dialog = get('dialog');
   const dialogBody = get('dialog-body');
   const members = new Map();
+  let aliases={};
   const filterButtons = [...app.querySelectorAll('[data-filter]')];
   const roster = () => [...members.values()].filter((person) => person.id !== session.userId);
   let rooms = [];
@@ -88,7 +89,7 @@ export function mountChat(client, session) {
     get('unread-filter-count').textContent = summary ? ' · ' + (summary > 99 ? '99+' : summary) : '';
     const list = node('ul', 'room-list');
     for (const item of rooms) {
-      if (!item.title.toLowerCase().includes(query) && !members.get(item.peer)?.username.includes(query)) continue;
+      if (!aliases[item.peer]?.toLowerCase().includes(query) && !item.title.toLowerCase().includes(query) && !members.get(item.peer)?.username.includes(query)) continue;
       if (chosenFilter === 'unread' && !item.unread || chosenFilter === 'mentions' && !item.mentions) continue;
       const button = action('', () => openRoom(item.id), 'room-button');
       button.dataset.room = item.id;
@@ -96,7 +97,7 @@ export function mountChat(client, session) {
       const avatar = item.peer && members.has(item.peer)
         ? initials(members.get(item.peer)) : node('span', 'room-avatar', item.peer ? '私' : '#');
       const copy = node('span', 'room-copy');
-      copy.append(node('span', 'room-name', item.title), node('span', 'room-preview', item.preview || '暂无消息'));
+      copy.append(node('span', 'room-name', aliases[item.peer]||item.title), node('span', 'room-preview', item.preview || '暂无消息'));
       const meta = node('span', 'room-meta');
       if (item.unread) meta.append(node('span', 'unread-badge', String(Math.min(item.unread, 99))));
       if (item.mentions) meta.append(node('span', 'mention-badge', '@'));
@@ -115,7 +116,7 @@ export function mountChat(client, session) {
   function memberRows(people, start = false) {
     return people.map((person) => {
       const row = node('div', 'chat-member');
-      row.append(profileLink(person, person.display_name || person.username));
+      row.append(profileLink(person, aliases[person.id]||person.display_name || person.username));
       if (start) row.append(action('发消息', async () => {
         try {
           const id = await rpc('open_dm', { p_peer: person.id });
@@ -149,7 +150,7 @@ export function mountChat(client, session) {
     const meta = node('div', 'message-meta');
     const time = node('time', '', clock.format(new Date(message.at)));
     time.dateTime = message.at;
-    meta.append(node('strong', '', message.display_name), time);
+    meta.append(node('strong', '', aliases[message.sender_id]||message.display_name), time);
     body.append(meta);
     if (message.share) {
       const card = node('details', 'message-bubble share-card');
@@ -196,7 +197,7 @@ export function mountChat(client, session) {
     const filter = get('thread-search').value.trim().toLowerCase();
     const ordered = [...roomView.rows.values()].sort(orderMessage);
     const shown = filter
-      ? ordered.filter((row) => [row.content, row.display_name, row.share?.question, row.share?.answer]
+      ? ordered.filter((row) => [row.content, aliases[row.sender_id], row.display_name, row.share?.question, row.share?.answer]
         .some((field) => field?.toLowerCase().includes(filter))) : ordered;
     const controls = [];
     if (roomView.more && !filter) {
@@ -384,9 +385,16 @@ export function mountChat(client, session) {
     get('thread-search').value = '';
     get('mention-options').hidden = true;
     get('mention-toggle').setAttribute('aria-expanded', 'false');
-    if (reveal) app.dataset.mobileView = 'thread';
+    if (reveal) {
+      app.dataset.mobileView = 'thread';
+      if (JNX_RELEASED) {
+        const address=new URL(location.href);
+        address.searchParams.set('room',id);
+        history.replaceState(history.state,'',address);
+      }
+    }
     const selected = rooms.find((item) => item.id === id);
-    get('thread-title').textContent = selected?.title ?? (id === group ? 'JNX 社区' : '私聊');
+    get('thread-title').textContent = aliases[selected?.peer] ?? selected?.title ?? (id === group ? 'JNX 社区' : '私聊');
     get('thread-subtitle').textContent = id === group ? '群聊' : '私人会话';
     get('thread-avatar').replaceChildren(node('span', 'room-avatar', id === group ? '#' : '私'));
     get('composer-context').textContent = id === group ? '群聊' : '私聊';
@@ -498,9 +506,10 @@ export function mountChat(client, session) {
   get('own-name').textContent = session.profile?.display_name || '已登录';
   openRoom(group, false);
   const initial = eventNumber;
-  Promise.all([client.from('profiles').select('id,username,display_name,avatar_url').order('username').limit(100), rpc('rooms', {})])
-    .then(([profiles, list]) => {
+  Promise.all([client.from('profiles').select('id,username,display_name,avatar_url').order('username').limit(100), rpc('rooms', {}), JNX_RELEASED?client.rpc('jnx06_api',{op:'aliases',body:{}}):null])
+    .then(([profiles, list,personal]) => {
       if (disposed) return;
+      aliases=personal?.data?.names||{};
       for (const person of profiles.data ?? []) members.set(person.id, person);
       if (eventNumber === initial) rooms = list;
       const requested=new URLSearchParams(location.search).get('room');
@@ -509,6 +518,7 @@ export function mountChat(client, session) {
       }
       renderRooms();
       renderDetails();
+      if (roomView?.loaded && Object.keys(aliases).length) drawMessages();
     }, () => { if (!disposed) setStatus('暂时无法读取会话列表'); });
 
   return {

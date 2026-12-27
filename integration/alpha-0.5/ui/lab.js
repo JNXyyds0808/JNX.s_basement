@@ -20,8 +20,8 @@ function lab(noteId){
  <section class="panel" id="watch"></section></div>
  <section class="panel section"><div class="row"><h2>边界练习</h2><button id="tests">检查 4 组输入</button></div>
  <p>修复数组越界，输出数组 a 的元素和。练习保留 int[] a = {…}; 声明，用不同的输入检查同一段代码。</p>
- ${note?.data?.source?'<button id="compare">与手记原版对照复测</button>':''}<div id="results"></div><div class="item"><div class="row"><b>解题提示　${state.hints}/3</b><a href="#points" class="link">积分解锁 ↗</a></div>
- ${hintText.slice(0,state.hints).map(x=>`<p>${x}</p>`).join('')}</div></section>`;
+ ${note?.data?.source?'<button id="compare">与手记原版对照复测</button>':''}<div id="results"></div><div class="item"><div class="row"><b>解题提示</b><small>免费练习</small></div>
+ ${hintText.map(x=>`<p>${x}</p>`).join('')}</div></section>`;
  const src=$('#source'),jobs=new Set();
  src.value=note?.data?.source||read('java',lessons[0][1]);
  let pos,steps,version=0;
@@ -68,7 +68,7 @@ function lab(noteId){
  bind('[data-sample]',el=>{src.value=lessons[+el.dataset.sample][1];$('#results').innerHTML='';return run()});
  bind('#carry',async()=>{
    await navigator.clipboard.writeText(src.value);
-   location.href=Backend.ai;
+   location.href=journey.link('code-lab.html');
  });
  bind('#tests,#compare',async el=>{
    cancel();

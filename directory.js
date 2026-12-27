@@ -2,19 +2,58 @@ const find = document.querySelector('#find');
 let people=[];
 const list = document.querySelector('#directory');
 const params = new URLSearchParams(location.search);
-find.value = params.get('q') || '';
+
 const sortMode=document.querySelector('#view');
 sortMode.value=params.get('sort')==='recent'?'recent':'name';
-sortMode.onchange=()=>{
+// A search may include a private alias. Keep the text out of URLs and return trails.
+const filterKey='jnx06:member-search';
+let filterOwner=null;
+function saveDirectoryState() {
+  if(!filterOwner || filterOwner!==Jnx.account().userId)return;
   const url=new URL(location.href);
+  url.searchParams.delete('q');
   if(sortMode.value==='recent')url.searchParams.set('sort','recent');
   else url.searchParams.delete('sort');
-  history.replaceState(null,'',url);
+  try {
+    if(find.value){
+      const token=url.searchParams.get('filter')||crypto.randomUUID();
+      sessionStorage.setItem(filterKey,JSON.stringify({owner:filterOwner,token,text:find.value}));
+      url.searchParams.set('filter',token);
+    }else{
+      url.searchParams.delete('filter');
+      sessionStorage.removeItem(filterKey);
+    }
+  }catch{
+    url.searchParams.delete('filter');
+  }
+  if(url.href!==location.href)history.replaceState(history.state,'',url);
+}
+function restoreDirectoryState(userId) {
+  filterOwner=userId;
+  const url=new URL(location.href);
+  find.value=(url.searchParams.get('q')||'').slice(0,80);
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(filterKey));
+    if(saved?.owner===userId && saved.token && saved.token===url.searchParams.get('filter')){
+      find.value=saved.text;
+    }
+  }catch{ /* Search remains available without session storage. */ }
+  saveDirectoryState();
+}
+function updateDirectory() {
+  saveDirectoryState();
   renderDirectory();
-};
+}
+sortMode.onchange=updateDirectory;
+find.addEventListener('input',updateDirectory);
 setIcon(document.querySelector('#glass'), 'search');
 const fromGroup = ['create','connect','life'].includes(params.get('source'));
-if (fromGroup) document.querySelector('#back').href = 'category.html?group='+params.get('source');
+const back=document.querySelector('#back');
+if(Jnx.journey.has())Jnx.journey.parent(back);
+else if(fromGroup){
+  back.href=Jnx.route('category.html?group='+params.get('source'));
+  back.textContent='← 返回分类目录';
+}
 const collator = new Intl.Collator('zh-Hans-CN-u-co-pinyin', {sensitivity:'base', numeric:true});
 const normalizeName = name => name.normalize('NFKC').trim().toLocaleLowerCase();
 // Merge Han names into Latin initial groups, then use the platform's pinyin collation.
@@ -28,8 +67,9 @@ function initial(name) {
   return letters[pos];
 }
 function order(a,b) {
-  return initial(a.name).localeCompare(initial(b.name),'en') ||
-    collator.compare(a.name,b.name) || a.id.localeCompare(b.id);
+  const first=a.alias||a.name,second=b.alias||b.name;
+  return initial(first).localeCompare(initial(second),'en') ||
+    collator.compare(first,second) || a.id.localeCompare(b.id);
 }
 
 function activity(user) {
@@ -55,24 +95,20 @@ function renderDirectory() {
   sortMode.disabled=find.disabled=!Jnx.account().userId;
   const query=normalizeName(find.value);
   const rows=people
-    .filter(user=>normalizeName(user.name).includes(query)).sort(recent?(a,b)=>lastActive(b,now)-lastActive(a,now)||order(a,b):order);
+    .filter(user=>!query||[user.name,user.alias,user.username&&'@'+user.username]
+      .some(value=>value&&normalizeName(value).includes(query)))
+    .sort(recent?(a,b)=>lastActive(b,now)-lastActive(a,now)||order(a,b):order);
   list.replaceChildren();
   document.querySelector('#total').textContent=(recent?'最近活跃':'A–Z')+'　·　'+rows.length+' 位成员';
   document.querySelector('#empty').hidden=rows.length>0;
   for (const user of rows) {
     const li=document.createElement('li');
     const a=document.createElement('a');
-    const link=new URL(Jnx.route('profile/'));
-    link.searchParams.set('from','members');
-    if(recent)link.searchParams.set('sort','recent');
-    if(find.value)link.searchParams.set('q',find.value);
-    if(fromGroup)link.searchParams.set('source',params.get('source'));
-    link.searchParams.set('member',user.id);
-    a.href=link.href;
+    a.href=Jnx.journey.link('profile/?member='+encodeURIComponent(user.id));
     a.className='person';
     a.id='person-'+user.id;
     const avatar=document.createElement('span');
-    avatar.className='avatar '+user.tone;
+    avatar.className='avatar '+(user.tone||'');
     avatar.textContent=user.mark;
     if(user.image){
       const image=new Image(46,46);
@@ -83,7 +119,13 @@ function renderDirectory() {
     }
     avatar.setAttribute('aria-hidden','true');
     const name=document.createElement('strong');
-    name.textContent=user.name;
+    name.textContent=user.alias||user.name;
+    if(user.alias){
+      const handle=document.createElement('small');
+      handle.textContent=user.username?'@'+user.username:user.name;
+      name.append(handle);
+      name.title=user.name;
+    }
     if(user.id===Jnx.account().userId)name.append(Object.assign(document.createElement('small'),{textContent:'我'}));
     a.append(avatar,name);
     a.append(activity(user));
@@ -92,28 +134,48 @@ function renderDirectory() {
     list.append(li);
   }
 }
-find.addEventListener('input',renderDirectory);
 let request=0;
 async function refresh(){
- const revision=++request;
- const notice=document.querySelector('#notice');
- if(!Jnx.account().userId){
-   people=[];renderDirectory();find.disabled=true;
-   document.querySelector('#empty').hidden=true;
-   notice.textContent=Jnx.account().status==='loading'?'正在验证会话…':'请先登录后查看成员目录。';
-   return;
- }
- find.disabled=false;
- try{
-   const result=await Jnx.roster();
-   if(revision!==request)return;
-   people=result;renderDirectory();
-   notice.textContent='最近活动来自账号心跳，不代表当前在线。';
- }catch{
-   if(revision!==request)return;
-   people=[];renderDirectory();notice.textContent='成员目录暂不可用。';
- }
+  const revision=++request;
+  const notice=document.querySelector('#notice');
+  const {userId,status}=Jnx.account();
+  if(!userId){
+    people=[];
+    find.value='';
+    filterOwner=null;
+    if(status==='guest'||status==='expired'){
+      try{sessionStorage.removeItem(filterKey)}catch{}
+    }
+    renderDirectory();
+    document.querySelector('#empty').hidden=true;
+    notice.textContent=status==='loading'?'正在验证会话…':'请先登录后查看成员目录。';
+    return;
+  }
+  if(filterOwner!==userId){
+    people=[];
+    restoreDirectoryState(userId);
+    renderDirectory();
+    document.querySelector('#empty').hidden=true;
+    notice.textContent='正在读取成员目录…';
+  }
+  try{
+    const [result,aliases]=await Promise.all([
+      Jnx.roster(),
+      Jnx.six?.call('aliases').catch(()=>null)
+    ]);
+    if(revision!==request||Jnx.account().userId!==userId)return;
+    people=result.map(user=>({...user,alias:aliases?.names?.[user.id]}));
+    renderDirectory();
+    notice.textContent='最近活动来自账号心跳，不代表当前在线。'+(aliases?'':' 私人备注暂不可用。');
+  }catch{
+    if(revision!==request||Jnx.account().userId!==userId)return;
+    people=[];
+    renderDirectory();
+    document.querySelector('#empty').hidden=true;
+    notice.textContent='成员目录暂不可用。';
+  }
 }
 Jnx.watch(['profile'],refresh);
 setInterval(()=>{if(!document.hidden && Jnx.account().userId)refresh()},90000);
+window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
 refresh();

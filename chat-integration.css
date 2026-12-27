@@ -31,3 +31,6 @@
     min-height: 42px;
   }
 }
+
+.sidebar-heading .chat-parent {flex:0 1 auto;margin-left:auto;font-size:12px;line-height:1.4;padding:8px 6px;color:#ded4fb;text-decoration:none;border-radius:9px}
+.sidebar-heading .chat-parent:is(:hover,:focus-visible){background:#d8c7ff16}

@@ -27,9 +27,9 @@ function manageHome(){
     ${row('comics','漫画馆','系列与章节') }
     ${row('archive','创作档案','文章与影像')}
     ${row('updates','最近更新','查看发布记录')}</section>
-    <section class="panel"><h2>成员与积分</h2><p>当前每日上限 ${state.config.cap} 分</p>
+    <section class="panel"><h2>成员与积分</h2><p>贡献每日上限 ${state.config.cap} 分</p>
     ${row('contribute','贡献复核',pending+' 项待复核')}
-    ${row('points','奖励申请',rewards+' 项待处理')}
+    ${row('points','商店与奖励申请',rewards+' 项待处理')}
     ${row('admin','积分规则','任务与复核人')}</section></div>`;
 }
 function exitManagement(){

@@ -14,7 +14,30 @@ function failure(error){toast(error.message||'操作未完成')}
 function bind(selector,fn,event='click'){
   $$(selector).forEach(el=>el.addEventListener(event,e=>Promise.resolve().then(()=>fn(el,e)).catch(failure)));
 }
-const heading=(label,title,back='home',backLabel='工作台')=>`<div class="row"><a class="return" href="#${back}">← ${state.owner&&back==='home'?'管理主页':backLabel}</a><small>${label}</small></div><h1>${esc(title)}</h1>`;
+const journey=Jnx.journey;
+function hubLink(hash){
+  const mode=state?.owner?'?manage':'';
+  if(hash==='#points')return journey.link('points/'+mode+(mode?'#shop':''));
+  if(hash==='#manage')return Jnx.route('hub/?manage#manage');
+  if(hash==='#home')return journey.link('hub/');
+  return journey.link('hub/'+mode+hash);
+}
+function heading(label,title,back='home',backLabel='工作台'){
+  const parent=journey.has()?[journey.back(),journey.label()]:
+    back!=='home'?[hubLink('#'+back),backLabel]:
+    state.owner?[hubLink('#manage'),'管理主页']:[journey.home(),'首页'];
+  return '<div class="row"><a class="return" href="'+esc(parent[0])+'">← 返回'+esc(parent[1])+'</a><small>'+esc(label)+'</small></div><h1>'+esc(title)+'</h1>';
+}
+// Assign real links, including for long-press/open in new tab. Reuse the route for in-page filters.
+function wireLinks(){
+  for(const a of document.querySelectorAll('main a:not(.return):not([target]),.hub-nav a')){
+    const url=a.dataset.route||a.getAttribute('href');
+    if(!url)continue;
+    a.dataset.route=url;
+    if(url.startsWith('#'))a.href=hubLink(url);
+    else if(url.startsWith('../')&&url!=='../')a.href=journey.link(new URL(url,location.href).href);
+  }
+}
 const tile=(url,theme,no,name,caption)=>`<a class="tile ${theme}" href="${url}"><small>${no}</small><h2>${name}</h2><span>${caption}</span><b>↗</b></a>`;
 let state,library;
 const types={essay:'日常随笔',work:'完成作品',photo:'摄影与图片',video:'视频作品',project:'项目与研发',activity:'社区活动',release:'网站更新',tool:'新工具'};
@@ -40,7 +63,7 @@ function updates(limit){
   return lines.sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0)).slice(0,limit).map(x=>`<a class="news" href="${x.url}"><small>${esc(x.kind)}</small><b>${esc(x.title)}</b><span>${x.at?dateText(x.at):'本轮'}　↗</span></a>`).join('');
 }
 function home(){
-  main.innerHTML=`<div class="hero"><small><i></i> JNX　 /　 STUDIO</small>
+  main.innerHTML=`<div class="row"><a class="return" href="${esc(journey.back())}">← 返回${journey.label()}</a>${journey.label()!=='首页'?'<a class="link" href="../">回到首页 ↗</a>':''}</div><div class="hero"><small><i></i> JNX　 /　 STUDIO</small>
     <h1>创作空间<span>.</span></h1><p>${state.owner?'写下想法，整理作品。':'阅读作品，参与共同创作。'}</p>
     <div class="bar">${state.owner?'<a class="cta" href="#compose/new">＋ 新建内容</a>':''}<a class="sub" href="#comics">进入漫画馆　↗</a></div></div>
     <div class="row"><strong>工作台</strong><a class="muted" href="#desk">我的手记　${state.notes.length}　↗</a></div>
@@ -128,6 +151,9 @@ async function route(){
  if(cleanup()===false)return;
  cleanup=()=>{};observer?.disconnect();
  const [path,id,chapter]=location.hash.slice(1).split('/');
+ if(path==='points'){
+   location.replace(journey.replace('points/'+(JnxManagement.active(Jnx.account().userId)?'?manage#shop':'')));return;
+ }
  const n=++pageID;
  $$('.hub-nav a').forEach(el=>el.classList.toggle('here',el.hash==='#'+(path||'home')));
  document.body.className='';main.innerHTML='<p>正在载入…</p>';scrollTo(0,0);
@@ -139,7 +165,7 @@ async function route(){
    [state,library]=selectView(...data);
    if(state.owner&&['manage','home',''].includes(path)){manageHome();return}
    if(!state.owner&&['admin','edit','compose','manage'].includes(path)){
-     history.replaceState(null,'',location.pathname+'#home');return route();
+     history.replaceState(null,'',journey.replace('hub/'));return route();
    }
    const r=findRow(id),b=r&&current(r);
    if(path==='comics')shelf(state.owner,library.rows.filter(x=>current(x).kind==='comic'));
@@ -150,12 +176,12 @@ async function route(){
    else if(path==='compose'&&state.owner&&(id==='new'||(r&&b.kind!=='comic')))compose(r);
    else if(path==='updates')main.innerHTML=heading('CHANGELOG','最近更新')+'<section class="panel">'+updates()+'</section>';
    else if(path==='admin'&&state.owner)admin();
-   else if(['archive','lab','desk','contribute','points'].includes(path))({archive,lab,desk,contribute,points})[path](id);
+   else if(['archive','lab','desk','contribute'].includes(path))({archive,lab,desk,contribute})[path](id);
    else home();
  }catch(e){
    document.body.className='';main.innerHTML=`<section class="panel"><h2>暂时无法打开</h2><p>${esc(e.message)}</p><a class="link" href="${Backend.home}">返回首页 ↗</a>　<button id="reload">重试</button></section>`;
    bind('#reload',route);
- }
+ }finally{if(n===pageID)wireLinks()}
 }
 addEventListener('hashchange',route);
 addEventListener('DOMContentLoaded',route);

@@ -141,3 +141,6 @@ select{max-width:100%}
   .import-actions{margin-top:0}
   #import-help{margin-top:5px}
 }
+
+main .row>a.return{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid #b3c6ff42;border-radius:12px;background:#aac6fe14;color:#eef5ff;font-size:14px;font-weight:600}
+main .row>a.return:hover{background:#aac6fe26}

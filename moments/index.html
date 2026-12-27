@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://qdehfgjifhtczkrpuadl.supabase.co; img-src 'self' blob: data: https://qdehfgjifhtczkrpuadl.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171c2b">
+  <meta name="robots" content="noindex,nofollow">
+  <title>动态中心 · JNX</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/nav.css">
+  <link rel="stylesheet" href="profile.css">
+  <link rel="stylesheet" href="moments.css">
+  <script defer src="../shared/platform.js"></script>
+  <script defer src="../shared/navigation.js"></script>
+  <script defer src="profile.js"></script>
+  <script defer src="moments.js"></script>
+</head>
+<body>
+  <header class="alpha-nav" data-alpha-nav="moments"></header>
+  <main>
+    <a href="../" id="moments-back">← 返回上一级</a>
+    <div class="mo-hero">
+      <div>
+        <span class="mo-kicker">JNX　 /　 MOMENTS</span>
+        <h1>动态中心<span>.</span></h1>
+      </div>
+      <button type="button" class="mo-action" id="new-moment" hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+          <path d="M14.5 4.5l4 4M9 18l-5 1 1-5L17 2a1.5 1.5 0 0 1 2 0l2 2a1.5 1.5 0 0 1 0 2Z"/><path d="M12 20h9"/>
+        </svg>发布动态
+      </button>
+    </div>
+    <div class="mo-toolbar" hidden>
+      <div role="group" aria-label="选择动态">
+        <button type="button" aria-pressed="true" id="all-moments">全部动态</button>
+        <button type="button" aria-pressed="false" id="my-moments">我的动态</button>
+      </div>
+      <span id="remaining" aria-live="polite"></span>
+    </div>
+    <div id="moments-feed" aria-label="成员动态"><p class="mo-note" role="status">正在确认会话…</p></div>
+  </main>
+  <dialog class="mo-composer" aria-labelledby="compose-title">
+    <form id="compose">
+      <div class="mo-row">
+        <h2 id="compose-title">发布动态</h2>
+        <button type="button" id="dismiss">取消</button>
+      </div>
+      <fieldset>
+        <input id="moment-title" aria-label="标题" placeholder="标题" maxlength="80" required>
+        <textarea id="moment-body" aria-label="正文" rows="5" placeholder="分享这一刻的想法…" maxlength="2000" required></textarea>
+        <div id="attachments"></div>
+        <div class="mo-row">
+          <input id="moment-picker" type="file" multiple accept="image/jpeg,image/png,image/webp" hidden>
+          <button type="button" id="add-images">＋ 添加图片</button>
+          <span class="mo-note" id="image-total">0 / 9</span>
+        </div>
+        <p class="mo-note">需要 1 至 9 张图片。支持 JPG、PNG、WebP，每张小于 16 MiB。发布后所有登录成员可见。</p>
+      </fieldset>
+      <progress id="sending" hidden></progress>
+      <p role="status" id="compose-status"></p>
+      <div class="mo-row mo-send-row">
+        <small class="mo-note">每天最多 2 条，按 UTC 结算</small>
+        <button type="submit" id="publish" class="mo-action">确认发布</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,10 +1,14 @@
-// Activity only. No points operation and no client-side assertion of presence.
+// The server counts elapsed time between successive visible-page pulses.
 export function trackActivity(client){
   let active;
   let previous=0;
   async function beat(){
     if(!active || document.hidden || Date.now()-previous<55000)return;
     previous=Date.now();
+    const user=active;
+    client.rpc('jnx06_api',{op:'heartbeat',body:{}}).then(({data,error})=>{
+      if(!error&&user===active&&data)document.dispatchEvent(new CustomEvent('jnx:rewards',{detail:data}));
+    }).catch(()=>{});
     await client.from('profiles').update({last_seen_at:new Date(previous).toISOString()}).eq('id',active);
   }
   document.addEventListener('visibilitychange',beat);

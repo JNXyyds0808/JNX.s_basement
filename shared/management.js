@@ -4,7 +4,7 @@ window.JnxManagement=(()=>{
   const enter=document.querySelector('#enter-management');
   const clear=()=>{try{sessionStorage.removeItem(key)}catch{}};
   function active(user){
-    try{return location.search==='?manage'&&user&&sessionStorage.getItem(key)===user}
+    try{return new URLSearchParams(location.search).has('manage')&&user&&sessionStorage.getItem(key)===user}
     catch{return false}
   }
   let checked=null;
@@ -37,7 +37,7 @@ window.JnxManagement=(()=>{
   addEventListener('pageshow',e=>{
     if(!e.persisted)return;
     if(enter){clear();checked=null;refresh()}
-    else if(location.search==='?manage')location.reload();
+    else if(new URLSearchParams(location.search).has('manage'))location.reload();
   });
   return {active,clear};
 })();

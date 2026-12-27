@@ -1,3 +1,4 @@
+import {communityApi} from './six.js';
 import {trackActivity} from './heartbeat.js';
 import {createClient} from '@supabase/supabase-js';
 import {createSessionStore} from './session.js';
@@ -38,10 +39,10 @@ async function roster() {
     if(error)throw error;
     for(const person of data){
       const name=person.display_name||person.username||'成员';
-      items.push({id:person.id,name,mark:[...name][0],image:avatarSource(person),last:person.last_seen_at});
+      items.push({id:person.id,name,username:person.username,mark:[...name][0],image:avatarSource(person),last:person.last_seen_at});
     }
     if(data.length<200)return items;
   }
 }
-window.Jnx={read,write,watch,route,roster,pinLimit:4,account:()=>current,store};
+window.Jnx={six:communityApi(client,()=>current),read,write,watch,route,roster,pinLimit:4,account:()=>current,store};
 window.addEventListener('pageshow',event=>{if(event.persisted)store.retry()});

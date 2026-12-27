@@ -65,50 +65,18 @@ function contribute(target){
    toast('只复制了标题与问题，请在讨论前检查。');
  });
 }
-function points(){
- const {config:c,balance,earned,owner,ledger}=state;
- const product=c.product&&c.price&&c.budget;
- main.innerHTML=heading('CREDIT　 /　 2.0','积分中心')+
- `<div class="bar"><a class="cta" href="#contribute">提交贡献</a>${owner?'<a class="sub" href="#admin">站主管理</a>':''}<a class="link" href="#lab">练习工作台 ↗</a></div>
- <div class="grid section"><section class="panel"><small>可用余额</small>
- <div class="big">${balance} <small>PTS</small></div><div class="row"><b>今日获得</b>${earned} / ${c.cap}</div>
- <progress value="${earned}" max="${c.cap}"></progress>
- <p>每日按 UTC 重置。每类第一项有效贡献计分，额度不足时只补到上限。</p>
- ${Object.entries(categories).map(([k,title])=>`<div class="row item"><strong>${title}</strong><span>${c.values[k]?'+'+c.values[k]:'暂停奖励'}</span></div>`).join('')}
- <p>${state.legacy==null?'未载入任何真实余额。':'旧积分余额 '+state.legacy+' 分。'}旧账与小游戏得分保持隔离。</p>
- </section>
- <section class="panel"><h2>积分用途</h2><div class="row item"><strong>Code Lab · 练习提示</strong><button id="buyHint" ${balance<c.hint||state.hints>=3?'disabled':''}>${state.hints>=3?'全部解锁':'解锁 −'+c.hint}</button></div>
- <p>已解锁 ${state.hints}/3 条数组练习提示，不涉及 AI 计费。</p>
- <h3>现实奖励</h3>
- ${product?`<div class="row item"><b>${esc(c.product)}</b><button id="claim" ${owner||state.siteOwner||balance<c.price?'disabled':''}>申请 −${c.price}</button></div>`:empty('站主暂未开放奖励申请。')}
- <p>500 分约作 1 美元的预算参考，不承诺兑付现金。每 30 天限申请一次，先冻结积分，拒绝后原路退还。</p>
- <h3>${owner?'申请审核':'我的申请'}</h3>
- ${state.orders.map(o=>`<div class="item"><b>${esc(o.product)}　·　${o.price} 分</b><p>${dateText(o.created)} · ${o.status==='pending'?'待审核':statusLabel[o.status]}${owner?' · '+esc(o.member):''}</p>
- ${owner&&o.status==='pending'?`<button data-settle="${o.id}">确认批准</button> <button data-refund="${o.id}">拒绝并退回</button>`:''}</div>`).join('')||empty('暂无申请。')}</section></div>
- <section class="panel section"><div class="row"><h2>交易记录</h2><select aria-label="筛选流水" id="tx"><option value="all">全部</option><option value="in">获得和退还</option><option value="out">消费和冻结</option></select></div><div class="ledger"></div></section>`;
- const paint=()=>{
-   const v=$('#tx').value;
-   $('.ledger').innerHTML=ledger.filter(t=>v==='all'||(v==='in')===(t.delta>0)).map(t=>`<div class="item row"><span>#${t.seq} · ${dateText(t.created)}　${esc(t.label)} ${t.kind==='refund'?'退回':''}</span><b>${t.delta>0?'+':''}${t.delta}　/　余 ${t.balance}</b></div>`).join('')||empty('暂无流水。');
- };
- paint();bind('#tx',paint,'change');
- bind('#buyHint',()=>apply('buy',{item:'hint',price:c.hint},'已解锁，可在 Code Lab 查看'));
- bind('#claim',()=>apply('buy',{item:'reward',product:c.product,price:c.price},'已冻结，等待站主审核'));
- bind('[data-settle],[data-refund]',el=>apply('settle',{id:el.dataset.settle||el.dataset.refund,approve:!!el.dataset.settle},'申请已处理'));
-}
 function admin(){
  const c=state.config;
  const field=(key,title,n,min,max)=>`<label>${title}<input type="number" required min="${min}" max="${max}" value="${esc(n)}" id="v-${key}"></label>`;
  main.innerHTML=heading('OWNER　 /　 CREDIT','积分规则','points','积分中心')+
- `<form class="grid"><section class="panel"><h2>每日额度</h2>${field('cap','总上限',c.cap,1,100)}
+ `<form class="grid"><section class="panel"><h2>每日额度</h2>${field('cap','贡献上限',c.cap,1,100)}
  <div class="grid">${Object.entries(categories).map(([k,t])=>field(k,t,c.values[k],0,100)).join('')}</div>
  <p>设置为 0 可暂停该类奖励。规则只影响后续验收，既有流水保留。</p>
  <details class="item"><summary>编辑任务与验收要求</summary>
  ${Object.entries(categories).map(([k,t])=>`<label>${t}<textarea id="task-${k}" rows="2" maxlength="240" placeholder="${esc(guidance[k])}">${esc(c.tasks?.[k]||'')}</textarea></label>`).join('')}
  <p>留空时沿用该类别的默认要求。作品反馈仍须关联作品，接力仍须另一位成员确认。</p></details></section>
- <section class="panel"><h2>兑换设置</h2>${field('hint','每条练习提示',c.hint,1,500)}
- <label>现实奖励名称<input maxlength="70" value="${esc(c.product)}" id="product" placeholder="留空关闭"></label>
- ${field('price','积分价格',c.price,0,100000)}${field('budget','每月可冻结总积分',c.budget,0,1000000)}
- <p>预算随 UTC 自然月重置，不会自动付款。</p><button class="cta" type="submit">保存规则</button></section></form>
+ <section class="panel"><h2>积分商店</h2><a class="link" href="#points">管理商品与兑换申请 ↗</a>
+ <p>每日活跃宝箱与周礼包单独结算。</p><button class="cta" type="submit">保存规则</button></section></form>
  <section class="panel section"><h2>指定复核成员</h2><p>复核人可以查看提交的证据。仅应授权可信成员。</p>
  <div class="bar"><select id="member" class="grow" aria-label="指定成员"><option value="">请选择成员</option></select><button id="addJudge">授权复核</button></div>
  ${state.reviewers.map(m=>`<div class="item row"><span>${esc(m)}</span><button data-revoke="${m}">撤销</button></div>`).join('')}</section>`;
@@ -123,7 +91,7 @@ function admin(){
  }).catch(failure);
  $('main form').onsubmit=e=>{
    e.preventDefault();const num=k=>Number($('#v-'+k).value);
-   const config={cap:num('cap'),hint:num('hint'),price:num('price'),budget:num('budget'),product:$('#product').value.trim(),values:Object.fromEntries(Object.keys(categories).map(k=>[k,num(k)]))};
+   const config={...c,cap:num('cap'),values:Object.fromEntries(Object.keys(categories).map(k=>[k,num(k)]))};
    config.tasks=Object.fromEntries(Object.keys(categories).map(k=>[k,$('#task-'+k).value.trim()]));
    if(config.product&&!config.price)return toast('请填写商品价格');
    apply('configure',{config},'规则已保存').catch(failure);
@@ -140,9 +108,9 @@ function desk(){
  <div class="bar section"><button data-return="${n.id}">回到现场 ↗</button><a class="link" href="#contribute/${n.id}">转为贡献草稿 →</a></div></section>`).join('')||empty('还没有记录。可在漫画页或代码执行步骤中添加手记。')}`;
  bind('[data-return]',el=>{
    const n=state.notes.find(r=>r.id===el.dataset.return);
-   if(n.href==='#lab')location.hash='lab/'+n.id;
+   if(n.href==='#lab')location.assign(hubLink('#lab/'+n.id));
    else if(/^#read\/[a-f0-9-]+\/[a-f0-9-]+$/.test(n.href)){
-     const [,book,chapter]=n.href.split('/');put('at-'+book,{chapter,page:n.data.page});location.hash=n.href;
+     const [,book,chapter]=n.href.split('/');put('at-'+book,{chapter,page:n.data.page});location.assign(hubLink(n.href));
    }
  });
 }

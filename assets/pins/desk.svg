@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 210 140">
+<defs>
+<linearGradient id="edge" x2=".85" y2=".9"><stop stop-color="#fff8ea"/><stop offset=".22" stop-color="#fce4b1"/><stop offset=".47" stop-color="#b89562"/><stop offset=".72" stop-color="#fff5d7"/><stop offset="1" stop-color="#654e3a"/></linearGradient>
+<linearGradient id="glass" x2=".5" y2="1"><stop stop-color="#fce4b1" stop-opacity=".83"/><stop offset=".35" stop-color="#b89562" stop-opacity=".82"/><stop offset="1" stop-color="#654e3a"/></linearGradient>
+<linearGradient id="metal" x2=".95" y2=".1"><stop stop-color="#654e3a"/><stop offset=".16" stop-color="#b89562"/><stop offset=".37" stop-color="#fce4b1"/><stop offset=".52" stop-color="#b89562"/><stop offset=".89" stop-color="#654e3a"/><stop offset="1" stop-color="#b89562"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fce4b1" stop-opacity=".47"/><stop offset=".48" stop-color="#b89562" stop-opacity=".28"/><stop offset="1" stop-color="#b89562" stop-opacity="0"/></radialGradient>
+<path id="star" d="M0-8Q.7-.5 6 0Q.6.7 0 8Q-.7.5-6 0Q-.5-.6 0-8" fill="#fff3d5"/>
+</defs>
+<ellipse fill="url(#glow)" cx="140" cy="75" rx="92" ry="71"/>
+<g fill="none" stroke="url(#edge)" opacity=".58" stroke-width=".7">
+ <path d="M0 118H76Q96 119 126 90L175 42Q185 32 210 31M0 111H75Q101 108 128 78L173 35Q184 25 210 24"/>
+ <path d="M28 7H174Q198 7 198 31V80M22 21H58L91 55H178" stroke-dasharray="1 4"/>
+</g>
+<g transform="rotate(11 148 72)">
+ <path fill="#241f2b" opacity=".7" d="M115 39Q115 31 125 31H185V119H125Q115 119 115 109Z"/>
+ <path fill="#2e3c44" stroke="url(#edge)" d="M115 36Q115 29 123 29H183V116H125Q115 116 115 108Z"/>
+ <path fill="url(#glass)" stroke="url(#edge)" d="M116 35Q116 28 124 27H181V113H126Q116 113 116 106Z"/>
+ <path fill="none" stroke="#7f6b49" stroke-width=".8" d="M126 108H181M126 110H170M179 45V114M177 60V112M175 94V115"/>
+ <path fill="#a9654e" stroke="url(#edge)" stroke-width=".6" d="M146 104H155V125L150 121L146 125Z"/>
+ <path fill="#283e3f" stroke="url(#edge)" d="M112 32Q112 23 120 23H177V105H122Q114 105 112 110Z"/>
+ <path fill="url(#glass)" opacity=".22" d="M112 32Q112 23 120 23H177V105H122Q114 105 112 110Z"/>
+ <path fill="url(#metal)" opacity=".5" d="M112 32Q112 23 121 23V105Q115 105 112 110Z"/>
+ <g fill="none" stroke="url(#edge)">
+  <path d="M118 24V104M122 24V103" opacity=".51"/>
+  <path d="M126 28H167Q167 33 172 33V95Q167 95 167 101H126Z" stroke-width=".7"/>
+  <path d="M129 31H164L169 36V92L164 98H129Z" stroke-dasharray="1 2" opacity=".56"/>
+  <path d="M141 81H157M144 84H154M148 71V42M136 56L148 42 161 56 148 71Z"/>
+  <circle cx="148" cy="56" r="7"/>
+ </g>
+ <use xlink:href="#star" x="148" y="56"/>
+ <path fill="none" stroke="url(#metal)" stroke-width="3" d="M167 23V105"/>
+</g>
+<g transform="rotate(28 180 91)">
+ <path fill="url(#metal)" stroke="url(#edge)" stroke-width=".55" d="M177 54Q177 51 182 54L183 108L180 121L177 108Z"/>
+ <path fill="#363137" d="M178 56H182V73H178ZM178 77H182V102H178ZM179 117H181L180 121Z"/>
+ <path stroke="#fce4b1" d="M183 55Q186 57 185 72M179 57V71M179 78V99" opacity=".66"/>
+</g>
+<use xlink:href="#star" x="194" y="42"/>
+<g fill="#fce4b1" opacity=".7"><circle cx="84" cy="49" r="2"/><circle cx="191" cy="24" r="1.2"/><circle cx="92" cy="96" r="1.4"/></g>
+</svg>

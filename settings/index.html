@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="/JNX.s_basement/profile/styles.css?v=9aee367c0e">
   <link rel="stylesheet" href="/JNX.s_basement/shared/nav.css?v=c0e1f2b57d">
   <link rel="stylesheet" href="/JNX.s_basement/integration.css?v=679088ff0e">
-  <script src="/JNX.s_basement/app.js?v=c37160d042" type="module"></script>
-</head>
+  <script src="/JNX.s_basement/app.js?v=060" type="module"></script>
+<script src="../shared/journey.js"></script></head>
 <body data-motion="still">
   <div class="environment" aria-hidden="true">
     <div class="landscape active" data-landscape="lake"></div><div class="night-grade"></div>
@@ -68,12 +68,12 @@
           <div class="identity-title"><h1 id="profile-title"></h1><span id="profile-handle" class="handle"></span></div>
           <p id="profile-bio" class="identity-bio"></p>
         </div>
-        <button type="button" class="button primary" id="profile-dm" hidden>发消息</button><div class="identity-actions" id="profile-actions"><a class="button primary" href="/JNX.s_basement/settings/">编辑资料</a></div>
+        <button type="button" class="button primary" id="profile-dm" hidden>发消息</button><div class="identity-actions" id="profile-actions"><a class="button primary" data-destination="settings/" href="/JNX.s_basement/settings/">编辑资料</a></div>
       </section>
     </section>
     <section id="settings" hidden>
-      <header class="settings-head"><div><h1>设置中心</h1><p>资料与基地偏好</p></div>
-        <a class="settings-user" href="/JNX.s_basement/profile/"><span class="avatar"><img id="settings-avatar" alt="" hidden><span id="settings-initial"></span></span><span id="settings-name"></span></a>
+      <header class="settings-head"><div><a class="button subtle" data-return href="../">← 返回首页</a><h1>设置中心</h1><p>资料与基地偏好</p></div>
+        <a class="settings-user" data-destination="profile/" href="/JNX.s_basement/profile/"><span class="avatar"><img id="settings-avatar" alt="" hidden><span id="settings-initial"></span></span><span id="settings-name"></span></a>
       </header>
       <div class="settings-layout">
         <nav class="settings-nav" aria-label="设置分类">

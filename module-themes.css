@@ -349,3 +349,155 @@ body[data-scene="night"] .art-module { --art-brightness: .85; }
 #enter-management span{margin-left:5px;color:#c9c2e6}
 #enter-management:hover{background:#413a57aa}
 @media(max-width:620px){.welcome-line{margin-top:17px;gap:8px 10px}}
+
+/* Each additional pinned theme uses its own transparent illustration. */
+.art-module[data-theme="practice"] { --rail: #97cdc3; --ink: #b9e1de; --theme-glass: 27 55 61; }
+.art-module[data-theme="studio"]   { --rail: #d8ab9c; --ink: #f1cfb2; --theme-glass: 67 47 50; }
+.art-module[data-theme="journal"]  { --rail: #abb694; --ink: #dce2c7; --theme-glass: 47 60 52; }
+.art-module[data-theme="moments"]  { --rail: #ecb1ac; --ink: #f9d4cc; --theme-glass: 77 47 57; }
+.art-module[data-theme="members"]  { --rail: #b2a6d7; --ink: #ebe2ff; --theme-glass: 51 47 74; }
+.art-module[data-theme="contribute"] { --rail: #88bcc7; --ink: #c9e3ed; --theme-glass: 33 51 74; }
+.art-module[data-theme="activity"] { --rail: #af9ebf; --ink: #ecdff0; --theme-glass: 54 45 75; }
+.art-module[data-theme="profile"]  { --rail: #a5bfb9; --ink: #deeae6; --theme-glass: 37 55 59; }
+.art-module[data-theme="settings"] { --rail: #98afc7; --ink: #dceaf8; --theme-glass: 41 49 64; }
+.art-module[data-theme="desk"]     { --rail: #b8ac85; --ink: #ede0c0; --theme-glass: 56 55 47; }
+.art-module[data-theme="games"]    { --rail: #a4aaca; --ink: #dbdef3; --theme-glass: 48 46 81; }
+.art-module[data-theme="points"]   { --rail: #d3ab79; --ink: #f8ddad; --theme-glass: 71 45 39; }
+
+.illustrated-pin .art-module__art {
+  inset-block: 0;
+  --art-fade: linear-gradient(90deg, transparent, #000 52%);
+}
+.illustrated-pin .art-module__trim {
+  --etched: color-mix(in srgb, var(--rail) 48%, transparent);
+  color: var(--etched);
+  background: linear-gradient(120deg, var(--etched), transparent) left top / 28% 1px no-repeat;
+}
+.illustrated-pin .art-module__trim::before {
+  top: -2px; left: 9%;
+  width: 4px; height: 4px;
+  transform: rotate(45deg);
+  background: var(--rail);
+  box-shadow: 0 0 8px var(--rail);
+}
+.illustrated-pin .art-module__trim::after {
+  bottom: -1px; right: -1px;
+  width: 16%; height: 9%;
+  border: solid;
+  border-width: 0 1px 1px 0;
+  border-bottom-right-radius: inherit;
+}
+.art-module:is([data-theme="settings"], [data-theme="practice"], [data-theme="games"]) .art-module__trim {
+  background: repeating-linear-gradient(90deg, var(--etched) 0 1px, transparent 1px 5px) left 8px top / 34% 4px no-repeat;
+}
+.art-module:is([data-theme="settings"], [data-theme="practice"], [data-theme="games"]) .art-module__trim::before {
+  transform: none;
+  top: auto; bottom: -2px; left: 7%;
+  width: 15px; height: 2px;
+  box-shadow: 18px 0 var(--etched);
+}
+.art-module:is([data-theme="journal"], [data-theme="desk"], [data-theme="studio"]) .art-module__trim {
+  border-radius: 3px;
+}
+.art-module:is([data-theme="journal"], [data-theme="desk"], [data-theme="studio"]) .art-module__trim::before {
+  transform: none;
+  top: 3px; left: 3px;
+  width: 20%; height: 10%;
+  background: none;
+  box-shadow: none;
+  border: solid;
+  border-width: 1px 0 0 1px;
+}
+@media (max-width: 640px) {
+  .illustrated-pin .art-module__art { inset-block: 9px 3px; }
+  .illustrated-pin .module-description { text-wrap: balance; }
+}
+@media (max-width: 365px) {
+  .illustrated-pin .art-module__art { inset-block: 18px 6px; }
+}
+
+/* Ordinary browsing never exposes a pin action. */
+.pin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+  min-height: 50px;
+}
+.pin-toolbar .quiet-button { min-height: 42px; }
+#pin-count { margin-right: auto; font-size: 13px; color: #d4cfe5; font-variant-numeric: tabular-nums; }
+.category-page .pin-toolbar { margin: 0 0 12px; }
+.editing-pins .pin-toolbar {
+  position: sticky;
+  z-index: 10;
+  top: calc(max(10px, env(safe-area-inset-top)) + 62px);
+  padding: 4px 5px 4px 12px;
+  border-radius: 11px;
+  background: rgb(var(--surface) / .88);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 1px var(--scene-line), 0 8px 20px #0b071834;
+}
+.editing-pins :is(#catalog, #catalog-content, .directory-item) { scroll-margin-top: 140px; }
+.editing-pins #manage-pins { background: #dbd1f2; color: #272239; }
+.editing-pins #manage-pins .icon { color: inherit; }
+.editing-pins .pin-button {
+  width: 42px;
+  height: 42px;
+  background: #cfc3e40b;
+  border-color: var(--scene-line);
+}
+.editing-pins .pin-button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--group-ink) 16%, transparent);
+  color: var(--group-ink);
+  border-color: color-mix(in srgb, var(--group-ink) 36%, transparent);
+}
+@media (max-width: 440px) {
+  .pin-toolbar { gap: 6px; }
+  .editing-pins .pin-toolbar { padding-left: 9px; }
+  .pin-toolbar .quiet-button { padding-inline: 8px; }
+  #pin-count { font-size: 12px; }
+  .editing-pins .catalog .directory-open { padding-left: 6px; gap: 5px; }
+}
+
+/* Rewards remain a normal directory item as well as a member shortcut. */
+.reward-shortcut {
+  position: fixed;
+  z-index: 9;
+  right: max(14px, env(safe-area-inset-right), 1.6vw);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 5px);
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 1px solid #e4c3986e;
+  background: radial-gradient(ellipse at 44% 22%, #dca27540, transparent 69%), rgb(var(--surface) / .86);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 -4px 16px #945c352a, inset 0 1px #ffe7bc24, 0 7px 20px #09051282;
+}
+.reward-shortcut:is(:focus-visible, :hover) { border-color: #f0cd93; }
+.reward-shortcut img { display: block; object-fit: contain; width: 84%; height: 84%; }
+.reward-badge {
+  position: absolute;
+  inset: -2px -2px auto auto;
+  min-width: 19px;
+  padding: 0 4px;
+  line-height: 17px;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  border: 1px solid #ffbeb5ba;
+  border-radius: 999px;
+  color: white;
+  background: #be3444;
+  box-shadow: 0 2px 8px #66142d6e;
+}
+.editing-pins .reward-shortcut { display: none; }
+.footer { padding-bottom: calc(84px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .reward-shortcut { width: 51px; height: 51px; }
+  .footer { gap: 8px; }
+}

@@ -7,7 +7,7 @@
  const nav=document.createElement('nav');
  nav.className='alpha-links';
  for(const [path,label] of [['','首页'],['chat/','聊天'],['profile/','资料'],['settings/','设置']]){
-   const a=document.createElement('a'); a.href=Jnx.route(path);a.textContent=label;
+   const a=document.createElement('a'); a.href=path&&Jnx.journey?Jnx.journey.link(path):Jnx.route(path);a.textContent=label;
    if(!path && header.dataset.alphaNav==='home')a.setAttribute('aria-current','page');
    nav.append(a);
  }

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 210 140">
+<defs>
+<linearGradient id="edge" x2=".85" y2=".9"><stop stop-color="#fff8ea"/><stop offset=".22" stop-color="#ffe2c8"/><stop offset=".47" stop-color="#e28d79"/><stop offset=".72" stop-color="#fff5d7"/><stop offset="1" stop-color="#644355"/></linearGradient>
+<linearGradient id="glass" x2=".5" y2="1"><stop stop-color="#ffe2c8" stop-opacity=".83"/><stop offset=".35" stop-color="#e28d79" stop-opacity=".82"/><stop offset="1" stop-color="#644355"/></linearGradient>
+<linearGradient id="metal" x2=".95" y2=".1"><stop stop-color="#644355"/><stop offset=".16" stop-color="#e28d79"/><stop offset=".37" stop-color="#ffe2c8"/><stop offset=".52" stop-color="#e28d79"/><stop offset=".89" stop-color="#644355"/><stop offset="1" stop-color="#e28d79"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffe2c8" stop-opacity=".47"/><stop offset=".48" stop-color="#e28d79" stop-opacity=".28"/><stop offset="1" stop-color="#e28d79" stop-opacity="0"/></radialGradient>
+</defs>
+<path d="M0 5h179l24 17v94l-18 18H5" stroke="#ffe2c8" stroke-opacity=".38" fill="none"/>
+<path d="M89 131c30-23 5-53 32-84 23-26 57-31 86-25v93l-21 17Z" fill="url(#glow)"/>
+<g transform="translate(124 13) rotate(8 38 66)">
+<g stroke="url(#metal)" fill="none" stroke-width="6"><path d="M7 122 35 5l31 117M36 122V3"/></g>
+<path d="M-5 32v64h79V6Z" fill="#1f1122" opacity=".72"/>
+<rect x="0" y="21" width="72" height="67" rx="2" fill="url(#glass)" stroke="url(#edge)" stroke-width="3"/>
+<circle cx="48" cy="38" r="10" fill="#ffe7bf"/>
+<path d="m2 72 21-23 8 8 12-11 16 11 11-4v33H2Z" fill="#95636b"/>
+<path d="m3 74 31-14 11 5 25-8v29H2Z" fill="#93c4c2"/>
+<path d="m2 66 18 3 16 10 33-13v20H2Z" fill="#255060"/>
+<g fill="none" stroke="#ffe2c8" stroke-width="1.2">
+<path d="m2 72 21-23-3 7 5-1 6 2m3-3 9-8v6l5-1m4 12 15-4M38 78l28-10"/>
+<path d="M45 29h17m-45 4h17m-8 3h33" opacity=".65"/></g>
+<path d="M31 18h12v8H31Z" fill="url(#metal)" stroke="#ffe2c8"/>
+<rect x="-5" y="88" width="82" height="6" rx="2" fill="url(#glass)" stroke="url(#edge)"/>
+</g>
+<g transform="translate(188 66) rotate(27)">
+<path d="M-3 2H3L2 84H-2Z" fill="url(#metal)"/>
+<path d="M-3 2Q-11-6 2-26q-2 7 2 13Q9-4 3 2Z" fill="#93c4c2" stroke="#cddacf"/>
+<path d="M-4 0h8v16h-8Z" fill="url(#metal)" stroke="#ffe2c8"/>
+</g>
+</svg>

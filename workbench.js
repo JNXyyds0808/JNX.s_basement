@@ -33,13 +33,20 @@ const catalogSearch = document.querySelector('#catalog-search');
 const catalogEmpty = document.querySelector('#catalog-empty');
 const catalogStatus = document.querySelector('#catalog-status');
 const pinStatus = document.querySelector('#pin-status');
+const toolbar = document.querySelector('.pin-toolbar');
+const editButton = document.querySelector('#manage-pins');
+const sortButton = document.querySelector('#sort-pins');
+const pinCount = document.querySelector('#pin-count');
+const gift = document.querySelector('#reward-shortcut');
+let editing = false;
+let editorUser = null;
 const onCategoryPage = document.body.classList.contains('category-page');
 const selectedGroup = onCategoryPage && moduleGroups.find(group =>
   group.id === new URLSearchParams(location.search).get('group'));
 if (selectedGroup) {
   document.querySelector('#category-name').textContent = selectedGroup.label;
   document.title = selectedGroup.label + ' · JNX';
-  document.querySelector('#category-back').href = './#group-' + selectedGroup.id;
+  document.querySelector('#category-back').href = Jnx.journey.has() ? Jnx.journey.back() : './#group-' + selectedGroup.id;
   const art = document.querySelector('#category-art');
   art.src = Jnx.route('assets/themes/' + selectedGroup.art + '-640.webp');
   art.hidden = false;
@@ -54,11 +61,16 @@ function icon(name, className = '') {
   return node;
 }
 
+// The journey helper records a validated parent rather than a browser-history offset.
+const moduleURL = (target, anchor) => Jnx.journey.link(target, onCategoryPage ? undefined : anchor);
+document.querySelectorAll('a[data-journey]').forEach(a => {
+  a.href = moduleURL(a.getAttribute('href'), a.closest('.catalog, .footer') ? '#catalog' : '#workbench');
+});
+
 function moduleButton(module, className) {
   if (module.route) {
     const link = element('a', className);
-    const source = selectedGroup && ['members','archive'].includes(module.id) ? '?source='+encodeURIComponent(selectedGroup.id) : '';
-    link.href = Jnx.route(module.route + source);
+    link.href = moduleURL(module.route, className === 'directory-open' ? '#catalog' : '#workbench');
     link.dataset.module = module.id;
     return link;
   }
@@ -77,16 +89,22 @@ function renderTheme(card, module) {
   trim.setAttribute('aria-hidden', 'true');
 
   const art = element('picture', 'art-module__art');
-  const compact = element('source');
-  compact.media = '(max-width: 640px)';
-  compact.srcset = Jnx.route(`assets/themes/${module.art}-640.webp`);
   const image = element('img');
-  image.src = Jnx.route(`assets/themes/${module.art}.webp`);
-  image.width = 1100;
-  image.height = 733;
+  if (['neural', 'folio', 'dialogue'].includes(module.art)) {
+    const compact = element('source');
+    compact.media = '(max-width: 640px)';
+    compact.srcset = Jnx.route(`assets/themes/${module.art}-640.webp`);
+    art.append(compact);
+    image.src = Jnx.route(`assets/themes/${module.art}.webp`);
+  } else {
+    card.classList.add('illustrated-pin');
+    image.src = Jnx.route(`assets/pins/${module.art}.svg`);
+  }
+  image.width = 210;
+  image.height = 140;
   image.alt = '';
   image.decoding = 'async';
-  art.append(compact, image);
+  art.append(image);
 
   const copy = element('span', 'art-module__copy');
   const action = element('span', 'art-module__action', module.action);
@@ -99,8 +117,9 @@ function renderTheme(card, module) {
 }
 
 function renderPins() {
+  pinCount.textContent = `已置顶 ${pins.length} / ${Jnx.pinLimit}`;
+  sortButton.hidden = !editing || !pins.length;
   if (!pinnedModules) return;
-  document.querySelector('#manage-pins').hidden=!Jnx.account().userId;
   pinnedModules.replaceChildren();
   for (const id of pins.slice(0, Jnx.pinLimit)) {
     const module = modules.get(id);
@@ -118,7 +137,7 @@ function renderPins() {
 }
 
 function syncPinButton(button) {
-  button.hidden=!Jnx.account().userId;
+  button.hidden = !editing;
   const isPinned = pins.includes(button.dataset.pin);
   const title = modules.get(button.dataset.pin).title;
   button.setAttribute('aria-pressed', String(isPinned));
@@ -137,7 +156,7 @@ function tellPinStatus(text) {
 }
 
 function setPins(next, message, status = pinStatus) {
-  if (!Jnx.account().userId) return;
+  if (!editing || !editorUser || editorUser !== Jnx.account().userId) return;
   pins = next;
   const saved = Jnx.write('pins', pins);
   renderPins();
@@ -162,6 +181,7 @@ function moduleRow(module) {
   pin.append(icon('add'));
   syncPinButton(pin);
   pin.addEventListener('click', () => {
+    if (!editing || !editorUser || editorUser !== Jnx.account().userId) return;
     pins = readPins();
     const pinned = pins.includes(module.id);
     if (!pinned && pins.length >= Jnx.pinLimit) {
@@ -227,7 +247,7 @@ function renderCatalog(announce = false) {
       if (!onCategoryPage) {
         const more = element('a', 'expand-group', '展开更多');
         more.setAttribute('aria-label', group.label + '，展开更多');
-        more.href = 'category.html?group=' + encodeURIComponent(group.id);
+        more.href = moduleURL('category.html?group=' + encodeURIComponent(group.id), '#catalog');
         more.insertAdjacentHTML('beforeend', lineIcon('next'));
         heading.append(more);
       }
@@ -262,8 +282,13 @@ function setupPins() {
   const status = element('p', 'dialog-result pin-editor-status');
   status.setAttribute('role', 'status');
   const catalogLink = element('a', 'quiet-button', '从目录添加模块');
-  catalogLink.href = '#catalog';
-  catalogLink.dataset.nav = 'catalog';
+  if (onCategoryPage) {
+    catalogLink.href = '#catalog-content';
+    catalogLink.onclick = () => { lastTrigger = null; dialog.close(); };
+  } else {
+    catalogLink.href = '#catalog';
+    catalogLink.dataset.nav = 'catalog';
+  }
 
   function render(focusId, focusAction) {
     list.replaceChildren();
@@ -332,7 +357,7 @@ document.addEventListener('click', event => {
   dialogTitle.textContent = info.title;
   dialogSubtitle.textContent = info.subtitle ?? '目录示例';
   const setup = panels[info.panel ?? key];
-  if (key === 'pins' && !Jnx.account().userId) return;
+  if (key === 'pins' && (!editing || !Jnx.account().userId)) return;
   if (setup) setup();
   else dialogContent.replaceChildren(element('p', 'dialog-note', info.example));
   if (!dialog.open) dialog.showModal();
@@ -345,13 +370,75 @@ dialog.addEventListener('close', () => {
   activePanel = null;
   lastTrigger?.focus({ preventScroll: true });
 });
-renderPins();
-renderCatalog();
-Jnx.watch(['pins'], () => {
+function setEditing(enabled) {
+  editing = Boolean(enabled && editorUser && editorUser === Jnx.account().userId);
+  document.body.classList.toggle('editing-pins', editing);
+  toolbar.hidden = editButton.hidden = !editorUser;
+  editButton.setAttribute('aria-pressed', String(editing));
+  editButton.lastElementChild.textContent = editing ? '完成' : '编辑置顶';
+  setIcon(editButton.querySelector('.icon'), editing ? 'check' : 'edit');
+  pinCount.hidden = !editing;
+  sortButton.hidden = !editing || !pins.length;
+  catalogContent.querySelectorAll('[data-pin]').forEach(syncPinButton);
+  if (!editing && dialog.open && activePanel === 'pins') dialog.close();
+}
+editButton.onclick = () => setEditing(!editing);
+document.addEventListener('keydown', event => {
+  if (!editing || event.key !== 'Escape' || dialog.open || document.activeElement === catalogSearch) return;
+  setEditing(false);
+  editButton.focus({ preventScroll: true });
+});
+
+function paintGift(unclaimed) {
+  const badge = gift.querySelector('.reward-badge');
+  const count = Math.max(0, Math.floor(Number(unclaimed) || 0));
+  badge.hidden = count === 0;
+  badge.textContent = count > 99 ? '99+' : String(count);
+  gift.title = count ? `积分中心，有 ${count} 份奖励待领取` : '积分中心';
+  gift.setAttribute('aria-label', gift.title);
+}
+let rewardRevision = 0;
+async function refreshGift() {
+  if (!gift || !editorUser || !Jnx.six) return;
+  const revision = ++rewardRevision;
+  try {
+    const data = await Jnx.six.call('summary', {});
+    if (revision === rewardRevision && editorUser === Jnx.account().userId) paintGift(data.unclaimed);
+  } catch { /* Keep the shortcut usable if the summary is temporarily unavailable. */ }
+}
+if (gift) {
+  document.addEventListener('jnx:rewards', event => {
+    if (!editorUser || editorUser !== Jnx.account().userId) return;
+    ++rewardRevision;
+    paintGift(event.detail.unclaimed);
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshGift(); });
+}
+function syncWorkspace() {
+  const user = Jnx.account().userId || null;
+  if (editorUser !== user) {
+    editorUser = user;
+    setEditing(false);
+    if (gift) {
+      ++rewardRevision;
+      gift.hidden = !user;
+      paintGift(0);
+      refreshGift();
+    }
+  }
   pins = readPins();
   renderPins();
   catalogContent.querySelectorAll('[data-pin]').forEach(syncPinButton);
-  if (activePanel === 'pins') Jnx.account().userId ? setupPins() : dialog.close();
+  if (editing && activePanel === 'pins') setupPins();
+}
+renderCatalog();
+syncWorkspace();
+Jnx.watch(['pins'], syncWorkspace);
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  setEditing(false);
+  syncWorkspace();
+  refreshGift();
 });
 if (!onCategoryPage && location.hash.startsWith('#group-')) {
   document.getElementById(location.hash.slice(1))?.scrollIntoView();

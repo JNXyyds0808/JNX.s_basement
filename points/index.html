@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://qdehfgjifhtczkrpuadl.supabase.co; img-src 'self' data: blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111928">
+<title>积分中心 · JNX</title>
+<link rel="icon" href="chest.svg">
+<link rel="stylesheet" href="../shared/nav.css">
+<link rel="stylesheet" href="center.css">
+<script defer src="../shared/platform.js"></script>
+<script defer src="../shared/navigation.js"></script>
+<script defer src="../shared/management.js"></script>
+<script defer src="shop.js"></script>
+<script defer src="center.js"></script>
+</head>
+<body>
+  <header class="alpha-nav" data-alpha-nav="points"></header>
+  <main>
+    <div class="upper"><a id="back" href="../" data-return>← 返回上一级</a><a id="manager" href="../hub/?manage#manage" hidden>管理主页 ↗</a></div>
+    <h1>积分中心<span>.</span></h1>
+    <section id="gate" role="status">正在读取积分…</section>
+    <div id="account" hidden>
+      <section class="overview" aria-label="积分概览">
+        <div class="balance">
+          <h2>可用积分</h2>
+          <div><strong id="balance"></strong> <small>PTS</small></div>
+          <button id="history" type="button">积分明细 <span aria-hidden="true">↗</span></button>
+        </div>
+        <div id="chart"></div>
+      </section>
+      <nav aria-label="积分中心" id="sections">
+        <a href="#daily">日常任务</a>
+        <a href="#contribute">贡献积分</a>
+        <a href="#shop">积分商店</a>
+      </nav>
+      <div id="section"></div>
+    </div>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>
