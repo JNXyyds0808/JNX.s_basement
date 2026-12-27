@@ -1,5 +1,6 @@
 // Isolated campaign walkthrough. A separate adapter is selected at build time.
 import {request,preview,configure,local} from './transport.js';
+import {makeBatches} from './drive-batch.js';
 const word={pending:'待核查',approved:'已通过',rejected:'已退回',retake:'需补拍',withdrawn:'已撤稿'};
 const date=s=>new Date(s).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 function driveId(link){
@@ -20,6 +21,7 @@ export async function setup({map,refresh,pick,box,close,select,panel,actions,$,e
  const urls=new Set();
  const reviewing=()=>session?.role==='reviewer';
  const label=id=>title(map.byId.get(id))||id;
+ const batches=makeBatches({map,pick,page,select,panel,$,esc,toast,on,label,sessionName:()=>session.name});
  const entry=()=>reviewing()?'核查队列':'上传记录';
  const note=local?'本页模拟，刷新后清空。只用测试图片，不发放正式积分。':'私有测试，使用合成账号和非敏感样本。积分不会进入主站。';
  const reset=()=>{for(const d of files)URL.revokeObjectURL(d.src);files=[];current=0;rights=false};
@@ -41,9 +43,9 @@ export async function setup({map,refresh,pick,box,close,select,panel,actions,$,e
    for(const img of root.querySelectorAll('[data-photo]'))loadPhoto(img,img.dataset.photo);
  }
  function actionbar(){
-  actions.innerHTML=`<button class="primary" id="post">${icon('camera')}${reviewing()?'核查照片':files.length?'继续投稿':'试投照片'}</button>
+  actions.innerHTML=`<button class="primary" id="post">${icon('camera')}${reviewing()?'核查照片':files.length?'继续投稿':'Drive 登记'}</button>
    <button id="log">${reviewing()?'切回成员':'上传记录'}</button>${reviewing()?'':'<button id="as-reviewer">模拟审核</button>'}`;
-  on('#post',()=>reviewing()?records():form());
+  on('#post',()=>reviewing()?records():files.length?form():batches.form());
   on('#log',()=>reviewing()?switchRole():records());
   on('#as-reviewer',switchRole);
  }
@@ -111,7 +113,8 @@ export async function setup({map,refresh,pick,box,close,select,panel,actions,$,e
  async function details(f){
   const ops=$('#ops');if(!ops)return;
   cleanup();
-  ops.innerHTML=reviewing()?'':`<button id="take-here" class="full primary">${icon('camera')}为这里试投照片</button>`;
+  ops.innerHTML=reviewing()?'':`<div class="btns"><button id="batch-here" class="primary">Drive 登记</button><button id="take-here" class="ghost">${icon('camera')}试投照片</button></div>`;
+  on('#batch-here',()=>batches.form(f.id));
   on('#take-here',()=>form(f.id));
   if(local&&!reviewing()&&(localViews.has(f.id)||!map.photo.has(f.id)))tryHere(ops,f);
   if(!map.photo.has(f.id))return;
@@ -134,12 +137,14 @@ export async function setup({map,refresh,pick,box,close,select,panel,actions,$,e
   page(entry(),who.name+'　/　'+stats,`<p class="fine">${note}</p>
    <div class="btns"><button class="ghost" id="role">${reviewing()?'切回成员':'模拟审核'}</button>
    ${reviewing()?'':'<button id="more-photos" class="primary">继续投稿</button>'}</div>
+   ${reviewing()?'':`<button id="batch-list" class="item">Drive 登记 · ${batches.count()} 组 ↗</button>`}
    <div id="my-list">${rows.map(x=>`<button class="item proof-row" ${x.status==='withdrawn'?'disabled':''}>
     ${thumb(x)}<span><b>${esc(x.name)}</b> · ${word[x.status]} ${x.award?' · +10':''}<small>${esc(date(x.created))}</small></span>${x.status==='withdrawn'?'':'↗'}</button>
     ${x.status==='approved'?`<button class="full ghost view-on-map" data-spot="${esc(x.targets[0])}">在地图查看 · ${esc(label(x.targets[0]))} ↗</button>`:''}`).join('')||'<p class="blank">这里会显示照片、成员名和提交时间。</p>'}</div>`);
   bindTargets();
   panel.querySelectorAll('.proof-row').forEach((button,i)=>button.onclick=()=>inspect(rows[i],records));
   photos(panel);on('#role',switchRole);on('#more-photos',()=>form());
+  on('#batch-list',batches.list);
  }
  function inspect(x,back){
   const canReview=reviewing()&&x.status==='pending';
@@ -281,6 +286,7 @@ export async function setup({map,refresh,pick,box,close,select,panel,actions,$,e
   actionbar();
   if(start==='records')await records();
   else if(start==='upload'&&!reviewing())form();
+  else if(start==='batch'&&!reviewing())batches.form(map.selected);
  }
  const encodeLocal=configure(map,await fetch('./area.json').then(r=>r.json()));session=await request('session');
  addEventListener('pagehide',()=>{reset();cleanup();localViews.clear();actions.replaceChildren();panel.replaceChildren();panel.hidden=true});

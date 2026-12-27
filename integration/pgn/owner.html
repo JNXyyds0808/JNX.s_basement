@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://drive.google.com; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>街景底片簿 · Project Great Neck</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./owner.css">
+</head>
+<body>
+<canvas id="map" aria-label="大颈街区地图，拖动平移，双指缩放"></canvas>
+<div id="markers"></div>
+<nav><button id="reset" title="全览" aria-label="回到全览">◎</button><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button></nav>
+<div id="identity"><span class="wind">✥</span><div><strong>Great Neck</strong><small>JNX　/　私人档案</small></div></div>
+<main>
+<header><div><div id="stamp">PGN　/　FIELD NOTES</div><h1>街景底片簿</h1></div><button id="toggle" aria-expanded="true">收起</button></header>
+<div id="content">
+<section id="directory">
+<div class="meta" id="meta">正在读取分组…</div>
+<input type="search" id="query" aria-label="查找实拍记录" placeholder="搜路名、店名、组号或 IMG 编号">
+<div class="modes"><button id="all" aria-pressed="true">全部</button><button id="front" aria-pressed="false">店面相关</button></div>
+<div id="list"></div>
+</section>
+<section id="record" hidden></section>
+</div>
+</main>
+<footer><span id="scale"></span><a href="sources.html" rel="noreferrer" target="_blank">© OpenStreetMap · NYS · Microsoft</a></footer>
+<div id="loading">正在展开街区地图…</div>
+<script type="module" src="owner.js"></script>
+</body>
+</html>
