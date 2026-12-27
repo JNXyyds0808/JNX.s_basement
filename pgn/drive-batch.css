@@ -1,0 +1,15 @@
+#panel .db {overflow-wrap:anywhere}
+#panel .db .tabs button {min-height:40px;font-size:14px}
+#panel .db label:not(.consent) {color:var(--ink);font-weight:550}
+#panel .db :is(input,textarea,select) {margin-top:4px;font-weight:400}
+#panel .db .db-pair {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}
+#panel .db .db-pair label {min-width:0;margin-bottom:0}
+#panel .db .db-pair :is(input,select) {height:44px;padding-inline:7px}
+#panel .db .db-id {font:12px/1.5 monospace;letter-spacing:.2px}
+#panel .db #db-shop-options {background:#f0eee1;border-radius:10px;padding:1px 11px;margin-top:8px}
+#panel .db #db-open {margin-top:8px}
+#panel .db .full + small,#panel .db .item + small {margin-top:12px}
+#panel .db-directions summary{cursor:pointer;padding:8px 0;font-size:13px;color:var(--teal)}
+#panel .db-override{display:grid;grid-template-columns:minmax(0,1fr) minmax(87px,32%) 35px;gap:5px;align-items:center;margin-bottom:7px}
+#panel .db-override :is(input,select){height:44px;padding-inline:6px;margin:0}
+#panel .db-override button{font-size:20px;padding-inline:0}

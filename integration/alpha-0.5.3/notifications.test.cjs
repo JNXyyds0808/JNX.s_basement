@@ -60,7 +60,11 @@ async function run(){
    assert.equal(u.searchParams.get(param),id);assert.equal(u.hash,hash);
    if(tab!=='members')assert(u.searchParams.has('manage'));
   };
-  await count(3);await p.click('#manage-alerts');await p.waitForSelector('#owner-inbox[open]');
+  await count(3);
+  const desk=new URL(await p.getAttribute('a.manage-item:has-text("街景归档台")','href'),p.url());
+  assert.equal(desk.origin,origin);assert.equal(desk.pathname,route+'assistant/');
+  assert.equal(desk.searchParams.get('from'),'manage');
+  await p.click('#manage-alerts');await p.waitForSelector('#owner-inbox[open]');
   await inspect('cases','hub','review',request.id,'#contribute');
   assert.equal(await p.locator('#alert-list img[src=x]').count(),0);
   await p.click('#alert-list a');await p.waitForSelector('details.alert-target[open]');

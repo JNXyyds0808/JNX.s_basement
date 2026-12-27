@@ -1,5 +1,5 @@
--- Offline proposal. Run once only after preflight and approval. The private bucket
--- is provisioned separately through Storage API. There is no prebound assistant.
+-- Run once only after preflight and approval. The private bucket is declared in
+-- bucket.sql. There is no prebound assistant.
 begin;
 create schema pgn_private;
 revoke all on schema pgn_private from public,anon,authenticated;
@@ -15,6 +15,7 @@ create table pgn_private.batch(
  id uuid primary key default gen_random_uuid(), member uuid not null references auth.users(id),
  request uuid not null, unique(member,request),
  created timestamptz not null default now(), version int not null default 1,
+ consent_version text not null default 'pgn-originals-1',consented_at timestamptz not null default now(),
  status text not null default 'draft' check(status in ('draft','queued','working','review','exception','approved','rejected','withdrawn')),
  info jsonb not null, holder uuid, lease_session uuid, expires timestamptz,
  folder text, note text, verdict text,
@@ -133,9 +134,9 @@ begin
  else
   if (select count(*) from pgn_private.batch where member=u and created>now()-interval '24 hours')>=12
     then raise exception '已达到今日试点上限';end if;
-  -- Trial budget counts abandoned reservations as well. Manual cleanup only.
-  select coalesce(sum(case when b.status='draft' then 12582912 else
-   greatest(f.bytes,(o.metadata->>'size')::bigint) end),0) into total
+  -- Hold the full slot for two hours. Afterwards count only retained objects.
+  select coalesce(sum(case when b.status='draft' and b.created>now()-interval '2 hours' then 12582912
+   when o.name is not null then coalesce((o.metadata->>'size')::bigint,12582912) else 0 end),0) into total
    from pgn_private.file f join pgn_private.batch b on b.id=f.batch
    left join storage.objects o on o.bucket_id='jnx-pgn-inbox' and o.name=b.id::text||'/'||f.id::text;
   insert into pgn_private.batch(member,request,info) values(u,req,info) returning * into item;
@@ -155,7 +156,7 @@ begin
 end$$;
 revoke all on function pgn_private.reserve(uuid,jsonb) from public,anon,authenticated;
 
-create function public.pgn_desk(op text,body jsonb default '{}'::jsonb)
+create function pgn_private.dispatch(op text,body jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  u uuid:=auth.uid(); sid uuid:=(auth.jwt()->>'session_id')::uuid; kind text;
@@ -242,6 +243,12 @@ begin
  insert into pgn_private.log(actor,task,action,revision) values(u,t.id,op||':'||t.status,t.version+1);
  return 'true'::jsonb;
 end$$;
+revoke all on function pgn_private.dispatch(text,jsonb) from public,anon,authenticated;
+grant execute on function pgn_private.dispatch(text,jsonb) to authenticated;
+create function public.pgn_desk(op text,body jsonb default '{}'::jsonb)
+ returns jsonb language sql security invoker set search_path='' as $$
+ select pgn_private.dispatch(op,body)
+$$;
 revoke all on function public.pgn_desk(text,jsonb) from public,anon,authenticated;
 grant execute on function public.pgn_desk(text,jsonb) to authenticated;
 commit;

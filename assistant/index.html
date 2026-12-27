@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#eeeae1">
+  <title>街景归档台 · JNX</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./desk.css?v=83f679546b49">
+  <script defer src="./client.js?v=ac9a005ac059"></script>
+  <script defer src="./bridge.js?v=bfa5b1df1845"></script>
+  <script defer src="./desk.js?v=4d8de9d2c22e"></script>
+</head>
+<body>
+  <header>
+    <a href="../" class="home" data-return>← 返回首页</a>
+    <span class="brand">JNX <i>⁄</i> Project Great Neck</span>
+    <button type="button" id="refresh">刷新</button>
+  </header>
+  <main>
+    <div class="mast">
+      <svg class="plate" aria-hidden="true" viewBox="0 0 430 130" fill="none">
+        <defs>
+          <pattern id="lots" width="61" height="51" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+            <path d="M0 1H61M1 0V51M29 0V52M0 23H61" stroke="#799784" opacity=".36"/>
+            <path d="M7 8h15v9H7zM37 8h8v7h6v4H37zM6 30h12v6h5v9H6zM35 30h19v13H35z" fill="#b9c6b6" opacity=".58"/>
+          </pattern>
+        </defs>
+        <path fill="url(#lots)" d="M0 0h430v130H0z"/>
+        <g stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 154 309-14M186-20 284 149M350-20 258 130M72 99 135 62 170 73M324 175 262 72 408-11" stroke="#efede4" stroke-width="12"/>
+          <path d="M17 154 309-14M186-20 284 149M350-20 258 130M72 99 135 62 170 73M324 175 262 72 408-11" stroke="#879e92"/>
+          <path d="M68 124 218 38 247 88 262 80 314 50" stroke="#bf6936" stroke-width="2.4" stroke-dasharray="4 5"/>
+        </g>
+        <g transform="translate(314 50)">
+          <circle r="32" stroke="#886449" stroke-dasharray="2 5"/>
+          <circle r="21" fill="#e7e1d0" stroke="#bc753b"/>
+          <circle r="9" fill="#106055" stroke="white" stroke-width="3"/>
+        </g>
+        <path d="m394 78 8 24-8-5-8 5z" fill="#346457"/>
+        <path d="m394 78 8 24-8-5z" fill="#dbaa79"/>
+      </svg>
+      <span class="tag" id="identity">内部工作区</span>
+      <h1>街景归档台</h1>
+    </div>
+    <small id="demo-note">独立预演 · 合成账号和示例素材，不连接正式服务</small>
+    <p id="notice" role="status" aria-live="polite">正在核实访问权限…</p>
+    <section id="locked" hidden><h2>工作台暂未开放</h2><p id="reason"></p></section>
+    <section id="workspace" hidden aria-label="街景任务">
+      <aside>
+        <div class="bar"><h2>任务清单 <span id="count"></span></h2>
+          <select id="filter" aria-label="筛选任务">
+            <option value="all">全部状态</option>
+            <option value="todo">待我处理</option>
+            <option value="working">处理中</option>
+            <option value="review">待复核</option>
+            <option value="exception">异常</option>
+            <option value="closed">已结束</option>
+          </select>
+        </div>
+        <div id="rows"></div>
+      </aside>
+      <article id="detail" aria-label="任务详情"></article>
+    </section>
+  </main>
+  <dialog id="viewer" aria-labelledby="file-title">
+    <div class="bar"><h2 id="file-title"></h2><button id="close-view" type="button">关闭</button></div>
+    <img id="photo" alt="待归档的街景素材" hidden>
+    <p id="image-error" role="status"></p>
+    <a id="download" class="primary" hidden>下载照片</a>
+  </dialog>
+</body>
+</html>

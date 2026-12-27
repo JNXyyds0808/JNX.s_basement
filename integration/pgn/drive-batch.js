@@ -96,7 +96,7 @@ export function makeBatches({map,pick,page,select,panel,$,esc,toast,on,label,ses
     }
     function drawOverride(item){
       const row=document.createElement('div');row.className='db-override';
-      row.innerHTML=`<input aria-label="原文件名或照片编号" placeholder="文件名或编号" maxlength="255">
+      row.innerHTML=`<input aria-label="原文件名或照片编号" placeholder="文件名或编号" maxlength="120">
         <select aria-label="单张照片方向"><option value="">未知</option>${windOptions}</select>
         <button aria-label="移除这一张">×</button>`;
       const ref=row.querySelector('input'),bearing=row.querySelector('select');

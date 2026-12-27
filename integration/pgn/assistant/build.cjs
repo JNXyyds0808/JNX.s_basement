@@ -23,17 +23,19 @@ if(mode!=='--candidate')throw Error('Select --demo or --candidate');
 const stage=dest('pages');
 cp.execFileSync(process.execPath,[path.join(base,'integration/alpha-0.5.2/build.cjs'),stage],{cwd:base});
 const target=f=>path.join(stage,f);
-fs.renameSync(dest('assistant'),target('assistant'));
+fs.cpSync(dest('assistant'),target('assistant'),{recursive:true});
+fs.rmSync(dest('assistant'),{recursive:true});
 const esbuild=require('../../alpha-0.2c/node_modules/esbuild');
 const src=read(path.join(base,'script-core.js'));
 const api=src.match(/const SUPABASE_URL = "(https:\/\/[a-z0-9]+\.supabase\.co)"/)?.[1];
 const pub=src.match(/const SUPABASE_KEY = "(sb_publishable_[a-zA-Z0-9_-]+)"/)?.[1];
 if(!api||!pub)throw Error('Missing existing client config');
 esbuild.buildSync({entryPoints:[path.join(__dirname,'client.js')],nodePaths:[path.join(base,'integration/alpha-0.2c/node_modules')],
- bundle:true,minify:true,format:'iife',define:{JNX_LOCAL_API:JSON.stringify(api),JNX_LOCAL_PUBLISHABLE_KEY:JSON.stringify(pub)},outfile:target('assistant/client.js')});
+ bundle:true,minify:true,format:'iife',supported:{'template-literal':false},
+ define:{JNX_LOCAL_API:JSON.stringify(api),JNX_LOCAL_PUBLISHABLE_KEY:JSON.stringify(pub)},outfile:target('assistant/client.js')});
 fs.copyFileSync(path.join(__dirname,'member.js'),target('pgn/photos.js'));
 for(const f of ['drive-batch.js','drive-batch.css'])fs.copyFileSync(path.join(__dirname,'..',f),target('pgn/'+f));
-fs.writeFileSync(target('pgn/index.html'),read(target('pgn/index.html')).replace('</head>',
+if(!read(target('pgn/index.html')).includes('../assistant/client.js'))fs.writeFileSync(target('pgn/index.html'),read(target('pgn/index.html')).replace('</head>',
  '<link rel="stylesheet" href="./drive-batch.css"><script defer src="../assistant/client.js"></script></head>'));
 const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(target(f))).digest('hex');
 for(const entry of ['pgn/index.html','assistant/index.html']){

@@ -2,11 +2,14 @@
 // default Auth session but loads no roster, chat, site permissions or heartbeat.
 import {createClient} from '@supabase/supabase-js';
 const client=createClient(JNX_LOCAL_API,JNX_LOCAL_PUBLISHABLE_KEY,{auth:{detectSessionInUrl:false}});
-let current=null,rev=0,ready=false;
+let current=null,rev=0,ready=false,seen=null;
 const watchers=new Set();
 client.auth.onAuthStateChange((event,session)=>{
   const account=session?.user?.id||null;
-  if(ready&&current===account&&event==='TOKEN_REFRESHED')return;
+  // A tab returning from Drive may repeat SIGNED_IN for the same session.
+  const same=seen===session?.access_token;
+  seen=session?.access_token;
+  if(ready&&current===account&&(event==='TOKEN_REFRESHED'||same))return;
   current=account;ready=true;rev++;
   // Never wait for Supabase reentry inside an auth callback.
   for(const fn of watchers)setTimeout(fn,0);

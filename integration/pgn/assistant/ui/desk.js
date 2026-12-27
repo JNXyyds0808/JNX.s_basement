@@ -128,6 +128,11 @@
         if(before.open&&tasks.some(t=>t.id===selected))desk.classList.add('open');
       }
       $('identity').textContent=owner()?'PGN　/　站主复核':'PGN　/　归档助手';
+      if(owner()&&new URLSearchParams(location.search).get('from')==='manage'){
+        const home=document.querySelector('.home');
+        home.href='../hub/?manage#manage';
+        home.textContent='← 返回管理主页';
+      }
       $('refresh').disabled=false;
       desk.hidden=false;
       message(failed?'未能确认操作结果。请核对最新状态后再试。':success,failed);

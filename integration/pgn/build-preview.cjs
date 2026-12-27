@@ -17,6 +17,8 @@ const site=n=>path.join(root,n);
 for(const name of ['index.html','category.html','events/index.html','pgn/index.html']){
  put(name,site(name),s=>s.replace('<html ','<html data-pgn-test ')
     .replace(/ (?:https|wss):\/\/\w+\.supabase\.co/g,'')
+    .replace(/<script defer src="\.\.\/assistant\/client\.js[^"]*"><\/script>/g,'')
+    .replace(/<link rel="stylesheet" href="\.\/drive-batch\.css[^"]*">/g,'')
     .replace('PROJECT GREAT NECK</span>','PROJECT GREAT NECK · 预演</span>')
     .replace('LONG ISLAND　 /　 NEW YORK','JNX　/　活动预演')
     .replace('</head>',name==='pgn/index.html'?`<link rel="stylesheet" href="./drive-batch.css"><meta name="pgn-trial-drop" content="${inbox}"></head>`:'</head>')

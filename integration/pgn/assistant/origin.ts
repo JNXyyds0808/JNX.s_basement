@@ -29,7 +29,8 @@ Deno.serve(async(req:Request)=>{
   if(path!==id+'/'+file||!['image/jpeg','image/png','image/webp'].includes(mime)||!(Number.isInteger(bytes)&&bytes>=12&&bytes<=12582912))return stop();
   const result=await fetch(root+'/storage/v1/object/authenticated/jnx-pgn-inbox/'+path,{
    headers:{Authorization:'Bearer '+service,apikey:service},redirect:'error',signal:AbortSignal.timeout(15000)});
-  if(!result.ok||result.headers.get('Content-Type')?.split(';')[0]!==mime||Number(result.headers.get('Content-Length'))!==bytes)return stop();
+  const length=result.headers.get('Content-Length');
+  if(!result.ok||result.headers.get('Content-Type')?.split(';')[0]!==mime||(length!==null&&Number(length)!==bytes))return stop();
   const blob=new Uint8Array(await result.arrayBuffer()),start=String.fromCharCode(...blob.slice(0,12));
   const actual=start.startsWith('\xff\xd8\xff')?'image/jpeg':start.startsWith('\x89PNG\r\n\x1a\n')?'image/png':
     start.startsWith('RIFF')&&start.slice(8)==='WEBP'?'image/webp':null;

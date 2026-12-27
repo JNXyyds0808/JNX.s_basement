@@ -25,6 +25,7 @@ function manageHome(){
     <p>${published} 件已发布　·　${drafts} 件有草稿</p>
     ${row('comics','漫画馆','系列与章节') }
     ${row('archive','创作档案','文章与影像')}
+    <a class="manage-item" href="../assistant/?from=manage"><strong>街景归档台</strong><span>归档与复核</span><b aria-hidden="true">↗</b></a>
     ${row('updates','最近更新','查看发布记录')}</section>
     <section class="panel"><h2>成员与积分</h2><p>贡献每日上限 ${state.config.cap} 分</p>
     <button class="manage-item" id="new-members"><strong>新注册成员</strong><span>正在读取…</span><b aria-hidden="true">↗</b></button>

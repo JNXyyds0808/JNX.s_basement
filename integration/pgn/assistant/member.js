@@ -51,6 +51,7 @@ export async function setup(ctx){
    on('#send',async()=>{
     if(!member()||generation!==n)return;
     if(!rights.checked||!files.length||files.length>12||files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||!f.size||f.size>12582912))throw Error('请核对格式、大小、授权及数量');
+    if(files.some(f=>f.name.length>120||/[\x00-\x1f\\\/]/.test(f.name)))throw Error('请缩短文件名至 120 字以内，并移除斜杠');
     if((count&&count!==files.length)||info.photoDirections.length>files.length)throw Error('照片数量不符，请返回核对');
     input.disabled=rights.disabled=started=true;panel.inert=true;
     try{
