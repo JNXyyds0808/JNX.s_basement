@@ -172,17 +172,17 @@ window.PgnDrive=({api,$,esc,date,folderId})=>{
       if(owner&&['review','approved'].includes(item.status)){
         const reviewing=item.status==='review';
         const actions=document.createElement('div');
-        actions.innerHTML=`<label>${reviewing?'复核意见':'撤销原因'}<textarea required rows="2" maxlength="500"></textarea></label>
+        actions.innerHTML=`<label>${reviewing?'复核意见（选填）':'撤销原因'}<textarea ${reviewing?'':'required'} rows="2" maxlength="500"></textarea></label>
          <p class="bulk-info warn" role="status"></p><div class="actions">
           ${reviewing?'<button data-op="approve" class="primary">通过并点亮</button><button data-op="reject" class="warn">退回更正</button>':'<button data-op="revoke" class="warn">撤销本批覆盖</button>'}
          </div>`;
         const review=actions.querySelector('textarea'),feedback=actions.querySelector('p');
         for(const button of actions.querySelectorAll('button'))button.onclick=()=>{
           const words=review.value.trim(),op=button.dataset.op;
-          if(!words){feedback.textContent='请先填写意见。';review.focus();return}
+          if(op==='revoke'&&!words){feedback.textContent='请先填写撤销原因。';review.focus();return}
           if(op==='approve'&&!confirm('已核对所有目标？确认后，该批次覆盖的建筑与路段会在公开地图上标亮。'))return;
           if(op==='revoke'&&!confirm('撤销本批覆盖？其他已通过批次覆盖的地点仍会保留。'))return;
-          save(op,{id:item.id,review:words},button,feedback);
+          save(op,{id:item.id,review:words||null},button,feedback);
         };
         card.append(actions);
       }

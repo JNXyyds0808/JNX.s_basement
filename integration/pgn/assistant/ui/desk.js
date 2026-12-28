@@ -225,8 +225,8 @@
         ${folder?`<a id="drive" target="_blank" rel="noreferrer noopener" href="https://drive.google.com/drive/folders/${folder}">检查 Drive 归档 ↗</a>`:''}
       </section>`:''}
       ${owner()&&canSee&&t.review?`<section><h3>复核记录</h3><p class="box">${esc(t.review)}</p></section>`:''}
-      ${needsReview(t)?`<section><p class="guard">通过后，公开地图会标亮所选建筑或路段。请先核对照片、拍摄对象和归档权限。活动期内的有效投稿按美东提交日自动发放 10 积分，每人每天一次，站主自审除外。</p><label for="review">复核意见</label>
-        <textarea id="review" autocomplete="off" maxlength="800" rows="3" placeholder="核对文件、访问权限和位置后填写" required></textarea>
+      ${needsReview(t)?`<section><p class="guard">通过后，公开地图会标亮所选建筑或路段。请先核对照片、拍摄对象和归档权限。活动期内的有效投稿按美东提交日自动发放 10 积分，每人每天一次，站主自审除外。</p><label for="review">复核意见（选填）</label>
+        <textarea id="review" autocomplete="off" maxlength="800" rows="2" placeholder="如需补充说明，可在这里填写"></textarea>
         <div class="actions">
           ${t.status==='review'&&folder?'<button id="approve" class="primary">复核通过</button>':''}
           <button id="requeue">重新入队</button>
@@ -249,8 +249,7 @@
     }
     if(needsReview(t))for(const [id,result] of [['approve','approved'],['reject','rejected'],['requeue','queued']]){
       if($(id))$(id).onclick=()=>{
-        const review=required('review');
-        if(review)mutate(t,'decide',{result,review},'复核结果已保存。');
+        mutate(t,'decide',{result,review:$('review').value.trim()||null},'复核结果已保存。');
       };
     }
   }

@@ -77,8 +77,13 @@ function textures(c){
  const cross=tile(9,(g,n)=>{g.strokeStyle='#4b48442b';g.beginPath();g.moveTo(0,9);g.lineTo(9,0);g.stroke()})
  return [grain,water,canopy,cross].map(t=>c.createPattern(t,'repeat'))
 }
-const colors=['#b5b4ae','#d69f72','#dcdbd6','#fab987']
-export const swatches=colors
+// Bits: 1 photo coverage, 2 restored. Keep the same hue at both brightness levels.
+export const hues={
+ yellow:{label:'黄',base:'#eab745',bright:'#ffe38e',edge:'#895a12',paper:'#faebbc'},
+ green:{label:'绿',base:'#44a374',bright:'#8ae4ae',edge:'#145b3d',paper:'#d2efde'},
+ blue:{label:'蓝',base:'#458bc9',bright:'#92cffe',edge:'#205987',paper:'#d9ebfa'}
+}
+const defaults={building:'yellow',road:'blue'}
 export class Atlas{
  constructor(canvas,geo,area){
   this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false})
@@ -90,6 +95,7 @@ export class Atlas{
   this.paper=textures(this.ctx)
   this.x=0;this.y=0;this.selected=null;this.marked=new Set()
   this.photo=new Set();this.done=new Set();this.need=new Map();this.filter='all'
+  this.setPalette()
   this.resize();this.station()
   this.interact()
   window.addEventListener('resize',()=>this.resize())
@@ -98,6 +104,16 @@ export class Atlas{
   this.W=innerWidth;this.H=innerHeight;this.dpr=Math.min(2,devicePixelRatio)
   this.canvas.width=this.W*this.dpr;this.canvas.height=this.H*this.dpr
   this.min=Math.min((this.W-25)/7100,(this.H-65)/8800)*.78
+  this.schedule()
+ }
+ setPalette(value){
+  this.palette={}
+  for(const key of Object.keys(defaults)){
+   const choice=value?.[key]
+   const hue=typeof choice==='string'&&Object.hasOwn(hues,choice)?choice:defaults[key]
+   const {base,bright}=hues[hue]
+   this.palette[key]={...hues[hue],hue,colors:key==='road'?['#e0dfd9',base,'#fff',bright]:['#b5b4ae',base,'#dcdbd6',bright]}
+  }
   this.schedule()
  }
  setState(s){
@@ -199,6 +215,7 @@ export class Atlas{
  }
  paint(){
   const {W,H,dpr,z,ctx:c}=this
+  const {building,road}=this.palette,colors=building.colors,roadColors=road.colors
   this.x=clamp(this.x,-4290,3330);this.y=clamp(this.y,-5860,3100)
   const [l,t]=this.world([-35,-35]),[r,b]=this.world([W+35,H+35])
   this.visible=this.all.filter(f=>f.x1<=r&&f.y1<=b&&f.x2>=l&&f.y2>=t)
@@ -243,7 +260,7 @@ export class Atlas{
    }
    for(const f of arr){
     const s=this.status(f)
-    stroke(f,s===3?'#ffe2ac':s===1?'#d9b276':s===2?'#fff':'#e0dfd9',sz(f))
+    stroke(f,roadColors[s],sz(f))
    }
    if(z>.65)for(const f of arr){
     if(f.w>4)stroke(f,'#ffffffb0',Math.min(.8/z,.24),[2.5,3.2])
@@ -285,7 +302,7 @@ export class Atlas{
     c.restore()
     stroke(f,'#fffefa9a',Math.min(1.7,3.4/z))
    }
-   stroke(f,state%2?'#754d37':'#696c65',clamp(z*.36,.52,1.45)/z)
+   stroke(f,state%2?building.edge:'#696c65',clamp(z*.36,.52,1.45)/z)
   }
   if(z>.48)for(const f of groups.tree||[]){
    const [x,y]=f.center,a=1.65+.19*(f.hash%7)
@@ -303,19 +320,20 @@ export class Atlas{
   for(const f of this.visible){
    if(!f.id)continue
    const select=chosen.has(f.id),state=this.status(f)
-   const w=f.w||0
+   const w=f.w||0,covered=state%2===1,shade=(w?roadColors:colors)[state]
+   const outline=covered?(w?road.edge:building.edge):'#006957'
    if(this.filter!=='all'&&!this.match(f)&&!select){if(w)stroke(f,'#faf9f1a3',w);else fill(f,'#faf9f1b5')}
    if(select||(this.filter!=='all'&&this.match(f)&&z>.35)){
     stroke(f,'#ffffff',w+(select?6:2.6)/z)
-    stroke(f,select?'#006957':'#567e73',w+(select?3.6:1.3)/z)
+    stroke(f,select||covered?outline:'#567e73',w+(select?3.6:1.3)/z)
     if(!w&&!select)fill(f,'#f9fff41c')
-    if(w)stroke(f,state===0?'#e0dfd9':colors[state],w)
+    if(w)stroke(f,shade,w)
    }
    if(!this.match(f)&&!select)continue
    if((state&&z<.6)||this.need.has(f.id)||select&&z<.8){
     c.beginPath();c.arc(...f.center,(select?6:4.5)/z,0,Math.PI*2)
-    c.fillStyle=select?'#006957':this.need.has(f.id)?'#a55124':colors[state];c.fill()
-    c.lineWidth=1.6/z;c.strokeStyle='#344640';c.stroke()
+    c.fillStyle=covered?shade:select?'#006957':this.need.has(f.id)?'#a55124':shade;c.fill()
+    c.lineWidth=(select?2.2:1.6)/z;c.strokeStyle=this.need.has(f.id)?'#a55124':covered?outline:'#344640';c.stroke()
    }
   }
   if(this.lasso){

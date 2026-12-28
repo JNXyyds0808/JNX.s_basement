@@ -1,4 +1,4 @@
-import {Atlas,project,unproject,swatches} from './atlas.js'
+import {Atlas,project,unproject,hues} from './atlas.js?v=057'
 import {setup} from './photos.js?v=056'
 const icons={search:'M20 20l-5-5 M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0',list:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',user:'M16 7a4 4 0 1 0-8 0 4 4 0 1 0 8 0M4 21c0-10 16-10 16 0',down:'M5 9l7 7 7-7',up:'M5 15l7-7 7 7',layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',more:'M4 6h16M4 12h16M4 18h16',fit:'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',train:'M5 5Q5 3 8 3h8q3 0 3 2v10q0 2-3 2H8q-3 0-3-2zM5 11h14M8 14h1M15 14h1M8 17l-3 4m11-4 3 4',link:'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2',plus:'M12 4v16M4 12h16',minus:'M4 12h16',close:'M5 5l14 14M5 19L19 5',camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0',arrow:'M6 18 18 6M6 6h12v12'}
 const icon=k=>'<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
@@ -77,8 +77,8 @@ function details(f){
  const relevant=map.overlaps?.includes(f)&&overlaps.length
  const index=p?[...map.photo].indexOf(f.id):-1
  box(title(f),tag(f)+'　/　'+f.id,`
-  ${p&&map.photo.size>1?`<div class="coverage-nav"><button id="litPrev" aria-label="上一处有照片的地点">← 上一处</button><b>有照片　${index+1} / ${map.photo.size}</b><button id="litNext" aria-label="下一处有照片的地点">下一处 →</button></div>`:''}
-  <div class="status"><b>参考照片</b><span class="state ${p?'lit':''}">${!available?'暂不可用':p?'已核查 · 已点亮':'暂无'}</span></div>
+  ${p&&map.photo.size>1?`<div class="coverage-nav ${f.k==='r'?'road':''}"><button id="litPrev" aria-label="上一处有照片的地点">← 上一处</button><b>有照片　${index+1} / ${map.photo.size}</b><button id="litNext" aria-label="下一处有照片的地点">下一处 →</button></div>`:''}
+  <div class="status"><b>参考照片</b><span class="state ${p?'lit':''} ${f.k==='r'?'road':''}">${!available?'暂不可用':p?'已核查 · 已点亮':'暂无'}</span></div>
   <div class="status"><b>三维复原</b><span class="state ${r?'positive':''}">${!available?'暂不可用':r?'已验收':'未完成'}</span></div>
   ${angle?'<p class="card"><b>待补拍</b>　'+esc(angle)+'</p>':''}
   <div class="info">${f.area?'轮廓约 '+f.area+' ㎡ · 立面与楼高待核实':f.k==='r'?'图上长度约 '+Math.round(f.len)+' 米 · 道路宽度为示意':'批准地块'}
@@ -114,7 +114,9 @@ function legend(){
    if(map.filter!=='all')toast([...map.byId.values()].filter(f=>map.match(f)).length+' 个符合条件的对象')
   }
  })
- $('.keys').innerHTML=['缺图 · 未复原','有图 · 未复原','缺图 · 已复原','有图 · 已复原'].map((t,i)=>'<span><i class="swatch" style="--sw:'+swatches[i]+'"></i>'+t+'</span>').join('')
+ const {road:{colors:road},building:{colors:building}}=map.palette
+ $('.keys').innerHTML=[['缺图',building[0],building[2]],['道路有图',road[1],road[3]],['建筑有图',building[1],building[3]]]
+  .map(([label,base,bright])=>[base,bright].map((color,i)=>'<span><i class="swatch" style="--sw:'+color+'"></i>'+label+' · '+(i?'已复原':'未复原')+'</span>').join('')).join('')
 }
 async function refresh(){
  const ticket=++sequence
@@ -196,15 +198,47 @@ function search(){
 }
 function hideSearch(){$('#search').classList.remove('show');$('#query').blur();$('#results').replaceChildren()}
 function coverageLabel(){return '有照片 · '+(available?map.photo.size+' 处':'暂不可用')+'　↗'}
+const paletteKey='jnx.pgn.colors.v1'
+function applyPalette(value){
+ map.setPalette(value)
+ for(const [key,color] of Object.entries(map.palette)){
+  document.documentElement.style.setProperty('--'+key+'-paper',color.paper)
+  document.documentElement.style.setProperty('--'+key+'-edge',color.edge)
+ }
+}
+function palettePanel(){
+ const groups=[['building','建筑'],['road','道路']]
+ box('点亮颜色','地图工具',groups.map(([key,name])=>`<fieldset class="hues"><legend>${name}</legend><div>${
+  Object.entries(hues).map(([hue,c])=>`<button data-layer="${key}" data-hue="${hue}" style="--sw:${c.base};--edge:${c.edge};--tint:${c.paper}"><i class="swatch"></i>${c.label}色</button>`).join('')
+ }</div></fieldset>`).join('')+'<div class="row hue-footer"><span class="hint" role="status" id="colorNote">仅保存在本浏览器</span><button id="colorReset">恢复默认</button></div>','tools')
+ const buttons=panel.querySelectorAll('[data-hue]')
+ const current=()=>Object.fromEntries(groups.map(([key])=>[key,map.palette[key].hue]))
+ const syncControls=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',map.palette[b.dataset.layer].hue===b.dataset.hue))
+ function change(value){
+  applyPalette(value);syncControls();legend()
+  try{localStorage.setItem(paletteKey,JSON.stringify(current()));$('#colorNote').textContent='已保存在本浏览器'}
+  catch{$('#colorNote').textContent='无法保存，仅本页生效'}
+ }
+ buttons.forEach(b=>b.onclick=()=>change({...current(),[b.dataset.layer]:b.dataset.hue}))
+ on('#colorReset',()=>change(null))
+ syncControls()
+}
 function menu(){
  box('地图工具','Project Great Neck','<button class="item" id="menuNeeds">补拍清单</button><button class="item" id="menuKey">图例与筛选</button><button class="item" id="menuLink">复制位置链接</button><div id="userMenu"></div><a class="item" href="./sources.html" target="_blank" rel="noopener">数据与许可 ↗</a>','tools')
  $('#menuNeeds').insertAdjacentHTML('beforebegin','<button class="item" id="menuCoverage">'+coverageLabel()+'</button>')
  on('#menuCoverage',()=>browseCoverage())
+ $('#menuKey').insertAdjacentHTML('afterend','<button class="item" id="menuColors">点亮颜色</button>')
+ on('#menuColors',palettePanel)
  on('#menuNeeds',needs);on('#menuKey',()=>{close();openKey=true;legend()});on('#menuLink',share);tool?.menu?.()
 }
 async function init(){
  const [geo,area]=await Promise.all([readAtlas(),readJSON('./area.json')])
  map=new Atlas($('#map'),geo,area)
+ let saved
+ try{saved=JSON.parse(localStorage.getItem(paletteKey))}catch{}
+ applyPalette(saved)
+ $('.keys').insertAdjacentHTML('afterend','<button class="full" id="legendColors">点亮颜色</button>')
+ on('#legendColors',palettePanel)
  $('#legend').insertAdjacentHTML('afterbegin','<button class="full" id="litJump" hidden></button>')
  on('#litJump',()=>browseCoverage())
  const start=params.get('id')

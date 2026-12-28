@@ -15,6 +15,8 @@ module.exports=async({api,sql,as,bad,batch,write,script,alice,bob,dot,owner,gues
  const previous=await memberPost(alice,[a,b]);
  await api(owner,'decide',previous);
  await sql(render());
+ const optional=require('../review-optional/migration.cjs');
+ await sql(optional());
  assert.deepEqual(await map(),[a,b]);assert.deepEqual(await map(bob),[a,b]);
  console.log('PASS retrospective lighting, anonymous map and no metadata');
  for(const u of [null,bob,dot,owner,guest]){
@@ -35,7 +37,8 @@ module.exports=async({api,sql,as,bad,batch,write,script,alice,bob,dot,owner,gues
  await bad(archive(dot,'submit',{...data,request:id()}));
  await bad(archive(dot,'submit',{...data,title:'changed'}));
  assert.equal((await archive(owner))[0].rows.length,140);assert.deepEqual(await map(),[a,b]);
- const action={id:drive,review:'OK'};
+ const action={id:drive,review:null};
+ await bad(archive(owner,'approve',{...action,review:'x'.repeat(501)}));
  await bad(archive(dot,'approve',action));await bad(archive(alice,'approve',action));
  const both=await Promise.allSettled([archive(owner,'approve',action),archive(owner,'approve',action)]);
  assert.equal(both.filter(x=>x.status==='fulfilled').length,1);
@@ -43,12 +46,20 @@ module.exports=async({api,sql,as,bad,batch,write,script,alice,bob,dot,owner,gues
  await api(alice,'withdraw',{id:previous.id,version:5});
  assert.deepEqual(await map(),[c,a]);
  const after=await memberPost(bob,[b,c]);
+ await bad(api(owner,'decide',{...after,review:'x'.repeat(801)}));
+ after.review='   ';
  assert.deepEqual(await map(),[c,a]);await api(owner,'decide',after);
+ assert.equal((await api(bob,'history')).find(t=>t.id===after.id).review,null);
+ assert.equal((await archive(owner))[0].review,null);
  assert.deepEqual(await map(),[c,a,b]);
- await bad(archive(dot,'revoke',action));await archive(owner,'revoke',action);
+ await bad(archive(dot,'revoke',action));await bad(archive(owner,'revoke',action));
+ await archive(owner,'revoke',{...action,review:'retract'});
  assert.deepEqual(await map(),[c,b]);
  const newer=await archive(dot,'submit',{...data,request:id()});
  await archive(owner,'reject',{id:newer,review:'fix'});
+ assert.equal((await archive(owner)).find(t=>t.id===newer).review,'fix');
+ await sql(optional(true));await sql(optional());
+ console.log('PASS empty approval comments, length limits, revocation guard and code rollback');
  assert.deepEqual(await map(),[c,b]);
  await sql('delete from auth.sessions where id=$1',[sid]);await bad(archive(dot));
  await sql(script('../coverage/pause'));await bad(map());await bad(archive(owner));

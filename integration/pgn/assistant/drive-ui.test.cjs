@@ -68,14 +68,16 @@ window.PgnDesk={
   await p.evaluate(()=>window.changeRole('owner'));await p.click('.manifest summary');
   assert.equal(await p.locator('#bulk-form').count(),0);
   await p.waitForSelector('.manifest-detail a');
-  await checkWidth();await p.click('[data-op=reject]');assert.equal(await p.evaluate(()=>calls.length),2);
+  await checkWidth();assert.equal(await p.locator('.manifest textarea').evaluate(e=>e.required),false);
   await p.fill('.manifest textarea','请补充');await p.click('[data-op=reject]');await p.waitForSelector('.tone-rejected');
   await p.evaluate(()=>window.changeRole('assistant'));await fill();
   await p.fill('#bulk-rows','A R-0123456789 B-0123456789\n"X,Y.JPG",R-0123456789\nC，B-0123456789');
   await p.click('#bulk-check');await p.click('#bulk-submit');await p.waitForSelector('.tone-review');
   await p.evaluate(()=>window.changeRole('owner'));await p.locator('.manifest summary').first().click();
-  await p.fill('.manifest textarea','核对通过');await p.click('[data-op=approve]');await p.waitForSelector('.tone-approved');
+  await p.click('[data-op=approve]');await p.waitForSelector('.tone-approved');
+  assert.equal(await p.evaluate(()=>calls.at(-1).body.review),null);
   await p.locator('.manifest summary').first().click();
+  await p.click('[data-op=revoke]');assert.equal(await p.evaluate(()=>calls.at(-1).op),'approve');
   await p.fill('.manifest textarea','撤销原因');await p.click('[data-op=revoke]');await p.waitForSelector('.tone-revoked');
   await p.evaluate(()=>window.changeRole('anonymous'));await p.waitForSelector('#locked');
   assert.equal(await p.textContent('#archive-pane'),'');assert(await p.isHidden('#modes'));

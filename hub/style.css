@@ -147,6 +147,20 @@ pre,code{padding:7px 11px;background:#09182b9e;border-radius:8px;color:#b6eef0;w
  .tile span{max-width:99px}
 }
 #reel.flip img{width:var(--w,100%)}
+.reading main{grid-template-columns:minmax(0,1fr)}
+.readerbar #whole[aria-pressed=true]{background:#c5e7e9;color:#102333;border-color:#b8d7da}
+#reel img[src]{min-height:0}
+#reel.whole img{width:var(--w,100%);height:var(--w,100%);object-fit:contain;min-height:0}
+@media(max-height:540px) and (orientation:landscape){
+  .reading .readerbar{padding:4px max(8px,env(safe-area-inset-left)) 4px max(8px,env(safe-area-inset-right));gap:6px}
+  .reading .readerbar :is(button,select){min-height:34px;padding:5px 9px}
+}
+@media(max-width:420px){
+  .reading .readerbar:first-child{flex-wrap:nowrap;padding-inline:5px;gap:3px}
+  .reading .readerbar:first-child :is(button,select){padding-inline:5px}
+  .reading .readerbar:first-child .grow{flex-basis:0}
+  .reading .readerbar:first-child a{white-space:nowrap;font-size:13px}
+}
 .steps{padding:6px 0 10px 16px;border-left:2px solid #80b3cb55}
 .steps div{color:#a5b4c7;font-size:14px}
 .steps .done{color:#93e4cf}
