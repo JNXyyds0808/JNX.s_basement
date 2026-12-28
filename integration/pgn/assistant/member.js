@@ -1,8 +1,15 @@
 import {makeBatches} from './drive-batch.js';
 const labels={draft:'上传未完成',queued:'待归档',working:'正在整理',review:'待复核',exception:'待人工处理',approved:'复核通过',rejected:'已退回',withdrawn:'已撤稿'};
 export async function setup(ctx){
- const {map,panel,actions,box,close,toast,title,on,$,esc}=ctx;
+ const {map,panel,actions,box,close,toast,title,on,$,esc,readJSON,refresh}=ctx;
  const api=window.PgnAuth;
+ async function state(){
+   // Photos follow live approvals and withdrawals. 3D and retake status stay independent.
+   const [base,photos]=await Promise.all([readJSON('./state.json'),api.coverage()]);
+   if(!Array.isArray(photos)||!photos.every(id=>typeof id==='string'))throw Error('覆盖进度暂不可用');
+   return {photos:[...new Set(photos.filter(id=>map.byId.has(id)))].sort(),
+     restored:base.restored.filter(id=>map.byId.has(id)),needs:base.needs.filter(n=>map.byId.has(n.target))};
+ }
  let generation=0,role='',who=null,initial=false;
  const page=(t,s,h,back)=>box(t,s,h,'photos',back||close);
  const member=()=>['member','owner'].includes(role)&&who&&who===api.account;
@@ -33,11 +40,11 @@ export async function setup(ctx){
      <small>创建于 ${esc(new Date(r.created).toLocaleString('zh-CN'))} · ${esc(r.id.slice(0,8))}</small>
      ${r.review?`<p>${esc(r.review)}</p>`:''}
      ${r.status==='withdrawn'?'':`<button id="withdraw-${i}" class="ghost full">撤稿</button>`}</section>`).join('')||'<p>暂无投稿。</p>';
-   page('我的投稿','仅本人可见',`<p class="fine">${week()}复核通过表示归档完成，地图覆盖另行确认。</p>
+   page('我的投稿','仅本人可见',`<p class="fine">${week()}复核通过后，拍到的建筑或路段会点亮。点地图上的「有照片」可查看覆盖范围。</p>
      ${role==='owner'?'':'<p class="fine">按投稿编号在 <a href="../points/">积分中心</a> 的「积分明细」中核对奖励。</p>'}${records}`);
    rows.forEach((r,i)=>on('#withdraw-'+i,async()=>{
     if(!confirm('确认撤稿？这将停止站内访问。已下载或归档到 Drive 的副本需另行核对清除。'))return;
-    await api.call('withdraw',{id:r.id,version:r.version});await history();
+    await api.call('withdraw',{id:r.id,version:r.version});void refresh();await history();
    }));
  }
  function intake(info,back,count){
@@ -47,7 +54,7 @@ export async function setup(ctx){
    page('选择原图','PGN　/　私有暂存',`<p>每批最多 12 张 JPEG、PNG 或 WebP，每张不超过 12 MiB。</p>
     <input id="originals" type="file" multiple accept="image/jpeg,image/png,image/webp">
     <p id="files"></p><label class="consent"><input id="rights" type="checkbox">我有权提交这些原图，已检查人脸、车牌及定位信息，同意站主和归档助手在受限环境中处理原图和站位，并归档至私有 Drive。</label>
-    <small>原图可能含拍摄设备和定位元数据，由站主核对并手动清理。</small>
+    <small>复核通过后，地图只标出所选建筑和路段，不公开站位和原图。原图可能含设备和定位元数据，由站主核对并手动清理。</small>
     <p class="fine">${week()}</p>
     <p id="progress" role="status"></p><button class="full primary" id="send">提交至暂存箱</button>`,()=>started?close():back());
    const input=$('#originals'),send=$('#send'),status=$('#progress'),rights=$('#rights');
@@ -82,5 +89,5 @@ export async function setup(ctx){
    const ops=$('#ops');
    if(member()){ops.innerHTML='<button id="new-here" class="primary full">为这里投稿</button>';on('#new-here',()=>batches.form(f.id))}
  }
- return {initial(){api.ready(ready)},manualRefresh:true,detail:selectHere};
+ return {initial(){api.ready(ready)},state,detail:selectHere};
 }

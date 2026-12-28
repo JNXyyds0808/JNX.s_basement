@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./desk.css">
   <script defer src="./client.js"></script>
   <script defer src="./bridge.js"></script>
+  <script defer src="./drive.js"></script>
   <script defer src="./desk.js"></script>
 </head>
 <body>
@@ -45,8 +46,13 @@
       <h1>街景归档台</h1>
     </div>
     <small id="demo-note">独立预演 · 合成账号和示例素材，不连接正式服务</small>
+    <nav id="modes" hidden aria-label="归档方式">
+      <button id="queue-tab" type="button" aria-controls="workspace">投稿归档</button>
+      <button id="archive-tab" type="button" aria-controls="archive-pane">Drive 批量点亮</button>
+    </nav>
     <p id="notice" role="status" aria-live="polite">正在核实访问权限…</p>
     <section id="locked" hidden><h2>工作台暂未开放</h2><p id="reason"></p></section>
+    <section id="archive-pane" hidden aria-label="Drive 批量点亮"></section>
     <section id="workspace" hidden aria-label="街景任务">
       <aside>
         <div class="bar"><h2>任务清单 <span id="count"></span></h2>

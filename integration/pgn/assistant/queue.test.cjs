@@ -131,6 +131,7 @@ async function test(){
  assert.equal((await api(dot,'list')).role,'relogin');const sid=await connect(dot);
  assert.equal((await api(dot,'list')).role,'assistant');
  if(process.argv.includes('--rewards'))return rewards();
+ if(process.argv.includes('--coverage'))return require('../coverage/verify.cjs')({api,sql,as,bad,batch,write,script,alice,bob,dot,owner,guest,id,sid});
  await sql("update auth.users set banned_until=now()+interval '30 minutes' where id=$1",[dot]);
  assert.equal((await api(dot,'list')).role,'disabled');
  await sql('update auth.users set banned_until=null where id=$1',[dot]);

@@ -58,6 +58,7 @@ function updates(limit){
     if(comic)for(const c of b.chapters)lines.push({kind:'新章节',title:b.title+' · '+c.title,at:c.published,url:'#read/'+b.id+'/'+c.id});
     else lines.push({kind:kindName(b.kind),title:b.title,at:b.published,url:destination(b)});
   }
+  lines.push({kind:'网站更新',title:'Alpha 0.5.6 · 已收录的街景在地图上亮起来了',at:'2026-12-28T01:34:00Z',url:'../pgn/'});
   lines.push({kind:'网站更新',title:'Alpha 0.5.5 · 街角征集周与投稿奖励',at:'2026-12-27T23:23:00Z',url:'../events/'});
   lines.push({kind:'网站更新',title:'Alpha 0.5.4 · 大颈街景地图与照片投稿',at:'2026-12-27T22:35:00Z',url:'../pgn/'});
   lines.push({kind:'网站更新',title:'Alpha 0.5.3 · 管理消息与贡献验收提醒',at:'2026-12-27T05:33:00Z',url:'../inbox/'});

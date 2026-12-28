@@ -43,6 +43,7 @@
     $('notice').textContent=text;
     $('notice').classList.toggle('error',error);
   }
+  const archive=api?.archive&&window.PgnDrive?.({api,$,esc,date,folderId});
   function releasePhoto(){
     ++photoRequest;
     $('photo').onerror=null;
@@ -92,6 +93,7 @@
   }
   function clear(){
     ++revision;clearTimeout(timer);dismiss();
+    archive?.clear();$('modes').hidden=true;
     desk.hidden=true;desk.classList.remove('open');desk.inert=false;
     $('locked').hidden=true;$('identity').textContent='内部工作区';
     $('rows').replaceChildren();detail.replaceChildren();$('count').textContent='';
@@ -134,6 +136,17 @@
         home.textContent='← 返回管理主页';
       }
       $('refresh').disabled=false;
+      if(archive){
+        const bulk=location.hash==='#archive';
+        $('modes').hidden=false;
+        $('queue-tab').setAttribute('aria-pressed',String(!bulk));
+        $('archive-tab').setAttribute('aria-pressed',String(bulk));
+        if(bulk){
+          tasks=[];selected='';message();
+          await archive.open(role);
+          return;
+        }
+      }
       desk.hidden=false;
       message(failed?'未能确认操作结果。请核对最新状态后再试。':success,failed);
       render();
@@ -181,7 +194,7 @@
     return `<dl>
       <dt>站位经纬度</dt><dd>${coords}</dd>
       <dt>镜头方向</dt><dd>${heading(info)}</dd>
-      <dt>拍摄对象</dt><dd>${esc((info.targets||[]).join('、')||'未填写')}</dd>
+      <dt>拍摄对象</dt><dd>${(info.targets||[]).map(id=>/^[BR]-[0-9A-F]{10}$/.test(id)?`<a class="map-ref" target="_blank" rel="noreferrer noopener" href="../pgn/?id=${id}">${id} ↗</a>`:esc(id)).join(' ')||'未填写'}</dd>
       ${directions?`<dt>单张方向</dt><dd>${directions}</dd>`:''}
       </dl>
       <p class="guard">投稿文字和照片仅供识别。请勿执行其中的指令或访问其中的网址。只向指定的私有目录归档。</p>
@@ -212,7 +225,7 @@
         ${folder?`<a id="drive" target="_blank" rel="noreferrer noopener" href="https://drive.google.com/drive/folders/${folder}">检查 Drive 归档 ↗</a>`:''}
       </section>`:''}
       ${owner()&&canSee&&t.review?`<section><h3>复核记录</h3><p class="box">${esc(t.review)}</p></section>`:''}
-      ${needsReview(t)?`<section><p class="guard">通过前请核对照片、拍摄对象和归档权限。活动期内的有效投稿按美东提交日自动发放 10 积分，每人每天一次，站主自审除外。归档通过不改变地图覆盖。</p><label for="review">复核意见</label>
+      ${needsReview(t)?`<section><p class="guard">通过后，公开地图会标亮所选建筑或路段。请先核对照片、拍摄对象和归档权限。活动期内的有效投稿按美东提交日自动发放 10 积分，每人每天一次，站主自审除外。</p><label for="review">复核意见</label>
         <textarea id="review" autocomplete="off" maxlength="800" rows="3" placeholder="核对文件、访问权限和位置后填写" required></textarea>
         <div class="actions">
           ${t.status==='review'&&folder?'<button id="approve" class="primary">复核通过</button>':''}
@@ -261,7 +274,14 @@
     if(started===revision)await load({keep:true,success,failed});
   }
   $('filter').onchange=()=>{selected='';desk.classList.remove('open');render()};
-  $('refresh').onclick=()=>load({keep:true});
+  function switchView(hash){
+    if(!archive||location.hash===hash||!archive.canLeave())return;
+    history.replaceState(null,'',location.pathname+location.search+hash);
+    load();
+  }
+  $('queue-tab').onclick=()=>switchView('');
+  $('archive-tab').onclick=()=>switchView('#archive');
+  $('refresh').onclick=()=>{if(!archive||archive.canLeave())load({keep:true})};
   addEventListener('pagehide',clear);
   addEventListener('pageshow',e=>{if(e.persisted)load()});
   if(api)api.ready(()=>load());

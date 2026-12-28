@@ -7,10 +7,11 @@
   <meta name="theme-color" content="#eeeae1">
   <title>街景归档台 · JNX</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./desk.css?v=83f679546b49">
-  <script defer src="./client.js?v=ac9a005ac059"></script>
-  <script defer src="./bridge.js?v=bfa5b1df1845"></script>
-  <script defer src="./desk.js?v=b9d36d89ae1e"></script>
+  <link rel="stylesheet" href="./desk.css?v=83585343e385">
+  <script defer src="./client.js?v=43e75901d309"></script>
+  <script defer src="./bridge.js?v=36f4b6cdd711"></script>
+  <script defer src="./drive.js?v=f5b5fbcf32ec"></script>
+  <script defer src="./desk.js?v=2f8744215fa5"></script>
 </head>
 <body>
   <header>
@@ -45,8 +46,13 @@
       <h1>街景归档台</h1>
     </div>
     <small id="demo-note">独立预演 · 合成账号和示例素材，不连接正式服务</small>
+    <nav id="modes" hidden aria-label="归档方式">
+      <button id="queue-tab" type="button" aria-controls="workspace">投稿归档</button>
+      <button id="archive-tab" type="button" aria-controls="archive-pane">Drive 批量点亮</button>
+    </nav>
     <p id="notice" role="status" aria-live="polite">正在核实访问权限…</p>
     <section id="locked" hidden><h2>工作台暂未开放</h2><p id="reason"></p></section>
+    <section id="archive-pane" hidden aria-label="Drive 批量点亮"></section>
     <section id="workspace" hidden aria-label="街景任务">
       <aside>
         <div class="bar"><h2>任务清单 <span id="count"></span></h2>

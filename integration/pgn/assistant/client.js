@@ -23,6 +23,29 @@ async function check(promise){
 window.PgnAuth=Object.freeze({
   ready(fn){watchers.add(fn);if(ready)setTimeout(fn,0)},
   get account(){return current},
+  async coverage(){
+    // Public, deduplicated atlas IDs only. Do not attach a member's bearer token.
+    const res=await fetch(JNX_LOCAL_API+'/rest/v1/rpc/pgn_coverage',{
+      method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
+      headers:{apikey:JNX_LOCAL_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+      body:'{}',signal:AbortSignal.timeout(9000)
+    });
+    if(!res.ok)throw Error('地图进度暂不可用');
+    const ids=await res.json();
+    if(!Array.isArray(ids)||!ids.every(x=>typeof x==='string'&&/^[BR]-[A-F0-9]{10}$/.test(x)))throw Error('地图进度格式异常');
+    return ids;
+  },
+  async archive(op,body={}){
+    if(!current)throw Error('请登录归档账号');
+    const start=rev;
+    const r=await client.rpc('pgn_archive',{op,body});
+    if(start!==rev||!current)throw Error('登录已变化，请刷新后核对');
+    if(r.error){
+      if(r.error.code==='P0001'&&/^PGN：/.test(r.error.message))throw Error(r.error.message.slice(4,120));
+      throw Error('请求未确认，请刷新后核对批次');
+    }
+    return r.data;
+  },
   async call(op,body={}){
     if(!current&&op==='list')return {role:'anonymous',rows:[]};
     if(!current)throw Error('需要登录');

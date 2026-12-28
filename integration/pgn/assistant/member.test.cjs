@@ -2,7 +2,7 @@
 const {chromium}=require('../../alpha-0.2c/node_modules/playwright-core'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),dir=path.resolve(process.argv[2],'pages');
 const stub=`window.attempts=0;
-window.PgnAuth={account:'member',ready(cb){cb()},
+window.PgnAuth={account:'member',ready(cb){cb()},async coverage(){return window.gone?[]:['R-41E1E7D6F3','B-3BB83D6C7D','B-3BB83D6C7D','R-UNKNOWN']},
  async call(op,body){
   if(op==='list')return {role:'member',rows:[]};
   if(op==='reserve'){
@@ -37,12 +37,16 @@ window.PgnAuth={account:'member',ready(cb){cb()},
   assert.match(await p.textContent('#panel'),/10 积分/);
   const data=await p.evaluate(()=>document.createElement('canvas').toDataURL().split(',')[1]);
   await p.setInputFiles('#originals',{name:'test.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')});
+  await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  assert.equal(await p.evaluate(()=>document.querySelector('#originals').files.length),1);
   await p.check('#rights');await p.click('#send');await p.waitForSelector('button:text("核对并重试")');await p.click('#send');
   await p.waitForSelector('#withdraw-0');
-  assert.match(await p.textContent('#panel'),/地图覆盖另行确认/);
+  assert.match(await p.textContent('#panel'),/建筑或路段会点亮/);
   assert.equal(await p.locator('#panel a[href="../points/"]').count(),1);
   assert(await p.evaluate(()=>window.attempts===2&&window.saved&&window.req.info.targets[0]==='B-3BB83D6C7D'&&window.req.files[0].mime==='image/png'));
-  await p.click('#withdraw-0');await p.waitForSelector('b:text("已撤稿")');assert.deepEqual(errors,[]);
+  await p.click('#withdraw-0');await p.waitForSelector('b:text("已撤稿")');
+  await p.waitForFunction(()=>document.querySelectorAll('.totals strong')[2].textContent==='0');
+  assert.deepEqual(errors,[]);
   console.log('PASS candidate member flow: deep link, station, photo, retry, history and withdrawal, all transports mocked');
  }finally{await b.close()}
 })().catch(e=>{console.error(e.message.slice(0,320));process.exitCode=1});

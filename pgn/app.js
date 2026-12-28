@@ -1,5 +1,5 @@
 import {Atlas,project,unproject,swatches} from './atlas.js'
-import {setup} from './photos.js?v=055'
+import {setup} from './photos.js?v=056'
 const icons={search:'M20 20l-5-5 M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0',list:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',user:'M16 7a4 4 0 1 0-8 0 4 4 0 1 0 8 0M4 21c0-10 16-10 16 0',down:'M5 9l7 7 7-7',up:'M5 15l7-7 7 7',layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',more:'M4 6h16M4 12h16M4 18h16',fit:'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',train:'M5 5Q5 3 8 3h8q3 0 3 2v10q0 2-3 2H8q-3 0-3-2zM5 11h14M8 14h1M15 14h1M8 17l-3 4m11-4 3 4',link:'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2',plus:'M12 4v16M4 12h16',minus:'M4 12h16',close:'M5 5l14 14M5 19L19 5',camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0',arrow:'M6 18 18 6M6 6h12v12'}
 const icon=k=>'<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]))
@@ -8,7 +8,7 @@ const title=f=>f?((f.n&&f.addr?f.addr+' · '+f.n:f.n||f.addr)||(f.street?f.stree
 const street=f=>f.k==='b'?f.addr?.replace(/^\d+\w*\s+/,'')||f.street||'未标街道':f.n||'未标街道'
 const params=new URLSearchParams(location.search)
 const via=params.get('via')
-let available=false,hasProgress=false,sequence=0
+let available=false,sequence=0,lastState=''
 const panel=$('#panel'),actions=$('#actions')
 const phone=()=>innerWidth<=740||innerHeight<=540
 let map,tool,toastTimer,viewType='',openKey=!phone(),picking=null,timeout
@@ -63,33 +63,57 @@ function select(f,focus=true){
  if(focus)map.focus(f)
  map.schedule();details(f);sync()
 }
+function browseCoverage(step=0){
+ const ids=[...map.photo]
+ if(!available||!ids.length){toast(available?'目前还没有点亮的地点。':'请先重试同步地图进度。');return}
+ const i=ids.indexOf(map.selected)
+ const next=step&&i>=0?(i+step+ids.length)%ids.length:0
+ map.filter='ref';map.overlaps=[];hideSearch();legend()
+ select(map.byId.get(ids[next]))
+}
 function details(f){
  const p=map.photo.has(f.id),r=map.done.has(f.id),angle=map.need.get(f.id),link=map.streetView(f)
  const overlaps=(map.overlaps||[]).filter(q=>q.id!==f.id)
  const relevant=map.overlaps?.includes(f)&&overlaps.length
+ const index=p?[...map.photo].indexOf(f.id):-1
  box(title(f),tag(f)+'　/　'+f.id,`
-  <div class="status"><b>参考照片</b><span class="state ${p?'positive':''}">${!hasProgress?'暂不可用':p?'已核查':'暂无'}</span></div>
-  <div class="status"><b>三维复原</b><span class="state ${r?'positive':''}">${!hasProgress?'暂不可用':r?'已验收':'未完成'}</span></div>
+  ${p&&map.photo.size>1?`<div class="coverage-nav"><button id="litPrev" aria-label="上一处有照片的地点">← 上一处</button><b>有照片　${index+1} / ${map.photo.size}</b><button id="litNext" aria-label="下一处有照片的地点">下一处 →</button></div>`:''}
+  <div class="status"><b>参考照片</b><span class="state ${p?'lit':''}">${!available?'暂不可用':p?'已核查 · 已点亮':'暂无'}</span></div>
+  <div class="status"><b>三维复原</b><span class="state ${r?'positive':''}">${!available?'暂不可用':r?'已验收':'未完成'}</span></div>
   ${angle?'<p class="card"><b>待补拍</b>　'+esc(angle)+'</p>':''}
   <div class="info">${f.area?'轮廓约 '+f.area+' ㎡ · 立面与楼高待核实':f.k==='r'?'图上长度约 '+Math.round(f.len)+' 米 · 道路宽度为示意':'批准地块'}
   <br>${esc(f.src)}　·　${esc(f.v)}</div>
   ${relevant?'<div class="card"><small>轮廓重叠 · 可改选</small>'+overlaps.map(q=>'<button class="item" data-alt="'+q.id+'">'+esc(title(q))+'</button>').join('')+'</div>':''}
-  <div class="btns">${link?'<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer" class="btn" id="street">查看附近街景 '+icon('arrow')+'</a>':''}<button class="ghost" id="copy">${icon('link')}位置</button></div>
+  <div class="btns">${link?'<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer" class="btn" id="street">附近街景 '+icon('arrow')+'</a>':''}<button class="ghost" id="copyId">复制编号</button><button class="ghost" id="copy">${icon('link')}位置</button></div>
   ${!link?'<p class="hint">附近无符合条件的公共道路点</p>':''}
   <div id="ops"></div>
-  ${!available?'<p class="hint">进度同步失败'+(hasProgress?'，上方为上次读取的进度。':'，请稍后重试。')+'</p>':''}
+  ${!available?'<p class="hint">进度同步失败，请稍后重试。</p>':''}
  `,'detail')
  on('#copy',share)
+ on('#copyId',async()=>{
+  try{await navigator.clipboard.writeText(f.id);toast('已复制编号 '+f.id)}catch{prompt('复制地点编号',f.id)}
+ })
+ on('#litPrev',()=>browseCoverage(-1));on('#litNext',()=>browseCoverage(1))
  panel.querySelectorAll('[data-alt]').forEach(e=>e.onclick=()=>select(map.byId.get(e.dataset.alt)))
  tool?.detail?.(f)
 }
 function legend(){
  $('#legend').classList.toggle('closed',!openKey);$('#key').hidden=!openKey;$('#collapseIcon').innerHTML=icon(openKey?'down':'up')
- $('#legendTitle').textContent=!available?'进度暂不可用':openKey?'复原进度':map.filter==='all'?'图例与筛选':'筛选中'
+ $('#legendTitle').textContent=!available?'进度暂不可用':openKey?'复原进度':map.filter==='all'?'图例与筛选':map.filter==='ref'?'仅看有照片':'筛选中'
+ $('#litJump').hidden=openKey||!available||!map.photo.size
+ $('#litJump').textContent='有照片 · '+map.photo.size+' 处　↗'
+ if($('#menuCoverage'))$('#menuCoverage').textContent=coverageLabel()
  const objects=[...map.byId.values()],count=objects.filter(f=>f.k==='b').length,roads=objects.filter(f=>f.k==='r').length
- $('.totals').innerHTML=[[count,'建筑'],[roads,'路段'],...(map.byId.size>count+roads?[[map.byId.size-count-roads,'地块']]:[]),[hasProgress?map.photo.size:'—','有照片'],[hasProgress?map.done.size:'—','已复原']].map(([n,k])=>'<div><strong>'+n.toLocaleString('en-US')+'</strong><small>'+k+'</small></div>').join('')
+ $('.totals').innerHTML=[[count,'建筑'],[roads,'路段'],...(map.byId.size>count+roads?[[map.byId.size-count-roads,'地块']]:[]),[available?map.photo.size:'—','有照片'],[available?map.done.size:'—','已复原']].map(([n,k])=>'<div><strong>'+n.toLocaleString('en-US')+'</strong><small>'+k+'</small></div>').join('')
  $('#filters').innerHTML=[['all','全部'],['missing','缺图'],['ref','有照片'],['3d','已复原']].map(([s,k])=>'<button data-filter="'+s+'" class="'+(s===map.filter?'active':'')+'">'+k+'</button>').join('')
- $('#filters').querySelectorAll('button').forEach(e=>{e.disabled=!hasProgress;e.onclick=()=>{map.filter=e.dataset.filter;legend();map.schedule();if(map.filter!=='all')toast([...map.byId.values()].filter(f=>map.match(f)).length+' 个符合条件的对象')}})
+ $('#filters').querySelectorAll('button').forEach(e=>{
+  e.disabled=!available;e.setAttribute('aria-pressed',e.classList.contains('active'))
+  e.onclick=()=>{
+   if(e.dataset.filter==='ref')return browseCoverage()
+   map.filter=e.dataset.filter;legend();map.schedule()
+   if(map.filter!=='all')toast([...map.byId.values()].filter(f=>map.match(f)).length+' 个符合条件的对象')
+  }
+ })
  $('.keys').innerHTML=['缺图 · 未复原','有图 · 未复原','缺图 · 已复原','有图 · 已复原'].map((t,i)=>'<span><i class="swatch" style="--sw:'+swatches[i]+'"></i>'+t+'</span>').join('')
 }
 async function refresh(){
@@ -103,13 +127,17 @@ async function refresh(){
   if(![s.photos,s.restored,s.needs].every(Array.isArray)||
      !s.photos.every(valid)||!s.restored.every(valid)||
      !s.needs.every(x=>valid(x.target)&&typeof x.angle==='string'))throw Error('地图版本不一致')
-  map.setState(s);hasProgress=true;available=true
+  const snapshot=JSON.stringify(s)
+  if(available&&lastState===snapshot)return true
+  map.setState(s);lastState=snapshot;available=true
+  if(map.filter==='ref'&&!map.photo.size)map.filter='all'
  }catch{
   if(ticket!==sequence)return false
   available=false
+  map.setState({photos:[],restored:[],needs:[]});map.filter='all'
  }finally{clearTimeout(timer)}
  $('#notice').hidden=available
- $('#notice').textContent=hasProgress?'进度未同步 · 重试':'进度暂不可用 · 重试'
+ $('#notice').textContent='进度暂不可用 · 重试'
  legend()
  if(!picking&&viewType==='detail'&&map.selected)details(map.byId.get(map.selected))
  if(!picking&&viewType==='needs')needs()
@@ -122,7 +150,7 @@ function needs(){
   if(street(f)!==name){name=street(f);h+='<h3>'+esc(name)+'</h3>'}
   h+='<button class="item" data-id="'+f.id+'"><span>'+esc(title(f))+'<br><small>'+esc(map.need.get(f.id))+'</small></span>↗</button>'
  }
- box('补拍清单',hasProgress?list.length+' 个地点 · 按街道分组':'进度暂不可用',h||'<p class="info">'+(hasProgress?'目前没有已标记的补拍需求。':'暂时无法读取补拍清单，请稍后重试。')+'</p>','needs')
+ box('补拍清单',available?list.length+' 个地点 · 按街道分组':'进度暂不可用',h||'<p class="info">'+(available?'目前没有已标记的补拍需求。':'暂时无法读取补拍清单，请稍后重试。')+'</p>','needs')
  panel.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>select(map.byId.get(e.dataset.id)))
 }
 function pick({message,point,heading,ids,polygon=false,done,cancel}){
@@ -167,13 +195,18 @@ function search(){
  })
 }
 function hideSearch(){$('#search').classList.remove('show');$('#query').blur();$('#results').replaceChildren()}
+function coverageLabel(){return '有照片 · '+(available?map.photo.size+' 处':'暂不可用')+'　↗'}
 function menu(){
  box('地图工具','Project Great Neck','<button class="item" id="menuNeeds">补拍清单</button><button class="item" id="menuKey">图例与筛选</button><button class="item" id="menuLink">复制位置链接</button><div id="userMenu"></div><a class="item" href="./sources.html" target="_blank" rel="noopener">数据与许可 ↗</a>','tools')
+ $('#menuNeeds').insertAdjacentHTML('beforebegin','<button class="item" id="menuCoverage">'+coverageLabel()+'</button>')
+ on('#menuCoverage',()=>browseCoverage())
  on('#menuNeeds',needs);on('#menuKey',()=>{close();openKey=true;legend()});on('#menuLink',share);tool?.menu?.()
 }
 async function init(){
  const [geo,area]=await Promise.all([readAtlas(),readJSON('./area.json')])
  map=new Atlas($('#map'),geo,area)
+ $('#legend').insertAdjacentHTML('afterbegin','<button class="full" id="litJump" hidden></button>')
+ on('#litJump',()=>browseCoverage())
  const start=params.get('id')
  const [x0,y0,x1,y1]=area.window
  const lon=Number(params.get('lon')),lat=Number(params.get('lat')),z=Number(params.get('z'))
@@ -207,7 +240,7 @@ async function init(){
  })
  on('#notice',()=>refresh())
  try{
-  tool=await setup({map,refresh,pick,box,close,select,panel,actions,$,esc,toast,title,tag,street,icon,on,unproject,project})
+  tool=await setup({map,refresh,readJSON,pick,box,close,select,panel,actions,$,esc,toast,title,tag,street,icon,on,unproject,project})
  }catch{
   // If authentication fails, never invent zero coverage from another database.
   tool={state:()=>Promise.reject(Error('暂时无法连接项目服务'))}
